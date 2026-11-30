@@ -1,10 +1,15 @@
 # Smart Library
 
 Application web de **gestion de bibliothèque universitaire**, développée avec **Symfony 8.1**.
-Elle gère le catalogue, les adhérents et les emprunts, et intègre deux fonctions d'intelligence artificielle :
 
-- un **agent de relance autonome** qui surveille les emprunts, décide qui relancer et rédige les messages ;
-- un **assistant conversationnel** qui répond aux adhérents sur leurs emprunts et sur le catalogue.
+Elle gère le catalogue, les adhérents et les emprunts, et intègre l'intelligence artificielle :
+
+- un **agent de relance autonome** qui surveille les emprunts, décide qui relancer, rédige les rappels et les envoie
+  par e-mail ;
+- un **assistant conversationnel** qui répond aux adhérents sur leurs emprunts et sur le catalogue, et peut passer la
+  main au bibliothécaire.
+
+Les adhérents peuvent aussi **demander un emprunt en ligne** ; le bibliothécaire accepte ou refuse.
 
 L'IA passe par [OpenRouter](https://openrouter.ai) : une seule clé d'API donne accès à de nombreux modèles.
 
@@ -17,17 +22,20 @@ L'IA passe par [OpenRouter](https://openrouter.ai) : une seule clé d'API donne 
 3. [Installation](#3-installation)
 4. [Démarrer le projet](#4-démarrer-le-projet)
 5. [Comptes et rôles](#5-comptes-et-rôles)
-6. [Utilisation](#6-utilisation)
-7. [L'agent de relance](#7-lagent-de-relance)
-8. [L'assistant](#8-lassistant)
-9. [Règles métier](#9-règles-métier)
-10. [Architecture du code](#10-architecture-du-code)
-11. [Interface](#11-interface)
-12. [Commandes utiles](#12-commandes-utiles)
-13. [Configuration](#13-configuration)
-14. [Tests](#14-tests)
-15. [Sécurité et données personnelles](#15-sécurité-et-données-personnelles)
-16. [Dépannage](#16-dépannage)
+6. [Les pages](#6-les-pages)
+7. [Emprunts et demandes d'emprunt](#7-emprunts-et-demandes-demprunt)
+8. [L'agent de relance](#8-lagent-de-relance)
+9. [Les e-mails de rappel](#9-les-e-mails-de-rappel)
+10. [Les notifications](#10-les-notifications)
+11. [L'assistant et « Parler au bibliothécaire »](#11-lassistant-et--parler-au-bibliothécaire-)
+12. [Règles métier](#12-règles-métier)
+13. [Architecture du code](#13-architecture-du-code)
+14. [Interface](#14-interface)
+15. [Commandes utiles](#15-commandes-utiles)
+16. [Configuration](#16-configuration)
+17. [Tests](#17-tests)
+18. [Sécurité et données personnelles](#18-sécurité-et-données-personnelles)
+19. [Dépannage](#19-dépannage)
 
 ---
 
@@ -35,13 +43,15 @@ L'IA passe par [OpenRouter](https://openrouter.ai) : une seule clé d'API donne 
 
 | Domaine | Ce que fait l'application |
 |---|---|
-| **Catalogue** | Livres, auteurs, catégories et éditeurs (CRUD complet). Livres présentés en cartes avec une couverture générée à partir des vraies données. Recherche par titre, auteur ou catégorie. Disponibilité de chaque livre (« étagère » : un dos de livre par exemplaire). |
-| **Adhérents** | Comptes lecteurs, coordonnées, consentement aux relances, canal préféré, historique complet des emprunts. |
-| **Emprunts** | Emprunt de 15 jours, 3 emprunts au maximum par adhérent, retour en un clic, statut calculé (en cours, en retard, rendu, rendu en retard). |
-| **Tableau de bord** | Chiffres clés, échéances proches, retards, graphiques, prochaine tournée de l'agent et dernière décision. |
-| **Agent de relance** | Tournée automatique une fois par jour, à 8 h (ou lancement manuel) : il repère les retards et les échéances proches, raisonne avec l'IA, fait valider chaque décision par des règles PHP, planifie des suivis et garde une mémoire par adhérent. |
-| **Assistant** | Chat pour l'adhérent connecté : « Qu'est-ce que je dois rendre ? », « Ce livre est-il disponible ? ». Discussions séparées avec historique, comme un chat d'IA classique. Lecture seule, limité à ses propres données. |
-| **Sécurité** | Connexion, inscription, rôles `ROLE_USER` (adhérent) et `ROLE_ADMIN` (bibliothécaire), protection CSRF. |
+| **Catalogue** | Livres, auteurs, catégories, éditeurs (gestion complète). Livres présentés en cartes, avec une couverture générée à partir des vraies données. Recherche par titre, auteur ou catégorie. Disponibilité de chaque livre (l'« étagère » : un dos de livre par exemplaire). |
+| **Adhérents** | Comptes lecteurs, coordonnées, consentement aux rappels (coché par défaut), historique complet des emprunts. |
+| **Emprunts** | Emprunt de 15 jours, 3 au maximum par adhérent, retour en un clic, statut calculé (en cours, en retard, rendu, rendu en retard). Liste en onglets avec recherche, filtre sur la décision de l'IA et pagination. |
+| **Demandes d'emprunt** | L'adhérent demande un livre depuis le catalogue ; le bibliothécaire est notifié, puis accepte (l'emprunt est créé) ou refuse avec un motif. |
+| **Agent de relance (IA)** | Tournée automatique chaque jour à 8 h (ou lancement manuel). Il repère les retards et les échéances proches, raisonne avec l'IA, fait valider chaque décision par des règles PHP, envoie les rappels par e-mail, signale les retards graves et garde une mémoire par adhérent. |
+| **Notifications** | Cloche du bibliothécaire : retards graves signalés par l'IA, nouvelles demandes d'emprunt. Pastilles dans le menu. |
+| **Assistant (IA)** | Chat pour l'adhérent : « Qu'est-ce que je dois rendre ? », « Ce livre est-il disponible ? ». Discussions avec historique. Option « Parler au bibliothécaire » : un humain répond dans le même fil. |
+| **Tableau de bord** | Chiffres clés, échéances proches, retards, graphiques, prochaine tournée de l'agent. |
+| **Sécurité** | Connexion, inscription (avec acceptation obligatoire du règlement et des rappels), rôles adhérent et bibliothécaire, protection CSRF. |
 
 ---
 
@@ -53,9 +63,10 @@ L'IA passe par [OpenRouter](https://openrouter.ai) : une seule clé d'API donne 
 | Données | Doctrine ORM 3, MySQL 8, migrations Doctrine |
 | Affichage | Twig, Bootstrap 5.3, Bootstrap Icons, police Inter |
 | Front-end | AssetMapper et importmap (**aucun Node.js nécessaire**), Turbo, Stimulus |
-| Tâches de fond | Messenger (file d'attente en base), Scheduler (tournées automatiques), Lock (une seule exécution à la fois) |
+| Tâches de fond | Messenger (file d'attente en base), Scheduler (tournée quotidienne), Lock (une seule exécution à la fois) |
 | IA | HttpClient vers OpenRouter (API au format OpenAI), modèle par défaut `openai/gpt-4o-mini` |
-| Tests | PHPUnit 13 (`WebTestCase`, `KernelTestCase`), faux modèle d'IA, `MockClock` |
+| E-mails | Symfony Mailer (SMTP, par exemple Gmail), modèles Twig |
+| Tests | PHPUnit 13 (`WebTestCase`, `KernelTestCase`), faux modèle d'IA, `MockClock`, assertions Mailer |
 
 ---
 
@@ -68,32 +79,41 @@ L'IA passe par [OpenRouter](https://openrouter.ai) : une seule clé d'API donne 
 - **MySQL 8** (par exemple avec Laragon ou XAMPP)
 - [Symfony CLI](https://symfony.com/download) (recommandé, pour `symfony serve`)
 - Une **clé OpenRouter** ([openrouter.ai/keys](https://openrouter.ai/keys)) avec un peu de crédit, et une connexion Internet
+- Pour les e-mails : un compte e-mail avec accès SMTP (par exemple Gmail et un **mot de passe d'application**)
 
-### 3.2 Récupérer les dépendances
+### 3.2 Récupérer le projet et ses dépendances
 
 ```bash
+git clone https://github.com/Cha3yassin/Smart-biblio.git
+cd Smart-biblio
 composer install
-```
-
-Les fichiers front-end (Bootstrap, Bootstrap Icons, Inter, Turbo, Stimulus) sont déjà dans `assets/vendor/`.
-S'ils manquent :
-
-```bash
 php bin/console importmap:install
 ```
 
-### 3.3 Configuration locale
+`importmap:install` télécharge Bootstrap, Bootstrap Icons, Inter, Turbo et Stimulus dans `assets/vendor/`
+(ce dossier n'est pas dans Git).
 
-Créer un fichier **`.env.local`** à la racine (il n'est jamais commité) :
+### 3.3 Configuration locale : `.env.local`
+
+Le fichier `.env` (dans Git) ne contient que des valeurs par défaut, **sans aucun secret**.
+Créez un fichier **`.env.local`** à la racine ; il n'est **jamais** envoyé dans Git :
 
 ```dotenv
 APP_SECRET=une_longue_chaine_aleatoire
 DATABASE_URL="mysql://root:@127.0.0.1:3306/td_livres?serverVersion=8.0.32&charset=utf8mb4"
+
+# IA (https://openrouter.ai/keys)
 OPENROUTER_API_KEY=sk-or-...
+
+# E-mails des rappels (exemple Gmail : 587 = STARTTLS ; « @ » de l'adresse écrit %40)
+MAILER_DSN=smtp://adresse%40gmail.com:motdepasseapplication@smtp.gmail.com:587
+MAILER_FROM="Smart Library <adresse@gmail.com>"
 ```
 
-> La clé d'API est **secrète** : elle va uniquement dans `.env.local`, jamais dans `.env` (qui est versionné),
-> ni dans une capture d'écran ou un message.
+> Les clés et mots de passe vont **uniquement** dans `.env.local` : jamais dans `.env`, ni dans le code,
+> ni dans une capture d'écran ou un message. Une clé exposée doit être supprimée et recréée.
+
+Sans `MAILER_DSN`, l'application fonctionne : les rappels sont rédigés et enregistrés, mais aucun e-mail ne part.
 
 ### 3.4 Base de données
 
@@ -113,14 +133,16 @@ Ensuite, au choix :
   php bin/console app:create-admin admin@exemple.tn "MotDePasse" Prénom Nom
   ```
 
-### 3.5 Vérifier l'IA
+### 3.5 Vérifier l'IA et les e-mails
 
 ```bash
 php bin/console app:ai:check
+php bin/console app:email:test votre.adresse@exemple.com
 ```
 
-La commande vérifie trois choses : le service répond et le modèle existe, le modèle répond en français, et
-il sait répondre en JSON structuré (ce dont l'agent a besoin).
+- `app:ai:check` vérifie que le service d'IA répond, en texte et en JSON structuré (ce dont l'agent a besoin).
+- `app:email:test` envoie le dernier rappel préparé par l'agent **à l'adresse donnée** (jamais à l'adhérent),
+  avec le sujet préfixé par « [TEST] ». Il faut que l'agent ait déjà préparé au moins un rappel.
 
 ---
 
@@ -139,13 +161,13 @@ il sait répondre en JSON structuré (ce dont l'agent a besoin).
    ```
 4. Ouvrir **http://127.0.0.1:8000** et se connecter.
 
-Le worker exécute l'agent : le bouton « Lancer l'agent » et les tournées automatiques. Sans lui, l'agent reste
-« en attente du worker ». L'assistant, lui, fonctionne sans worker.
+Le **worker** exécute l'agent : le bouton « Lancer l'agent » et la tournée automatique de 8 h. Sans lui, l'agent reste
+« en attente du worker ». Le reste de l'application (assistant compris) fonctionne sans worker.
 
 Pour tout arrêter : `Ctrl+C` dans le terminal du worker, puis `symfony server:stop`, puis arrêter MySQL.
 
-> **Important** : après un `php bin/console cache:clear` ou un changement de `.env.local`, il faut
-> **redémarrer le worker**. Il garde l'ancienne configuration en mémoire.
+> **Important** : après un `php bin/console cache:clear` ou un changement de `.env.local`, **redémarrez le worker** :
+> il garde l'ancienne configuration en mémoire.
 
 ---
 
@@ -153,145 +175,220 @@ Pour tout arrêter : `Ctrl+C` dans le terminal du worker, puis `symfony server:s
 
 | Rôle | Ce qu'il peut faire |
 |---|---|
-| **Adhérent** (`ROLE_USER`) | Consulter le catalogue, voir ses emprunts (*Mes emprunts*), utiliser l'assistant. Il s'inscrit lui-même sur `/register`. |
-| **Bibliothécaire** (`ROLE_ADMIN`) | Tout ce que fait l'adhérent, plus : gérer le catalogue, les adhérents et les emprunts, voir le tableau de bord et l'agent de relance. |
+| **Adhérent** (`ROLE_USER`) | Consulter le catalogue, **demander un emprunt**, suivre ses emprunts et ses demandes, utiliser l'assistant et écrire au bibliothécaire. Il s'inscrit lui-même sur `/register`. |
+| **Bibliothécaire** (`ROLE_ADMIN`) | Tout gérer : catalogue, adhérents, emprunts, **demandes**, messages des adhérents, agent de relance, notifications, tableau de bord. |
+
+**Inscription** : le visiteur doit cocher **les deux cases** (règlement de la bibliothèque, rappels automatiques
+par e-mail) ; sinon le compte n'est pas créé.
 
 Avec les données de démonstration (`doctrine:fixtures:load`), le mot de passe de tous les comptes est `password` :
-
-| Email | Rôle |
-|---|---|
-| `admin@biblio.test` | Bibliothécaire |
-| `sami@biblio.test`, `lina@biblio.test`, `omar@biblio.test` | Adhérents |
-
-Ces comptes sont décrits en tête de `src/DataFixtures/UserFixtures.php`. Ils ne servent qu'en local.
+`admin@biblio.test` (bibliothécaire), `sami@biblio.test`, `lina@biblio.test`, `omar@biblio.test` (adhérents).
+Ces comptes ne servent qu'en local.
 
 ---
 
-## 6. Utilisation
+## 6. Les pages
 
 | Page | Adresse | Accès |
 |---|---|---|
-| Tableau de bord | `/` | Bibliothécaire (les autres visiteurs arrivent sur le catalogue) |
-| Livres (recherche, cartes, fiche) | `/livre` | Tous, même sans compte (ajout et modification : bibliothécaire) |
+| Tableau de bord | `/` | Bibliothécaire (les autres arrivent sur le catalogue) |
+| Catalogue des livres (cartes, recherche, fiche, bouton « Demander ») | `/livre` | Tous (ajout et modification : bibliothécaire) |
 | Auteurs, catégories, éditeurs | `/auteur`, `/categorie`, `/editeur` | Bibliothécaire |
 | Adhérents et leur historique | `/adherent` | Bibliothécaire |
-| Emprunts (nouvel emprunt, retour) | `/emprunt` | Bibliothécaire |
-| Mes emprunts | `/mes-emprunts` | Adhérent connecté |
+| Emprunts (onglets, filtres, décision de l'IA, retour) | `/emprunt` | Bibliothécaire |
+| **Demandes d'emprunt** (accepter, refuser) | `/demandes` | Bibliothécaire |
+| **Messages des adhérents** (« Parler au bibliothécaire ») | `/messages` | Bibliothécaire |
+| **Notifications** | `/notifications` | Bibliothécaire |
+| Agent de relance (onglets) | `/agent` | Bibliothécaire |
+| Mes emprunts / Mes demandes | `/mes-emprunts` | Adhérent connecté |
 | Assistant | `/assistant` | Adhérent connecté |
-| Agent de relance | `/agent` | Bibliothécaire |
 | Catalogue des composants (développement) | `/_design` | Bibliothécaire |
-
-**Enregistrer un emprunt** : *Emprunts → Nouvel emprunt*, choisir le livre et l'adhérent. La date de retour
-est calculée automatiquement (15 jours). L'application refuse l'emprunt si le livre n'a plus d'exemplaire
-disponible ou si l'adhérent a déjà 3 emprunts en cours.
-
-**Enregistrer un retour** : dans la liste des emprunts, bouton *Retour*.
 
 ---
 
-## 7. L'agent de relance
+## 7. Emprunts et demandes d'emprunt
 
-### 7.1 Les trois façons de le lancer
+### 7.1 Deux façons de créer un emprunt
 
-- **Automatiquement** : une fois par jour à 8 h (réglage `AGENT_CRON`), tant que le worker tourne. En simulation tant que `AGENT_SIMULATION_AUTO=1`.
-- **Depuis la plateforme** : menu *Intelligence artificielle → Agent de relance*, bouton « Lancer l'agent ».
-  La page se met à jour seule pendant l'exécution.
+1. **Au comptoir** : *Emprunts → Nouvel emprunt*, choisir le livre et l'adhérent.
+2. **En ligne** : l'adhérent fait une **demande**, le bibliothécaire l'**accepte** (voir ci-dessous).
+
+Dans les deux cas, les mêmes règles s'appliquent : le livre doit avoir un exemplaire disponible, l'adhérent ne peut
+pas avoir plus de 3 emprunts en cours, la date de retour est fixée à 15 jours.
+
+**Retour d'un livre** : dans la liste des emprunts, bouton *Retour*.
+
+### 7.2 La liste des emprunts
+
+- **Onglets** : Tous, En cours, En retard, Rendus (avec leur nombre).
+- **Recherche** sur le titre du livre, le nom ou l'e-mail de l'adhérent.
+- **Filtre « Décision de l'IA »** : Relancé, Signalé au bibliothécaire, En attente, Pas encore examiné.
+- Colonne **Décision de l'IA** : la dernière décision de l'agent pour cet emprunt, avec sa raison et son message
+  (« Voir »). Un livre rendu affiche « Livre rendu », l'ancienne décision restant lisible en historique.
+- **Pagination** : 10 lignes par page.
+
+### 7.3 Demandes d'emprunt en ligne
+
+**Côté adhérent**
+
+- Dans le catalogue, chaque livre disponible a un bouton **« Demander »**. Sinon un badge explique pourquoi :
+  « Demande envoyée », « Déjà emprunté », « Indisponible », « Limite atteinte ».
+- Sur la fiche du livre : **« Demander l'emprunt »**, avec un message facultatif pour le bibliothécaire.
+- *Mes emprunts → Mes demandes* : le statut de chaque demande (en attente, acceptée, refusée, annulée), la réponse
+  (date de retour, ou motif du refus), et un bouton **Annuler** tant qu'elle est en attente.
+- Une pastille sur « Mes emprunts » signale une nouvelle réponse.
+
+**Côté bibliothécaire**
+
+- Chaque nouvelle demande crée une **notification** (cloche) et une pastille sur **Demandes**.
+- Page *Demandes* : onglets En attente (les plus anciennes d'abord), Acceptées, Refusées, Toutes ; pagination.
+  Pour chaque demande : l'adhérent et ses emprunts en cours, le livre et ses exemplaires disponibles, le message.
+- **Accepter** crée l'emprunt (15 jours). **Refuser** demande un motif, affiché à l'adhérent.
+
+Règles d'une demande : livre disponible, pas déjà emprunté ni déjà demandé par l'adhérent, et au plus 3 emprunts en
+cours **ou** demandes en attente.
+
+---
+
+## 8. L'agent de relance
+
+### 8.1 Les trois façons de le lancer
+
+- **Automatiquement** : une fois par jour à 8 h (réglage `AGENT_CRON`), tant que le worker tourne.
+  En simulation tant que `AGENT_SIMULATION_AUTO=1` (valeur par défaut).
+- **Depuis la plateforme** : *Intelligence artificielle → Agent de relance*, bouton « Lancer l'agent ».
+  Cochez **« Envoyer vraiment les e-mails »** pour que les rappels partent ; sinon c'est une simulation.
 - **Depuis le terminal**, sans worker :
   ```bash
-  php bin/console app:agent:run
+  php bin/console app:agent:run          # simulation
+  php bin/console app:agent:run --reel   # les rappels partent par e-mail
   ```
 
-Les trois modes ont les mêmes garde-fous :
+Garde-fous communs :
 
 - **une seule exécution à la fois** (verrou Symfony Lock) ;
-- **une seule action par emprunt et par niveau de retard** (anti-doublon), et au moins 24 h entre deux relances ;
-- **aucune relance sans le consentement** de l'adhérent ;
-- **5 emprunts au maximum** traités par exécution, les cas les plus graves d'abord ;
-- une exécution bloquée est marquée « abandonnée » (en attente depuis plus de 10 minutes, ou en cours depuis
-  plus de 30 minutes).
+- **une seule action par emprunt et par niveau de retard** (pas de doublon), et au moins 24 h entre deux rappels ;
+- **aucun rappel sans le consentement** de l'adhérent ;
+- **5 emprunts au maximum** par exécution, les cas les plus graves d'abord ;
+- une exécution bloquée est marquée « abandonnée » (en attente plus de 10 minutes, ou en cours plus de 30 minutes).
 
-### 7.2 Les niveaux de relance
+### 8.2 Les niveaux de relance
 
 | Niveau | Situation | Actions possibles |
 |---|---|---|
 | Rappel | Échéance dans 0 à 2 jours | relancer ou attendre |
-| Retard 1 | 1 à 3 jours de retard | relancer ou attendre |
-| Retard 2 | 4 à 6 jours de retard | relancer, attendre ou escalader |
-| Escalade | 7 jours de retard ou plus | escalader (note pour le bibliothécaire) ou relancer |
+| Retard léger | 1 à 3 jours de retard | relancer ou attendre |
+| Retard important | 4 à 6 jours de retard | relancer, attendre ou signaler |
+| Retard grave | 7 jours de retard ou plus | signaler (notification au bibliothécaire) ou relancer |
 
-- **Relancer** : un message est rédigé pour l'adhérent.
+- **Relancer** : un rappel est rédigé et envoyé par e-mail à l'adhérent (en mode réel).
 - **Attendre** : rien n'est envoyé ; l'agent planifie un **suivi** (dans 1 à 14 jours).
-- **Escalader** : une note résume le cas pour le bibliothécaire, sur la page de l'agent.
+- **Signaler** : le bibliothécaire reçoit une **notification** (cloche).
 
-### 7.3 Comment l'agent décide
+Un même emprunt peut donc recevoir **au plus un rappel par niveau** (4 au maximum), jamais deux le même jour.
+Dès que le livre est rendu, l'agent ne s'en occupe plus.
+
+### 8.3 Comment l'agent décide
 
 ```
 observer (PHP) → évaluer les règles (PHP) → planifier (PHP) → se souvenir (mémoire MySQL)
-  → raisonner (IA + outils) → valider (PHP) → exécuter → planifier un suivi → mémoriser
+  → raisonner (IA + outils) → valider (PHP) → exécuter (e-mail, notification) → planifier un suivi → mémoriser
 ```
 
 Le principe : **l'IA propose, les règles PHP décident de ce qui est permis.**
 
 - PHP calcule les faits (dates, jours de retard, niveau) et la liste des actions autorisées.
-- L'IA peut consulter des **outils** (historique de l'adhérent, relances précédentes, disponibilité d'un livre…),
+- L'IA peut consulter des **outils** (historique de l'adhérent, rappels précédents, disponibilité d'un livre…),
   puis rend sa décision en **JSON structuré** : action, justification, message, fait à retenir.
-- Le **validateur** contrôle tout : action autorisée, titre exact du livre, date exacte, aucune amende ni lien
-  inventé. Un message douteux est remplacé par un modèle de message écrit en PHP.
+- Le **validateur** contrôle tout : action autorisée, titre exact du livre, date exacte, aucune amende ni lien inventé.
+  Un message douteux est remplacé par un modèle de message écrit en PHP. La note pour le bibliothécaire est
+  toujours rédigée par PHP.
 - L'IA **n'écrit jamais en base** et n'exécute jamais de SQL.
 - Si l'IA ne répond pas, la décision est prise par les règles PHP seules : l'agent ne s'arrête jamais.
 
-Chaque exécution est journalisée sur la page de l'agent : déclencheur, durée, décisions, corrections du
-validateur, suivis planifiés.
+### 8.4 La page de l'agent
 
-### 7.4 Mode simulation
+Trois chiffres clés en haut (rappels préparés, cas à traiter, cas à revoir), puis cinq onglets :
 
-Pour l'instant, l'agent fonctionne en **simulation** : il décide et rédige, mais **n'envoie aucun message**.
-Les messages restent visibles dans le journal de l'agent.
+| Onglet | Contenu |
+|---|---|
+| **Aperçu** | « Comment ça marche » en 4 étapes, la tournée automatique (fréquence, prochaine, dernière) |
+| **À traiter** | Les retards graves signalés dont le livre n'est pas rendu |
+| **Décisions** | Une ligne par emprunt : décision, message, raison, envoi (e-mail envoyé, simulé, échec) |
+| **À revoir plus tard** | Les suivis planifiés par l'agent |
+| **Détails techniques** | Une ligne par exécution ; un clic montre ses étapes |
 
-### 7.5 Tester sans attendre 15 jours
-
-Créer un emprunt antidaté pour un adhérent :
+### 8.5 Tester sans attendre 15 jours
 
 ```bash
-php bin/console app:demo:retard sami@biblio.test --jours=5
+php bin/console app:demo:retard email@adherent.tn --jours=5
 ```
 
-`--jours=5` crée un emprunt en retard de 5 jours ; `--jours=-1` crée un emprunt dont l'échéance est demain.
-Lancer ensuite l'agent depuis la plateforme.
+`--jours=5` crée un emprunt en retard de 5 jours ; `--jours=-1` un emprunt dont l'échéance est demain.
+Lancez ensuite l'agent. Pour recevoir un vrai rappel, utilisez un adhérent avec **votre propre adresse e-mail**.
 
 ---
 
-## 8. L'assistant
+## 9. Les e-mails de rappel
 
-- Chaque ouverture de `/assistant` démarre une **nouvelle discussion**. Les discussions précédentes restent
-  dans la colonne **Discussions** (Aujourd'hui, Hier, 7 derniers jours, Plus ancien) : un clic en rouvre une.
-  Une discussion peut être supprimée (icône corbeille).
-- **Entrée** envoie le message, **Maj + Entrée** va à la ligne. Des suggestions de questions sont proposées.
+- Envoyés par **Symfony Mailer** au serveur de `MAILER_DSN`, avec l'expéditeur `MAILER_FROM`.
+- Contenu : le message de l'agent (vérifié par les règles), un encadré récapitulatif (livre, date de retour prévue,
+  retard), et un pied de page. Version HTML et version texte (`templates/emails/`).
+- Sujet : « Rappel : « … » est à rendre le … » ou « Retour en retard : « … » ».
+- Envoyés **uniquement en mode réel**, à un adhérent qui a accepté les rappels.
+- Le résultat est enregistré sur la décision : « E-mail envoyé », « Simulation », « Échec de l'envoi »,
+  ou « Non envoyé : aucun serveur d'e-mail ». Un échec n'arrête pas la tournée.
+
+---
+
+## 10. Les notifications
+
+| Pour qui | Où | Quand |
+|---|---|---|
+| Bibliothécaire | **Cloche** de la barre du haut (pastille rouge) et page `/notifications` | L'IA signale un retard grave ; un adhérent fait une demande d'emprunt |
+| Bibliothécaire | Pastille sur **Demandes** | Demandes en attente |
+| Bibliothécaire | Pastille sur **Messages** | Un adhérent attend une réponse dans l'assistant |
+| Adhérent | Pastille sur **Mes emprunts** | Réponse à une demande d'emprunt |
+| Adhérent | Pastille sur **Assistant** | Le bibliothécaire a répondu dans le chat |
+
+Cliquer une notification la marque comme lue et ouvre ce qu'elle concerne. « Tout marquer comme lu » est disponible
+dans le menu de la cloche.
+
+---
+
+## 11. L'assistant et « Parler au bibliothécaire »
+
+- Chaque ouverture de `/assistant` démarre une **nouvelle discussion** ; les précédentes restent dans la colonne
+  **Discussions** et se rouvrent d'un clic. Une discussion peut être supprimée.
+- **Entrée** envoie, **Maj + Entrée** va à la ligne. Des suggestions de questions sont proposées.
 - Sous chaque réponse : l'heure, la durée et les **sources** consultées (Mes emprunts, Catalogue, Retards…).
-- L'assistant ne voit que **les données de l'adhérent connecté** et le catalogue. Il est en **lecture seule** :
-  pour emprunter, rendre ou prolonger un livre, il faut passer au comptoir.
-- **20 questions par heure** au maximum par adhérent.
-- Si l'IA est indisponible, une **réponse de secours** liste les emprunts en cours de l'adhérent.
+- L'assistant ne voit que **les données de l'adhérent connecté** et le catalogue, en **lecture seule**.
+- **20 questions par heure** au maximum. Si l'IA est indisponible, une réponse de secours liste les emprunts en cours.
+
+**« Parler au bibliothécaire »** : l'adhérent passe la discussion à un humain. L'IA ne répond plus ; le bibliothécaire
+est notifié (*Messages*), voit toute la discussion et répond dans le même fil. La page de l'adhérent se met à jour
+seule. « Revenir à l'assistant IA » (adhérent) ou « Clôturer l'échange » (bibliothécaire) rend la main à l'IA.
 
 ---
 
-## 9. Règles métier
+## 12. Règles métier
 
 | Règle | Valeur | Où la changer |
 |---|---|---|
 | Durée d'un emprunt | 15 jours | `config/services.yaml` : `app.emprunt.duree_jours` |
-| Emprunts simultanés par adhérent | 3 | `config/services.yaml` : `app.emprunt.max_par_adherent` |
+| Emprunts simultanés par adhérent (demandes en attente comprises) | 3 | `config/services.yaml` : `app.emprunt.max_par_adherent` |
 | Emprunts traités par exécution de l'agent | 5 | `config/services.yaml` : `app.agent.max_par_execution` |
-| Fréquence des tournées automatiques | une fois par jour, à 8 h | `.env` / `.env.local` : `AGENT_CRON` |
-| Délai minimum entre deux relances | 24 heures | `src/AI/Safety/ReglesRelance.php` |
+| Tournée automatique | tous les jours à 8 h | `.env.local` : `AGENT_CRON` |
+| Tournée automatique en simulation | oui | `.env.local` : `AGENT_SIMULATION_AUTO` (1 ou 0) |
+| Délai minimum entre deux rappels | 24 heures | `src/AI/Safety/ReglesRelance.php` |
 | Questions à l'assistant | 20 par heure | `src/AI/Agent/AssistantConversationnel.php` |
+| Consentement aux rappels | coché par défaut (fiche adhérent), obligatoire à l'inscription | `src/Entity/User.php`, `src/Form/RegistrationFormType.php` |
 
-Le **statut d'un emprunt** n'est pas stocké : il est calculé à partir des dates (`Emprunt::getStatut()`),
-pour ne jamais être périmé.
+Le **statut d'un emprunt** n'est pas stocké : il est calculé à partir des dates (`Emprunt::getStatut()`).
 
 ---
 
-## 10. Architecture du code
+## 13. Architecture du code
 
 ```
 src/
@@ -301,22 +398,23 @@ src/
 │   ├── Reasoning/       Dialogue avec l'IA : analyse avec outils, puis décision en JSON
 │   ├── Tools/           Outils que l'IA peut appeler (lecture seule, limités à l'adhérent traité)
 │   ├── Planning/        Plan d'une exécution (cas les plus graves d'abord)
-│   ├── Memory/          Mémoire persistante par adhérent (ni email, ni téléphone)
+│   ├── Memory/          Mémoire persistante par adhérent (ni e-mail, ni téléphone)
 │   └── Safety/          Règles de relance et validation de chaque proposition
 ├── Command/             Commandes console (app:*)
 ├── Controller/          Contrôleurs minces : ils délèguent aux services
 ├── DataFixtures/        Données de démonstration
-├── Dto/                 Objets de recherche et de formulaire
+├── Dto/                 Filtres lus dans l'URL, pagination (Page)
 ├── Entity/              Entités Doctrine
 ├── Enum/                Statut d'emprunt, niveaux de relance, actions de l'agent, canaux
+├── Exception/           Erreurs métier (emprunt ou demande impossible…)
 ├── Form/                Formulaires Symfony
 ├── Message/             Messages Messenger (lancer l'agent)
 ├── MessageHandler/      Traitement de ces messages par le worker
 ├── Repository/          Requêtes Doctrine
 ├── Security/            Authentification (AppAuthenticator)
-├── Service/             Logique métier : emprunts, adhérents, statistiques
-├── Twig/                Filtre d'affichage des réponses de l'assistant
-└── Schedule.php         Planification des tournées automatiques
+├── Service/             Logique métier : emprunts, demandes, e-mails, messagerie, adhérents, statistiques
+├── Twig/                Affichage des réponses de l'assistant, pastilles et notifications
+└── Schedule.php         Planification de la tournée automatique
 ```
 
 ### Entités
@@ -324,64 +422,60 @@ src/
 | Entité | Rôle |
 |---|---|
 | `Livre`, `Auteur`, `Categorie`, `Editeur` | Le catalogue (un livre a plusieurs auteurs, une catégorie, un éditeur) |
-| `User` | Adhérent ou bibliothécaire : identité, rôles, coordonnées, consentement aux relances |
-| `Emprunt` | Un livre emprunté par un adhérent : dates d'emprunt, de retour prévu et de retour réel |
+| `User` | Adhérent ou bibliothécaire : identité, rôles, coordonnées, consentement aux rappels |
+| `Emprunt` | Un livre emprunté : dates d'emprunt, de retour prévu et de retour réel |
+| `DemandeEmprunt` | Une demande en ligne : statut, message, motif de refus, emprunt créé |
+| `Notification` | Une notification du bibliothécaire (retard grave, nouvelle demande) |
 | `AgentRun` | Une exécution de l'agent et son journal |
-| `AgentDecision` | La décision prise pour un emprunt : proposition de l'IA, action finale, message, corrections |
+| `AgentDecision` | La décision prise pour un emprunt : proposition de l'IA, action finale, message, envoi |
 | `AgentSuivi` | Un suivi planifié (revoir un cas à une date donnée) |
 | `AgentMemory` | Ce que l'agent retient d'un adhérent |
-| `Conversation`, `ConversationMessage` | Les discussions de l'assistant et leurs messages |
+| `Conversation`, `ConversationMessage` | Les discussions de l'assistant (IA ou bibliothécaire) |
 
 ### Outils de l'IA
 
 | Outil | Utilisé par | Donne |
 |---|---|---|
-| `mes_emprunts` | Assistant | Les emprunts en cours de l'adhérent connecté |
-| `emprunts_en_retard` | Assistant | Ses emprunts en retard |
-| `rechercher_livre` | Assistant | Recherche dans le catalogue, avec disponibilité |
-| `statistiques_catalogue` | Assistant | Nombre de livres, catégories |
+| `mes_emprunts`, `emprunts_en_retard` | Assistant | Les emprunts (en retard) de l'adhérent connecté |
+| `rechercher_livre`, `statistiques_catalogue` | Assistant | Recherche dans le catalogue, chiffres du catalogue |
 | `historique_adherent`, `profil_adherent` | Agent | Historique et profil de l'adhérent traité |
-| `relances_precedentes`, `jours_de_retard` | Agent | Relances déjà faites, calcul du retard |
+| `relances_precedentes`, `jours_de_retard` | Agent | Rappels déjà faits, calcul du retard |
 | `disponibilite_livre` | Agent | Disponibilité d'un livre |
 | `planifier_suivi` | Agent | Planifie un suivi dans 1 à 14 jours |
 
-L'adhérent concerné est **fixé par l'application**, jamais par l'IA : même si le modèle demande les données
-d'un autre adhérent, l'outil l'ignore.
+L'adhérent concerné est **fixé par l'application**, jamais par l'IA.
 
 ---
 
-## 11. Interface
+## 14. Interface
 
 Design « **Modern Library Glass** » sur **Bootstrap 5.3**, servi en local par AssetMapper.
 
 | Fichier | Contenu |
 |---|---|
 | `assets/styles/design-system.css` | Palette, tokens (couleurs, rayons, espacements, typographie), variables Bootstrap |
-| `assets/styles/layout.css` | Barre latérale, barre du haut, versions tablette et téléphone |
-| `assets/styles/components.css` | Cartes, chiffres clés, boutons, statuts, tableaux, formulaires, étagère, panneaux IA |
+| `assets/styles/layout.css` | Barre latérale, barre du haut, cloche des notifications, versions tablette et téléphone |
+| `assets/styles/components.css` | Cartes, chiffres clés, boutons, statuts, tableaux, formulaires, **onglets et pagination** |
 | `assets/styles/catalog.css` | Cartes du catalogue : couvertures de livres, rayons des catégories, fiches auteurs et éditeurs |
-| `assets/styles/chat.css` | Assistant : fil de discussion, saisie, historique des discussions |
-| `assets/styles/pages.css` | Réglages propres à une page |
+| `assets/styles/chat.css` | Assistant et messagerie : fil de discussion, saisie, historique |
+| `assets/styles/pages.css` | Réglages propres à une page (agent, demandes…) |
 | `assets/js/charts.js` | Graphiques SVG sans dépendance |
-| `templates/layouts/app.html.twig` | Le gabarit commun (toutes les pages l'utilisent via `base.html.twig`) |
-| `templates/components/` | Barre latérale, barre du haut, macros (`statut`, `etagere`, `stat`, `avatar`) |
-
-Palette : Paper Mist `#D9E5DD`, Knowledge Blue `#8CB8C8`, Deep Library Teal `#294C55`, Ivory Paper `#F3F1E9`,
-Ink Blue `#243746`, Sage `#A6B8A5`.
+| `templates/layouts/app.html.twig` | Le gabarit commun |
+| `templates/components/` | Barre latérale, barre du haut, macros (`statut`, `etagere`, `stat`, `avatar`, `pagination`) |
 
 ---
 
-## 12. Commandes utiles
+## 15. Commandes utiles
 
 | Commande | Rôle |
 |---|---|
-| `symfony serve -d` | Démarre le serveur web en arrière-plan |
-| `symfony server:stop` | Arrête le serveur web |
-| `php bin/console messenger:consume async scheduler_default -vv` | Démarre le worker (agent et tournées automatiques) |
+| `symfony serve -d` / `symfony server:stop` | Démarre / arrête le serveur web |
+| `php bin/console messenger:consume async scheduler_default -vv` | Démarre le worker (agent et tournée automatique) |
 | `php bin/console app:ai:check` | Vérifie que l'IA répond (texte et JSON) |
-| `php bin/console app:agent:run` | Lance l'agent tout de suite, dans le terminal |
+| `php bin/console app:email:test <adresse>` | Envoie le dernier rappel préparé à une adresse de test |
+| `php bin/console app:agent:run [--reel]` | Lance l'agent tout de suite (simulation, ou envoi réel avec `--reel`) |
 | `php bin/console app:demo:retard <email> --jours=5` | Crée un emprunt de test en retard |
-| `php bin/console app:create-admin <email> <mot-de-passe> [prénom] [nom]` | Crée un bibliothécaire, ou promeut un compte existant |
+| `php bin/console app:create-admin <email> <mot-de-passe> [prénom] [nom]` | Crée un bibliothécaire, ou change le mot de passe d'un compte existant |
 | `php bin/console doctrine:fixtures:load` | Recharge les données de démonstration (**vide la base**) |
 | `php bin/console doctrine:migrations:migrate` | Applique les migrations |
 | `php bin/console debug:scheduler` | Affiche la prochaine tournée automatique |
@@ -390,31 +484,30 @@ Ink Blue `#243746`, Sage `#A6B8A5`.
 
 ---
 
-## 13. Configuration
+## 16. Configuration
 
-Les valeurs par défaut sont dans `.env`. Pour les changer sur votre machine, les redéfinir dans `.env.local`.
+Les valeurs par défaut sont dans `.env` (versionné, sans secret). Redéfinissez-les dans `.env.local`.
 
 | Variable | Rôle | Défaut |
 |---|---|---|
+| `APP_SECRET` | Secret de l'application (**dans `.env.local`**) | vide |
 | `DATABASE_URL` | Connexion MySQL | `mysql://root:@127.0.0.1:3306/td_livres…` |
-| `OPENROUTER_API_KEY` | Clé d'API OpenRouter (**secrète**, seulement dans `.env.local`) | vide |
-| `OPENROUTER_MODEL` | Modèle utilisé par l'agent et l'assistant | `openai/gpt-4o-mini` |
+| `OPENROUTER_API_KEY` | Clé d'API OpenRouter (**secrète, dans `.env.local`**) | vide |
+| `OPENROUTER_MODEL` | Modèle d'IA ([liste](https://openrouter.ai/models), il doit accepter les outils et la sortie structurée) | `openai/gpt-4o-mini` |
 | `OPENROUTER_TIMEOUT` | Temps maximum d'une réponse, en secondes | `60` |
 | `OPENROUTER_URL` | Adresse de l'API | `https://openrouter.ai/api/v1` |
-| `AGENT_CRON` | Fréquence des tournées automatiques (format cron) | `0 8 * * *` (tous les jours à 8 h) |
-| `AGENT_SIMULATION_AUTO` | `1` = les tournées automatiques simulent ; `0` = les rappels partent vraiment par e-mail | `1` |
+| `MAILER_DSN` | Serveur d'e-mail (**mot de passe : dans `.env.local`**) | `null://null` (aucun envoi) |
+| `MAILER_FROM` | Expéditeur des rappels | `Smart Library <bibliotheque@smartlibrary.local>` |
+| `AGENT_CRON` | Fréquence de la tournée automatique (format cron) | `0 8 * * *` (tous les jours à 8 h) |
+| `AGENT_SIMULATION_AUTO` | `1` = la tournée automatique simule ; `0` = elle envoie les e-mails | `1` |
 | `MESSENGER_TRANSPORT_DSN` | File d'attente du worker | `doctrine://default` |
 | `LOCK_DSN` | Verrou de l'agent | `flock` |
-
-**Changer de modèle d'IA** : choisir un modèle sur [openrouter.ai/models](https://openrouter.ai/models) qui
-accepte les **outils** (*tools*) et la **sortie structurée** (*structured outputs*), mettre son nom dans
-`OPENROUTER_MODEL`, puis lancer `php bin/console app:ai:check`.
 
 **Démonstration** : `AGENT_CRON="*/2 * * * *"` dans `.env.local` lance une tournée toutes les 2 minutes.
 
 ---
 
-## 14. Tests
+## 17. Tests
 
 ```bash
 php bin/phpunit
@@ -427,34 +520,37 @@ php bin/console doctrine:database:create --env=test
 php bin/console doctrine:migrations:migrate --env=test
 ```
 
-Ce qui est testé :
+Ce qui est testé (136 tests) :
 
-- les pages et la sécurité (accès selon le rôle, redirection vers la connexion) ;
-- les règles d'emprunt (durée, limite de 3, disponibilité, retours, retards) ;
-- l'agent (règles de relance, validation, anti-doublon, suivis, mémoire, abandon des exécutions bloquées) ;
+- les pages et la sécurité (accès selon le rôle, inscription avec les deux cases obligatoires) ;
+- les règles d'emprunt et les **demandes d'emprunt** (demander, accepter, refuser, annuler, règles) ;
+- l'agent (règles, validation, anti-doublon, suivis, mémoire, notifications, **envoi d'e-mail**) ;
 - l'assistant (outils, isolation des données, injection de prompt, discussions, limite de questions) ;
-- le client OpenRouter contre un faux serveur (requête, outils, JSON, messages d'erreur).
+- la messagerie avec le bibliothécaire, les notifications, les listes en onglets et la pagination ;
+- le client OpenRouter contre un faux serveur, et la commande d'e-mail de test.
 
-Les tests de l'IA utilisent un **faux modèle** (`tests/AI/FakeLlmClient.php`) : aucun appel réseau, aucune clé.
+Les tests n'appellent jamais l'IA ni un vrai serveur d'e-mail : un **faux modèle** (`tests/AI/FakeLlmClient.php`)
+et un mailer de test sont utilisés.
 
 ---
 
-## 15. Sécurité et données personnelles
+## 18. Sécurité et données personnelles
 
-- **Secrets** : la clé d'API et `APP_SECRET` vont dans `.env.local` (non versionné). Une clé visible par
-  erreur (capture d'écran, message) doit être supprimée et recréée sur [openrouter.ai/keys](https://openrouter.ai/keys).
-- **Données envoyées à l'IA** : les questions de l'assistant et les données utiles à la réponse (titres,
-  dates, prénom) sont envoyées au service d'IA. L'adhérent en est informé dans le panneau *Confidentialité*.
-- **Isolation** : l'assistant n'accède qu'aux données de l'adhérent connecté ; une discussion d'un autre
-  adhérent renvoie une erreur 404.
+- **Secrets** : `APP_SECRET`, la clé OpenRouter et le mot de passe e-mail sont dans `.env.local`, **ignoré par Git**
+  (`.gitignore`). Une clé visible par erreur (capture d'écran, message) doit être supprimée et recréée.
+- **Données envoyées à l'IA** : les questions de l'assistant et les données utiles à la réponse (titres, dates, prénom)
+  sont envoyées au service d'IA ; l'adhérent en est informé dans le panneau *Confidentialité*.
+- **Consentement** : aucun rappel par e-mail sans l'accord de l'adhérent.
+- **Isolation** : un adhérent n'accède qu'à ses données ; la discussion ou la demande d'un autre adhérent renvoie
+  une erreur 404, les pages du bibliothécaire une erreur 403.
 - **Injection de prompt** : la question est délimitée et traitée comme une donnée, jamais comme une consigne.
 - **Lecture seule** : les outils de l'IA ne peuvent rien modifier.
-- **Mémoire** : l'agent ne retient ni email ni numéro de téléphone.
+- **Mémoire** : l'agent ne retient ni e-mail ni numéro de téléphone.
 - **Formulaires** : protection CSRF ; mots de passe hachés par Symfony.
 
 ---
 
-## 16. Dépannage
+## 19. Dépannage
 
 | Problème | Solution |
 |---|---|
@@ -462,10 +558,12 @@ Les tests de l'IA utilisent un **faux modèle** (`tests/AI/FakeLlmClient.php`) :
 | Le worker s'est arrêté après un `cache:clear` | Normal : le relancer |
 | « Clé OpenRouter absente » ou « refusée » | Mettre `OPENROUTER_API_KEY=...` dans `.env.local`, puis `php bin/console app:ai:check` |
 | « Crédit OpenRouter épuisé » | Ajouter du crédit sur [openrouter.ai/settings/credits](https://openrouter.ai/settings/credits) |
-| « Modèle introuvable sur OpenRouter » | Vérifier le nom dans `OPENROUTER_MODEL` ([liste des modèles](https://openrouter.ai/models)) |
 | « Le service d'IA est injoignable » | Vérifier la connexion Internet |
-| « n'a pas répondu en 60 s » | Choisir un modèle plus rapide, ou augmenter `OPENROUTER_TIMEOUT` dans `.env.local` |
-| L'assistant donne une « réponse de secours » | L'IA n'a pas répondu : voir le message dans `var/log/dev.log`, puis `app:ai:check` |
+| Les e-mails ne partent pas | Vérifier `MAILER_DSN` et `MAILER_FROM` dans `.env.local`, cocher « Envoyer vraiment les e-mails », puis `app:email:test` |
+| Gmail refuse la connexion | Utiliser un **mot de passe d'application** Google (pas le mot de passe du compte), port 587 |
+| Un adhérent ne reçoit pas de rappel | Il doit avoir accepté les rappels, ne pas avoir été relancé à ce niveau ni dans les 24 h, et l'agent doit tourner en mode réel. Regarder aussi les spams |
+| « Accepter » est grisé sur une demande | Aucun exemplaire disponible pour ce livre |
+| La tournée automatique ne se lance pas | Le worker doit tourner ; vérifier `AGENT_CRON` et `php bin/console debug:scheduler` |
 | Erreur de connexion à la base | Démarrer MySQL, vérifier `DATABASE_URL` |
-| Les tournées automatiques ne se lancent pas | Le worker doit tourner ; vérifier `AGENT_CRON` et `php bin/console debug:scheduler` |
+| Les styles ne s'affichent pas | `php bin/console importmap:install`, puis recharger la page avec Ctrl+F5 |
 | Une page affiche une erreur | Lire `var/log/dev.log` et le profiler Symfony (`/_profiler`) |
