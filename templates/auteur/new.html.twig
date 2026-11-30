@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvel auteur{% endblock %}
+
+{% block breadcrumb %}<a href="{{ path('app_auteur_index') }}">Auteurs</a><i class="bi bi-chevron-right small" aria-hidden="true"></i><span class="current">Nouvel auteur</span>{% endblock %}
+
+{% block body %}
+    <div class="card form-card">
+        <div class="card-body">
+            {{ include('auteur/_form.html.twig', {button_label: 'Créer', retour: path('app_auteur_index')}) }}
+        </div>
+    </div>
+{% endblock %}

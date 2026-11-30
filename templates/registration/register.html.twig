@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription{% endblock %}
+
+{% block page_header %}{% endblock %}
+
+{% block body %}
+<div class="auth-wrap">
+    <div class="card">
+        <div class="card-body p-4 p-sm-5">
+            <h1 class="page-title mb-1">Créer un compte</h1>
+            <p class="text-secondary-ink mb-4">Votre compte adhérent pour suivre vos emprunts et poser vos questions à l'assistant.</p>
+
+            {{ form_start(registrationForm) }}
+                <div class="row g-3">
+                    <div class="col-sm-6">{{ form_row(registrationForm.prenom) }}</div>
+                    <div class="col-sm-6">{{ form_row(registrationForm.nom) }}</div>
+                </div>
+                {{ form_row(registrationForm.email) }}
+                {{ form_row(registrationForm.plainPassword) }}
+                {{ form_row(registrationForm.whatsapp) }}
+                {{ form_row(registrationForm.consentementRelances) }}
+                {{ form_row(registrationForm.agreeTerms) }}
+
+                <button type="submit" class="btn btn-primary w-100 mt-2"><i class="bi bi-person-plus" aria-hidden="true"></i>Créer mon compte</button>
+            {{ form_end(registrationForm) }}
+        </div>
+        <div class="card-footer text-center py-3 small">
+            Déjà inscrit ? <a href="{{ path('app_login') }}">Se connecter</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

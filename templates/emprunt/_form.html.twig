@@ -1,0 +1,14 @@
+{{ form_start(form) }}
+    <div class="row g-3">
+        <div class="col-md-6">{{ form_row(form.livre, {label: 'Livre'}) }}</div>
+        <div class="col-md-6">{{ form_row(form.adherent, {label: 'Adhérent'}) }}</div>
+        <div class="col-md-4">{{ form_row(form.dateEmprunt, {label: 'Emprunté le'}) }}</div>
+        <div class="col-md-4">{{ form_row(form.dateRetourPrevue, {label: 'Retour prévu le'}) }}</div>
+        <div class="col-md-4">{{ form_row(form.dateRetourReelle, {label: 'Rendu le', help: 'Vide tant que le livre n\'est pas rendu'}) }}</div>
+    </div>
+    {{ form_rest(form) }}
+    <div class="form-actions">
+        {% if retour is defined %}<a class="btn btn-secondary" href="{{ retour }}">Annuler</a>{% endif %}
+        <button class="btn btn-primary">{{ button_label|default('Enregistrer') }}</button>
+    </div>
+{{ form_end(form) }}

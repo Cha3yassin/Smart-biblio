@@ -1,0 +1,222 @@
+/*
+ * Modern Library Glass — design system (tokens, typographie, intégration Bootstrap 5.3)
+ *
+ * Style d'application « accent ladder » : la teinte de la marque (Knowledge Blue) en pleine force
+ * uniquement sur de petites marques (action principale, données, icône active), ses teintes pâles
+ * (Paper Mist / Knowledge Blue 50-200) sur les surfaces. Budget couleur : 3-10 % de l'écran.
+ * Toutes les couleurs passent par ces variables : aucun hexadécimal ailleurs dans le CSS.
+ */
+
+:root {
+    /* ---- Palette officielle ---- */
+    --color-paper-mist: #D9E5DD;
+    --color-knowledge-blue: #8CB8C8;
+    --color-library-teal: #294C55;
+    --color-ivory-paper: #F3F1E9;
+    --color-ink-blue: #243746;
+    --color-sage: #A6B8A5;
+
+    --color-success: #54856B;
+    --color-info: #668FA8;
+    --color-warning: #D5A34F;
+    --color-danger: #C66B65;
+    --color-ai: #806FA8;
+
+    /* ---- Échelle de la teinte de marque (accent ladder) ---- */
+    --kb-50: #EEF5F7;       /* fond de la ligne active, puits de données */
+    --kb-100: #DDEBF0;      /* survol, pistes de progression */
+    --kb-200: #C5DCE4;      /* bordures actives */
+    --kb-500: var(--color-knowledge-blue);  /* données, action principale */
+    --kb-600: #79A7B8;      /* survol de l'action principale */
+    --kb-ink: #2F5E6E;      /* texte sur teinte pâle, liens (5,9:1 sur l'ivoire) */
+
+    /* ---- Rôles de surface ---- */
+    --surface-main: var(--color-ivory-paper);
+    --surface-card: rgba(255, 255, 255, 0.72);
+    --surface-glass: rgba(255, 255, 255, 0.58);
+    --surface-solid: #FFFFFF;
+    --surface-sunken: rgba(217, 229, 221, 0.45);   /* puits Paper Mist dans une carte */
+    --border-glass: rgba(255, 255, 255, 0.85);
+    --border-soft: rgba(36, 55, 70, 0.08);          /* séparation de lignes */
+    --border-control: rgba(36, 55, 70, 0.18);       /* champs et contrôles */
+
+    /* ---- Texte (chaque niveau ≥ 4,5:1 sur l'ivoire) ---- */
+    --text-primary: var(--color-ink-blue);
+    --text-secondary: #56666F;   /* #61717A du brief, assombri d'un cran pour passer 4,5:1 */
+    --text-on-dark: #F3F1E9;
+    --text-on-dark-muted: rgba(243, 241, 233, 0.72);
+
+    /* ---- Paires de statut (fond pâle + encre de la même teinte) ---- */
+    --pill-success-bg: #E3EEE7;  --pill-success-ink: #2F5A42;
+    --pill-info-bg: #E2ECF2;     --pill-info-ink: #33566B;
+    --pill-warning-bg: #F7ECD8;  --pill-warning-ink: #74511A;
+    --pill-danger-bg: #F6E2E0;   --pill-danger-ink: #8A3A35;
+    --pill-ai-bg: #ECE8F4;       --pill-ai-ink: #4E3F78;
+    --ai-tint: rgba(128, 111, 168, 0.08);   /* fond léger des éléments IA */
+    --ai-glass: rgba(245, 243, 250, 0.66);  /* verre teinté lavande des panneaux IA */
+    --ai-edge: rgba(128, 111, 168, 0.28);   /* bordure des panneaux IA */
+    --ai-on-dark: #B9AED6;                  /* icône IA sur la sidebar */
+    --ai-on-dark-strong: #CFC6E6;
+    --pill-neutral-bg: rgba(36, 55, 70, 0.06);  --pill-neutral-ink: var(--text-secondary);
+
+    /* ---- Verre (réservé à ce qui flotte et aux panneaux IA) ---- */
+    --glass-blur: 16px;
+
+    /* ---- Formes ---- */
+    --radius-card: 20px;
+    --radius-modal: 20px;
+    --radius-button: 13px;
+    --radius-input: 12px;
+    --radius-inner: 12px;   /* éléments imbriqués dans une carte */
+    --radius-chip: 999px;
+
+    /* ---- Ombres : douces, et seulement là où un élément se détache ---- */
+    --shadow-card: 0 8px 28px rgba(36, 55, 70, 0.07);
+    --shadow-float: 0 18px 48px rgba(36, 55, 70, 0.14);
+
+    /* ---- Espacement : base 8 px ---- */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 16px;
+    --space-4: 24px;
+    --space-5: 32px;
+    --space-6: 48px;
+
+    /* ---- Typographie : une seule famille ---- */
+    --font-ui: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --fs-title: 26px;     /* h1 de l'écran */
+    --fs-section: 17px;   /* titre de carte */
+    --fs-stat: 30px;      /* chiffre principal */
+    --fs-body: 15px;
+    --fs-small: 13px;
+    --fs-meta: 12px;
+
+    --transition-ui: 250ms ease;
+
+    /* ---- Dimensions du shell ---- */
+    --sidebar-width: 256px;
+    --topbar-height: 64px;
+    --content-max: 1360px;
+
+    /* ---- Graphiques (assets/js/charts.js lit ces variables) ---- */
+    --chart-1: #6E9FB1;                       /* Knowledge Blue assombri : lisible en trait de 2 px */
+    --chart-2: var(--color-library-teal);
+    --chart-3: var(--color-sage);
+    --chart-4: var(--color-warning);
+    --chart-muted: rgba(36, 55, 70, 0.22);
+    --chart-mark: var(--color-ink-blue);
+    --chart-span: 0.06;
+    --grid: rgba(36, 55, 70, 0.08);
+    --axis-ink: var(--text-secondary);
+    --ink: var(--text-primary);
+    --surface: var(--surface-solid);
+    --raised: var(--kb-50);
+    --rule: var(--border-soft);
+    --negative: var(--color-danger);
+
+    /* ---- Bootstrap 5.3 : ses variables pointent vers nos tokens ---- */
+    --bs-body-font-family: var(--font-ui);
+    --bs-body-font-size: var(--fs-body);
+    --bs-body-line-height: 1.55;
+    --bs-body-color: var(--text-primary);
+    --bs-body-color-rgb: 36, 55, 70;
+    --bs-body-bg: var(--surface-main);
+    --bs-emphasis-color: var(--text-primary);
+    --bs-secondary-color: var(--text-secondary);
+    --bs-heading-color: var(--text-primary);
+    --bs-link-color: var(--kb-ink);
+    --bs-link-color-rgb: 47, 94, 110;
+    --bs-link-hover-color: var(--color-library-teal);
+    --bs-link-hover-color-rgb: 41, 76, 85;
+    --bs-border-color: var(--border-soft);
+    --bs-border-radius: var(--radius-input);
+    --bs-border-radius-lg: var(--radius-card);
+    --bs-border-radius-sm: 10px;
+    --bs-primary: var(--color-knowledge-blue);
+    --bs-primary-rgb: 140, 184, 200;
+    --bs-success: var(--color-success);
+    --bs-success-rgb: 84, 133, 107;
+    --bs-info: var(--color-info);
+    --bs-info-rgb: 102, 143, 168;
+    --bs-warning: var(--color-warning);
+    --bs-warning-rgb: 213, 163, 79;
+    --bs-danger: var(--color-danger);
+    --bs-danger-rgb: 198, 107, 101;
+    --bs-focus-ring-color: rgba(140, 184, 200, 0.45);
+    --bs-focus-ring-width: 3px;
+}
+
+/* ---------- Typographie ---------- */
+
+html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+body {
+    font-family: var(--font-ui);
+    font-feature-settings: "cv11", "ss01";   /* Inter : chiffres et lettres plus lisibles */
+    background: var(--surface-main);
+    color: var(--text-primary);
+}
+
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+}
+
+.page-title {
+    font-size: var(--fs-title);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    margin: 0;
+}
+
+.section-title {
+    font-size: var(--fs-section);
+    font-weight: 600;
+    margin: 0;
+}
+
+.text-secondary-ink { color: var(--text-secondary) !important; }
+.text-meta { font-size: var(--fs-meta); color: var(--text-secondary); }
+
+/* Chiffres : alignés et stables partout où ils se comparent ou changent. */
+.num, .stat-value, table .num, .table td.num {
+    font-variant-numeric: tabular-nums;
+}
+
+::selection {
+    background: var(--kb-100);
+    color: var(--text-primary);
+}
+
+/* ---------- Le verre, en un seul endroit ---------- */
+
+.glass {
+    background: var(--surface-glass);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+    border: 1px solid var(--border-glass);
+}
+
+/* Sans support du flou, le verre devient une surface presque opaque, toujours lisible. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass { background: rgba(255, 255, 255, 0.94); }
+}
+
+/* ---------- Mouvement ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition-duration: 1ms !important;
+        animation-duration: 1ms !important;
+    }
+}
+
+:focus-visible {
+    outline: 3px solid var(--bs-focus-ring-color);
+    outline-offset: 2px;
+}

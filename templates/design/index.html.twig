@@ -1,0 +1,172 @@
+{% extends 'layouts/app.html.twig' %}
+{% import 'components/ui.html.twig' as ui %}
+{% form_theme form 'bootstrap_5_layout.html.twig' %}
+
+{% block title %}Design system{% endblock %}
+
+{% block breadcrumb %}<span>Smart Library</span><i class="bi bi-chevron-right small" aria-hidden="true"></i><span class="current">Design system</span>{% endblock %}
+
+{% block page_subtitle %}
+    <p class="page-subtitle">Les composants de « Modern Library Glass », montrés avec les données réelles de la bibliothèque.</p>
+{% endblock %}
+
+{% block page_actions %}
+    <a class="btn btn-secondary" href="{{ path('app_livre_crud_index') }}"><i class="bi bi-book" aria-hidden="true"></i>Catalogue</a>
+    <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#dsModal"><i class="bi bi-plus-lg" aria-hidden="true"></i>Action principale</button>
+{% endblock %}
+
+{% block body %}
+    {# Chiffres clés : un seul conteneur divisé. #}
+    <div class="stat-strip mb-4" style="--stat-count: 4">
+        {{ ui.stat('Livres au catalogue', stats.livres|number_format(0, ',', ' '), 'titres différents', 'success') }}
+        {{ ui.stat('Adhérents', stats.adherents|number_format(0, ',', ' '), 'comptes lecteurs', 'info') }}
+        {{ ui.stat('Emprunts en cours', stats.enCours, 'livres actuellement sortis', 'warning') }}
+        {{ ui.stat('En retard', stats.enRetard, stats.enRetard ? 'à relancer ou signaler' : 'aucun retard aujourd\'hui', 'danger', null, stats.enRetard > 0) }}
+    </div>
+
+    <div class="row app-grid mb-4">
+        {# Tableau avec l'étagère de disponibilité. #}
+        <div class="col-xl-8">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="section-title">Catalogue</h2>
+                    <a class="btn btn-ghost btn-sm" href="{{ path('app_livre_crud_index') }}">Voir tout<i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover table-stack">
+                        <thead><tr><th>Titre</th><th>Catégorie</th><th>Disponibilité</th></tr></thead>
+                        <tbody>
+                        {% for livre in catalogue %}
+                            <tr>
+                                <td><a class="cell-title" href="{{ path('app_livre_crud_show', {id: livre.id}) }}">{{ livre.titre }}</a>
+                                    <span class="cell-sub">{{ livre.auteurs|map(a => a.prenom ~ ' ' ~ a.nom)|join(', ') ?: 'Auteur non renseigné' }}</span></td>
+                                <td data-label="Catégorie">{{ livre.categorie ? livre.categorie.designation : '—' }}</td>
+                                <td data-label="Disponibilité">{{ ui.etagere(disponibles[livre.id], livre.nbExemplaires) }}</td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="3"><div class="empty-state"><i class="bi bi-book"></i>Aucun livre au catalogue.</div></td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        {# Panneau IA : suggestion, en attente, exécuté. #}
+        <div class="col-xl-4">
+            <div class="ai-panel h-100">
+                <div class="ai-panel-head mb-3"><span class="ai-mark"><i class="bi bi-stars" aria-hidden="true"></i></span>Agent de relance</div>
+                {% if derniereDecision %}
+                    <div class="ai-state ai-state-suggestion">
+                        <i class="bi bi-lightbulb" aria-hidden="true"></i>
+                        <div><strong>Proposé par le modèle</strong><br>{{ derniereDecision.actionProposee ? derniereDecision.actionProposee.libelle : 'Aucune proposition (repli PHP)' }} — « {{ derniereDecision.emprunt.livre.titre }} »</div>
+                    </div>
+                    {% if suivi %}
+                        <div class="ai-state ai-state-pending">
+                            <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+                            <div><strong>En attente</strong><br>Revoir le {{ suivi.prevuLe|date('d/m/Y') }} : {{ suivi.raison }}</div>
+                        </div>
+                    {% endif %}
+                    <div class="ai-state ai-state-done">
+                        <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                        <div><strong>Validé et exécuté</strong><br>{{ derniereDecision.action.libelle }} · {{ derniereDecision.creeLe|date('d/m/Y H:i') }}</div>
+                    </div>
+                {% else %}
+                    <p class="text-secondary-ink mb-0">L'agent n'a encore pris aucune décision.</p>
+                {% endif %}
+                <p class="text-meta mt-3 mb-0">Le modèle réfléchit <span class="ai-thinking" aria-hidden="true"><span></span><span></span><span></span></span></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row app-grid mb-4">
+        {# Emprunts récents et statuts. #}
+        <div class="col-xl-7">
+            <div class="card">
+                <div class="card-header"><h2 class="section-title">Emprunts récents</h2><span class="card-meta">{{ derniersEmprunts|length }} affichés</span></div>
+                <div class="table-responsive">
+                    <table class="table table-stack">
+                        <thead><tr><th>Adhérent</th><th>Livre</th><th class="num">Retour prévu</th><th>Statut</th></tr></thead>
+                        <tbody>
+                        {% for e in derniersEmprunts %}
+                            <tr class="{{ e.enRetard ? 'is-overdue' }}">
+                                <td><span class="d-inline-flex align-items-center gap-2">{{ ui.avatar(e.adherent) }}<span class="cell-title">{{ e.adherent.nomComplet }}</span></span></td>
+                                <td data-label="Livre">{{ e.livre.titre }}</td>
+                                <td data-label="Retour prévu" class="num">{{ e.dateRetourPrevue|date('d/m/Y') }}</td>
+                                <td>{{ ui.statut(e) }}</td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="4"><div class="empty-state"><i class="bi bi-arrow-left-right"></i>Aucun emprunt pour l'instant.</div></td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        {# Formulaire réel (AdherentType) avec le thème Bootstrap 5. #}
+        <div class="col-xl-5">
+            <div class="card">
+                <div class="card-header"><h2 class="section-title">Formulaire</h2><span class="card-meta">aperçu, non envoyé</span></div>
+                <div class="card-body">
+                    {{ form_start(form, {attr: {onsubmit: 'return false;'}}) }}
+                        <div class="row g-3">
+                            <div class="col-sm-6">{{ form_row(form.prenom) }}</div>
+                            <div class="col-sm-6">{{ form_row(form.nom) }}</div>
+                        </div>
+                        {{ form_row(form.email) }}
+                        {{ form_row(form.whatsapp) }}
+                        {{ form_row(form.consentementRelances) }}
+                        <div class="form-actions">
+                            <button class="btn btn-secondary" type="button">Annuler</button>
+                            <button class="btn btn-primary" type="button">Enregistrer</button>
+                        </div>
+                    {{ form_end(form, {render_rest: false}) }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Palette, boutons et pastilles. #}
+    <div class="card mb-4">
+        <div class="card-header"><h2 class="section-title">Couleurs, boutons et statuts</h2></div>
+        <div class="card-body">
+            <div class="row g-3 mb-4">
+                {% for nom, hex in {'Paper Mist': '#D9E5DD', 'Knowledge Blue': '#8CB8C8', 'Deep Library Teal': '#294C55', 'Ivory Paper': '#F3F1E9', 'Ink Blue': '#243746', 'Sage Green': '#A6B8A5', 'Succès': '#54856B', 'Info': '#668FA8', 'Attention': '#D5A34F', 'Retard': '#C66B65', 'IA': '#806FA8'} %}
+                    <div class="col-6 col-sm-4 col-lg-2">
+                        <div class="ds-swatch" style="background: {{ hex }}"></div>
+                        <div class="ds-swatch-name">{{ nom }}</div>
+                        <div class="ds-swatch-hex">{{ hex }}</div>
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <button class="btn btn-primary" type="button">Principale</button>
+                <button class="btn btn-secondary" type="button">Secondaire</button>
+                <button class="btn btn-ghost" type="button">Tertiaire</button>
+                <button class="btn btn-ai" type="button"><i class="bi bi-stars" aria-hidden="true"></i>Demander à l'IA</button>
+                <button class="btn btn-outline-danger" type="button"><i class="bi bi-trash" aria-hidden="true"></i>Supprimer</button>
+                <button class="btn btn-primary" type="button" disabled>Désactivé</button>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <span class="pill pill-success"><i class="bi bi-check2"></i>Disponible</span>
+                <span class="pill pill-info"><i class="bi bi-clock"></i>En cours</span>
+                <span class="pill pill-warning"><i class="bi bi-calendar-event"></i>Retour proche</span>
+                <span class="pill pill-danger"><i class="bi bi-exclamation-circle"></i>En retard</span>
+                <span class="pill pill-ai"><i class="bi bi-stars"></i>Suggestion IA</span>
+                <span class="pill">Neutre</span>
+            </div>
+        </div>
+    </div>
+
+    {# Fenêtre modale en verre. #}
+    <div class="modal fade" id="dsModal" tabindex="-1" aria-labelledby="dsModalTitre" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header"><h2 class="modal-title fs-5" id="dsModalTitre">Fenêtre modale</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button></div>
+                <div class="modal-body">Surface en verre : fond blanc translucide, flou de 16 px, rayon de 20 px.</div>
+                <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Fermer</button></div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

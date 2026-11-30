@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier {{ adherent.nomComplet }}{% endblock %}
+
+{% block breadcrumb %}<a href="{{ path('app_adherent_index') }}">Adhérents</a><i class="bi bi-chevron-right small" aria-hidden="true"></i><a href="{{ path('app_adherent_show', {id: adherent.id}) }}">{{ adherent.nomComplet }}</a><i class="bi bi-chevron-right small" aria-hidden="true"></i><span class="current">Modifier</span>{% endblock %}
+
+{% block body %}
+    <div class="card form-card">
+        <div class="card-body">
+            {{ include('adherent/_form.html.twig', {retour: path('app_adherent_show', {id: adherent.id})}) }}
+        </div>
+    </div>
+{% endblock %}

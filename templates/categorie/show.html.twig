@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ categorie.designation }}{% endblock %}
+
+{% block breadcrumb %}<a href="{{ path('app_categorie_index') }}">Catégories</a><i class="bi bi-chevron-right small" aria-hidden="true"></i><span class="current">{{ categorie.designation }}</span>{% endblock %}
+
+{% block page_subtitle %}<p class="page-subtitle">{{ categorie.livres|length }} livre(s) dans cette catégorie</p>{% endblock %}
+
+{% block page_actions %}
+    <a class="btn btn-secondary" href="{{ path('app_categorie_index') }}"><i class="bi bi-arrow-left" aria-hidden="true"></i>Retour</a>
+    <a class="btn btn-primary" href="{{ path('app_categorie_edit', {id: categorie.id}) }}"><i class="bi bi-pencil" aria-hidden="true"></i>Modifier</a>
+{% endblock %}
+
+{% block body %}
+    <div class="card">
+        <div class="card-body">
+            <dl class="detail-list"><dt>Désignation</dt><dd>{{ categorie.designation }}</dd><dt>Description</dt><dd class="text-prewrap">{{ categorie.description ?: "—" }}</dd><dt>Livres</dt><dd>{% for l in categorie.livres %}<a href="{{ path('app_livre_crud_show', {id: l.id}) }}">{{ l.titre }}</a>{{ not loop.last ? ', ' }}{% else %}—{% endfor %}</dd></dl>
+        </div>
+        <div class="card-footer text-meta">Fiche n° {{ categorie.id }}</div>
+    </div>
+{% endblock %}

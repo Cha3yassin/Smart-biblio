@@ -1,0 +1,105 @@
+{% extends 'base.html.twig' %}
+{% import 'components/ui.html.twig' as ui %}
+
+{% set onglets = [
+    ['en-attente', 'En attente', 'bi-hourglass-split'],
+    ['acceptees', 'Acceptées', 'bi-check2-circle'],
+    ['refusees', 'Refusées', 'bi-x-circle'],
+    ['toutes', 'Toutes', 'bi-collection']
+] %}
+{% set statuts = {
+    en_attente: ['pill-warning', 'bi-hourglass-split', 'En attente'],
+    acceptee: ['pill-success', 'bi-check2-circle', 'Acceptée'],
+    refusee: ['pill-danger', 'bi-x-circle', 'Refusée'],
+    annulee: ['pill', 'bi-slash-circle', 'Annulée par l\'adhérent']
+} %}
+
+{% block title %}Demandes d'emprunt{% endblock %}
+
+{% block page_subtitle %}
+    <p class="page-subtitle">
+        Les adhérents demandent des livres depuis le catalogue. <strong>Accepter</strong> crée l'emprunt (15 jours, mêmes règles qu'au comptoir) ; <strong>Refuser</strong> prévient l'adhérent avec votre motif.
+        {% if compteurs['en-attente'] %}<span class="text-danger">{{ compteurs['en-attente'] }} en attente.</span>{% endif %}
+    </p>
+{% endblock %}
+
+{% block body %}
+    <nav class="app-tabs" aria-label="Statut des demandes">
+        {% for o in onglets %}
+            <a class="app-tab{{ onglet == o[0] ? ' is-active' }}" href="{{ path('app_demandes', {onglet: o[0]}) }}"{% if onglet == o[0] %} aria-current="page"{% endif %}>
+                <i class="bi {{ o[2] }}" aria-hidden="true"></i>{{ o[1] }}
+                <span class="app-tab-count{{ o[0] == 'en-attente' and compteurs[o[0]] > 0 ? ' is-alert' }}">{{ compteurs[o[0]] }}</span>
+            </a>
+        {% endfor %}
+    </nav>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-stack mb-0 demandes-table">
+                <thead>
+                    <tr>
+                        <th>Adhérent</th>
+                        <th>Livre</th>
+                        <th class="num">Demandé le</th>
+                        <th>{{ onglet == 'en-attente' ? 'Message' : 'Statut' }}</th>
+                        <th class="text-end">{{ onglet == 'en-attente' ? 'Décision' : 'Traité' }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for d in page.elements %}
+                    {% set dispo = disponibles[d.id] %}
+                    <tr>
+                        <td>
+                            <a class="d-inline-flex align-items-center gap-2 text-decoration-none" href="{{ path('app_adherent_show', {id: d.adherent.id}) }}">
+                                {{ ui.avatar(d.adherent) }}
+                                <span><span class="cell-title">{{ d.adherent.nomComplet }}</span><span class="cell-sub">{{ empruntsEnCours[d.id] }} emprunt{{ empruntsEnCours[d.id] > 1 ? 's' }} en cours</span></span>
+                            </a>
+                        </td>
+                        <td data-label="Livre">
+                            <a class="cell-title" href="{{ path('app_livre_crud_show', {id: d.livre.id}) }}">{{ d.livre.titre }}</a>
+                            {% if d.enAttente %}
+                                <span class="cell-sub">{% if dispo > 0 %}<span class="text-success">{{ dispo }} exemplaire{{ dispo > 1 ? 's' }} disponible{{ dispo > 1 ? 's' }}</span>{% else %}<span class="text-danger">aucun exemplaire disponible</span>{% endif %}</span>
+                            {% endif %}
+                        </td>
+                        <td data-label="Demandé le" class="num text-nowrap">{{ d.creeLe|date('d/m/Y H:i') }}</td>
+                        <td data-label="{{ onglet == 'en-attente' ? 'Message' : 'Statut' }}" class="small">
+                            {% if onglet == 'en-attente' %}
+                                {{ d.message ? '« ' ~ d.message ~ ' »' : '—' }}
+                            {% else %}
+                                {% set s = statuts[d.statut] %}
+                                <span class="pill {{ s[0] }}"><i class="bi {{ s[1] }}" aria-hidden="true"></i>{{ s[2] }}</span>
+                                {% if d.statut == 'refusee' and d.motifRefus %}<span class="cell-sub">Motif : {{ d.motifRefus }}</span>{% endif %}
+                                {% if d.statut == 'acceptee' and d.emprunt %}<span class="cell-sub"><a href="{{ path('app_emprunt_show', {id: d.emprunt.id}) }}">Emprunt n°{{ d.emprunt.id }}</a> · à rendre le {{ d.emprunt.dateRetourPrevue|date('d/m/Y') }}</span>{% endif %}
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            {% if d.enAttente %}
+                                <div class="demande-actions">
+                                    <form method="post" action="{{ path('app_demande_accepter', {id: d.id}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('accepter-demande' ~ d.id) }}">
+                                        <button class="btn btn-success btn-sm" type="submit" {% if dispo < 1 %}disabled title="Aucun exemplaire disponible"{% endif %}><i class="bi bi-check2" aria-hidden="true"></i>Accepter</button>
+                                    </form>
+                                    <details class="demande-refus">
+                                        <summary class="btn btn-secondary btn-sm"><i class="bi bi-x-lg" aria-hidden="true"></i>Refuser</summary>
+                                        <form method="post" action="{{ path('app_demande_refuser', {id: d.id}) }}" class="demande-refus-form">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('refuser-demande' ~ d.id) }}">
+                                            <label class="form-label small" for="motif-{{ d.id }}">Motif (envoyé à l'adhérent)</label>
+                                            <input class="form-control form-control-sm mb-2" id="motif-{{ d.id }}" name="motif" maxlength="255" placeholder="Ex. : livre réservé pour un cours">
+                                            <button class="btn btn-danger btn-sm w-100" type="submit">Confirmer le refus</button>
+                                        </form>
+                                    </details>
+                                </div>
+                            {% else %}
+                                <span class="text-meta small">{{ d.traiteLe ? d.traiteLe|date('d/m/Y H:i') : '—' }}{% if d.traitePar %}<br>par {{ d.traitePar.prenom }}{% endif %}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5"><div class="empty-state"><i class="bi bi-inbox" aria-hidden="true"></i>{{ onglet == 'en-attente' ? 'Aucune demande en attente. Les nouvelles demandes apparaissent aussi dans la cloche 🔔.' : 'Aucune demande dans cet onglet.' }}</div></td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer">{{ ui.pagination(page, 'app_demandes', {onglet: onglet}) }}</div>
+    </div>
+{% endblock %}

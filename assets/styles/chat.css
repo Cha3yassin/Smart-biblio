@@ -1,0 +1,356 @@
+/*
+ * Assistant : conversation avec l'IA locale.
+ * Un fil sobre (séparateurs de jour, avatar IA, sources en étiquettes), une zone de saisie
+ * qui grandit avec le texte, et l'historique des questions dans la colonne de droite.
+ */
+
+/* Même spécificité que « .app-grid > [class*=col] > .card { height: 100% } » (components.css),
+   qui égaliserait sinon la carte sur sa colonne et laisserait le fil grandir sans fin. */
+.chat-card,
+.app-grid > [class*="col"] > .chat-card {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 230px);
+    min-height: 520px;
+    overflow: hidden;
+}
+
+.chat-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px var(--space-4);
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.chat-head-title { min-width: 0; }
+.chat-head form { margin: 0; }
+
+.chat-status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: var(--color-success);
+    vertical-align: 1px;
+}
+
+/* ---------- Le fil ---------- */
+
+.chat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    overflow-y: auto;
+    padding: var(--space-4);
+    scroll-behavior: smooth;
+}
+
+.chat-day {
+    display: flex;
+    justify-content: center;
+    margin: var(--space-2) 0;
+}
+
+.chat-day span {
+    font-size: var(--fs-meta);
+    color: var(--text-secondary);
+    background: var(--surface-sunken);
+    border-radius: var(--radius-chip);
+    padding: 3px 12px;
+}
+
+.msg {
+    display: flex;
+    gap: 10px;
+    max-width: 82%;
+}
+
+.msg-me {
+    align-self: flex-end;
+    justify-content: flex-end;
+}
+
+.msg-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.msg-me .msg-body { align-items: flex-end; }
+
+.msg-avatar.ai-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    font-size: 14px;
+    margin-top: 2px;
+}
+
+.bubble {
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 15px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.bubble p { margin: 0; }
+.bubble p + p, .bubble p + ul, .bubble p + ol, .bubble ul + p, .bubble ol + p { margin-top: 8px; }
+.bubble ul, .bubble ol { margin: 0; padding-left: 20px; }
+.bubble li + li { margin-top: 2px; }
+
+.bubble-me {
+    background: var(--color-library-teal);
+    color: var(--text-on-dark);
+    border-bottom-right-radius: 6px;
+}
+
+.bubble-ai {
+    background: var(--surface-solid);
+    border: 1px solid var(--border-soft);
+    border-bottom-left-radius: 6px;
+}
+
+.bubble-ai strong { color: var(--text-primary); font-weight: 600; }
+
+.msg-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin-top: 5px;
+    padding: 0 4px;
+    font-size: var(--fs-meta);
+    color: var(--text-secondary);
+}
+
+/* Les outils consultés, présentés comme les sources de la réponse. */
+.msg-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 8px;
+    border-radius: var(--radius-chip);
+    background: var(--pill-ai-bg);
+    color: var(--pill-ai-ink);
+}
+
+.chat-welcome {
+    margin: auto;
+    max-width: 420px;
+    text-align: center;
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+}
+
+.ai-mark-lg {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    font-size: 24px;
+}
+
+/* ---------- Saisie ---------- */
+
+.chat-composer {
+    padding: 12px var(--space-4) 14px;
+    border-top: 1px solid var(--border-soft);
+    background: rgba(255, 255, 255, 0.55);
+}
+
+.chat-suggestions {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    scrollbar-width: none;
+}
+
+.chat-suggestions::-webkit-scrollbar { display: none; }
+
+.chat-chip {
+    flex: none;
+    border: 1px solid var(--ai-edge);
+    background: var(--surface-solid);
+    color: var(--pill-ai-ink);
+    border-radius: var(--radius-chip);
+    padding: 5px 12px;
+    font-size: 13px;
+    transition: background-color var(--transition-ui), border-color var(--transition-ui);
+}
+
+.chat-chip:hover { background: var(--pill-ai-bg); border-color: var(--color-ai); }
+
+.chat-input {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 6px 6px 6px 14px;
+    background: var(--surface-solid);
+    border: 1px solid var(--border-control);
+    border-radius: 16px;
+    transition: border-color var(--transition-ui), box-shadow var(--transition-ui);
+}
+
+.chat-input:focus-within {
+    border-color: var(--color-knowledge-blue);
+    box-shadow: 0 0 0 3px var(--bs-focus-ring-color);
+}
+
+.chat-textarea {
+    flex: 1;
+    min-height: 40px;
+    max-height: 160px;
+    padding: 9px 0;
+    border: 0;
+    outline: 0;
+    resize: none;
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 15px;
+    line-height: 1.45;
+}
+
+.chat-textarea:focus-visible { outline: 0; }
+
+/* Le thème de formulaire ajoute « form-control » : dans le composeur, c'est le cadre .chat-input qui le remplace. */
+.chat-input textarea.chat-textarea,
+.chat-input textarea.chat-textarea:focus {
+    min-height: 40px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.chat-send { flex: none; min-height: 40px; border-radius: 12px; }
+
+.chat-hint {
+    margin-top: 6px;
+    font-size: var(--fs-meta);
+    color: var(--text-secondary);
+}
+
+.chat-hint kbd {
+    font-family: var(--font-ui);
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: var(--surface-sunken);
+    color: var(--text-primary);
+    box-shadow: none;
+}
+
+/* ---------- Historique ---------- */
+
+.chat-history {
+    max-height: 360px;
+    overflow-y: auto;
+    padding: 8px;
+}
+
+.chat-history-day {
+    padding: 10px 12px 4px;
+    font-size: var(--fs-meta);
+    color: var(--text-secondary);
+}
+
+.chat-history-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: var(--radius-inner);
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 14px;
+    transition: background-color var(--transition-ui);
+}
+
+.chat-history-item:hover { background: var(--kb-50); color: var(--text-primary); }
+/* La discussion ouverte, comme dans Claude : surlignée dans la liste. */
+.chat-history-item.is-active { background: var(--kb-50); font-weight: 600; box-shadow: inset 3px 0 0 var(--color-library-teal); }
+.chat-history-item.is-active .bi { color: var(--color-library-teal); }
+.chat-history-item .bi { color: var(--text-secondary); flex: none; }
+.chat-history-item time { margin-left: auto; flex: none; font-size: var(--fs-meta); color: var(--text-secondary); }
+
+/* Le message ciblé depuis l'historique est brièvement mis en évidence. */
+.msg:target .bubble { box-shadow: 0 0 0 3px var(--bs-focus-ring-color); }
+
+/* ---------- Parler au bibliothécaire ---------- */
+
+/* Message d'une personne (bibliothécaire vu par l'adhérent, ou adhérent vu par le bibliothécaire). */
+.msg-avatar-human {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    margin-top: 2px;
+    border-radius: 50%;
+    background: var(--color-library-teal);
+    color: var(--text-on-dark);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.chat-head-mark { width: 36px; height: 36px; font-size: 16px; margin-top: 0; }
+
+.bubble-human {
+    background: var(--kb-50);
+    border: 1px solid var(--kb-200);
+    border-bottom-left-radius: 6px;
+}
+
+/* Note de service centrée : « Demande transmise au bibliothécaire »… */
+.chat-note {
+    align-self: center;
+    max-width: 90%;
+    padding: 6px 14px;
+    border-radius: var(--radius-chip);
+    background: var(--surface-sunken);
+    color: var(--text-secondary);
+    font-size: var(--fs-small);
+    text-align: center;
+}
+
+.chat-note .bi, .chat-note .ai-thinking { margin-right: 6px; }
+.chat-note time { margin-left: 8px; font-size: var(--fs-meta); opacity: 0.8; }
+.chat-note-wait { background: var(--pill-warning-bg); color: var(--pill-warning-ink); }
+
+.chat-status-dot.is-human { background: var(--color-library-teal); }
+.chat-status-dot.is-wait { background: var(--color-warning); }
+
+/* En mode bibliothécaire, le cadre de la discussion change discrètement de couleur. */
+.chat-card.is-human .chat-head { background: var(--kb-50); }
+
+/* « Nouveau » : réponse du bibliothécaire pas encore lue, dans l'historique. */
+.chat-history-new {
+    flex: none;
+    padding: 0 8px;
+    border-radius: var(--radius-chip);
+    background: var(--color-warning);
+    color: var(--color-ink-blue);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+}
+
+@media (max-width: 1199.98px) {
+    .chat-card,
+    .app-grid > [class*="col"] > .chat-card { height: calc(100vh - 180px); }
+}
+
+@media (max-width: 575.98px) {
+    .msg { max-width: 94%; }
+    .chat { padding: var(--space-3); }
+    .chat-composer { padding: 10px var(--space-3) 12px; }
+    .chat-send span { display: none; }
+    .chat-hint { display: none; }
+}

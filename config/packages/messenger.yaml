@@ -1,0 +1,34 @@
+framework:
+    messenger:
+        failure_transport: failed
+
+        transports:
+            # https://symfony.com/doc/current/messenger.html#transport-configuration
+            async:
+                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                retry_strategy:
+                    max_retries: 3
+                    multiplier: 2
+            failed: 'doctrine://default?queue_name=failed'
+            # sync: 'sync://'
+
+        default_bus: messenger.bus.default
+
+        buses:
+            messenger.bus.default: []
+
+        routing:
+            # Les e-mails partent tout de suite : l'agent tourne déjà en arrière-plan et doit savoir s'ils sont partis.
+            Symfony\Component\Notifier\Message\ChatMessage: async
+            Symfony\Component\Notifier\Message\SmsMessage: async
+
+            # Route your messages to the transports
+            # 'App\Message\YourMessage': async
+            App\Message\ExecuterAgentMessage: async
+
+when@test:
+    framework:
+        messenger:
+            transports:
+                # En test, les messages restent en memoire : on verifie qu'ils sont envoyes sans worker.
+                async: 'in-memory://'

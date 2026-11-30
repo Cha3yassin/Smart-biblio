@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Catégories{% endblock %}
+
+{% block page_subtitle %}<p class="page-subtitle">{{ categories|length }} au catalogue</p>{% endblock %}
+
+{% block page_actions %}
+    <a class="btn btn-primary" href="{{ path('app_categorie_new') }}"><i class="bi bi-plus-lg" aria-hidden="true"></i>Nouvelle catégorie</a>
+{% endblock %}
+
+{% block body %}
+    {# Chaque catégorie est un rayon : un dos de livre par ouvrage, à la couleur de la catégorie. #}
+    {% set hauteurs = [78, 92, 70, 86, 96, 74, 88, 82, 68, 90] %}
+    <div class="catalog-grid catalog-grid-wide">
+        {% for categorie in categories %}
+            {% set nb = categorie.livres|length %}
+            <article class="card collection-card cover-{{ categorie.id % 7 }}">
+                <div class="collection-shelf" aria-hidden="true">
+                    {% for i in 0..(min(max(nb, 3), 10) - 1) %}
+                        <span class="collection-spine{{ i >= nb ? ' is-placeholder' }}" style="height: {{ hauteurs[i] }}%"></span>
+                    {% endfor %}
+                    {% if nb > 10 %}<span class="collection-more">+{{ nb - 10 }}</span>{% endif %}
+                </div>
+                <div class="profile-body">
+                    <a class="profile-name" href="{{ path('app_categorie_show', {id: categorie.id}) }}">{{ categorie.designation }}</a>
+                    <p class="profile-text">{{ categorie.description ?: 'Sans description' }}</p>
+                    <div class="profile-foot">
+                        <a class="card-action" href="{{ path('app_livre_crud_index', {categorie: categorie.id}) }}">{{ nb }} livre{{ nb > 1 ? 's' }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                        <a class="btn btn-secondary btn-sm card-action" href="{{ path('app_categorie_edit', {id: categorie.id}) }}"><i class="bi bi-pencil" aria-hidden="true"></i>Modifier</a>
+                    </div>
+                </div>
+            </article>
+        {% else %}
+            <div class="card catalog-empty"><div class="empty-state"><i class="bi bi-tags" aria-hidden="true"></i>Aucune catégorie pour l'instant. <a href="{{ path('app_categorie_new') }}">Nouvelle catégorie</a></div></div>
+        {% endfor %}
+    </div>
+{% endblock %}

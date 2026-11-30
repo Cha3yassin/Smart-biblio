@@ -1,0 +1,85 @@
+{% extends 'base.html.twig' %}
+{% import 'components/ui.html.twig' as ui %}
+
+{% block title %}Livres{% endblock %}
+
+{% block page_subtitle %}
+    <p class="page-subtitle">
+        {{ livres|length }} livre{{ livres|length > 1 ? 's' }}{% if not recherche.estVide %} trouvé{{ livres|length > 1 ? 's' }} pour cette recherche{% else %} au catalogue{% endif %}
+    </p>
+{% endblock %}
+
+{% block page_actions %}
+    {% if is_granted('ROLE_ADMIN') %}
+        <a class="btn btn-primary" href="{{ path('app_livre_crud_new') }}"><i class="bi bi-plus-lg" aria-hidden="true"></i>Nouveau livre</a>
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+    {# Recherche : panneau de verre au-dessus de la liste. #}
+    <form method="get" action="{{ path('app_livre_crud_index') }}" class="filter-bar glass" role="search">
+        <div class="flex-grow-1">
+            <label class="form-label" for="titre">Titre</label>
+            <input type="search" class="form-control" id="titre" name="titre" placeholder="Ex. : Symfony" value="{{ recherche.titre }}">
+        </div>
+        <div class="flex-grow-1">
+            <label class="form-label" for="auteur">Auteur</label>
+            <input type="search" class="form-control" id="auteur" name="auteur" placeholder="Nom ou prénom" value="{{ recherche.auteur }}">
+        </div>
+        <div>
+            <label class="form-label" for="categorie">Catégorie</label>
+            <select class="form-select" id="categorie" name="categorie">
+                <option value="">Toutes les catégories</option>
+                {% for categorie in categories %}
+                    <option value="{{ categorie.id }}" {% if recherche.categorie == categorie.id %}selected{% endif %}>{{ categorie.designation }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary"><i class="bi bi-search" aria-hidden="true"></i>Rechercher</button>
+            {% if not recherche.estVide %}
+                <a class="btn btn-secondary" href="{{ path('app_livre_crud_index') }}">Effacer</a>
+            {% endif %}
+        </div>
+    </form>
+
+    {# Chaque livre est présenté comme un livre : sa couverture, composée avec ses vraies données. #}
+    <div class="catalog-grid">
+        {% for livre in livres %}
+            {% set auteurs = livre.auteurs|map(a => a.prenom ~ ' ' ~ a.nom)|join(', ') %}
+            <article class="card book-card">
+                <div class="book-cover {{ livre.categorie ? 'cover-' ~ (livre.categorie.id % 7) : 'cover-none' }}" aria-hidden="true">
+                    <span class="book-cover-cat">{{ livre.categorie ? livre.categorie.designation : 'Non classé' }}</span>
+                    {% if livre.dateEdition %}<span class="book-cover-year">{{ livre.dateEdition|date('Y') }}</span>{% endif %}
+                    <span class="book-cover-title">{{ livre.titre }}</span>
+                    <span class="book-cover-author">{{ auteurs ?: 'Auteur non renseigné' }}</span>
+                </div>
+                <div>
+                    <a class="book-title stretched-link" href="{{ path('app_livre_crud_show', {id: livre.id}) }}">{{ livre.titre }}</a>
+                    <div class="book-meta text-truncate">{{ auteurs ?: 'Auteur non renseigné' }}</div>
+                    <div class="book-meta num">ISBN {{ livre.isbn }}</div>
+                </div>
+                <div class="book-foot">
+                    {{ ui.etagere(disponibles[livre.id], livre.nbExemplaires) }}
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <a class="btn btn-secondary btn-sm card-action" href="{{ path('app_livre_crud_edit', {id: livre.id}) }}" title="Modifier"><i class="bi bi-pencil" aria-hidden="true"></i><span class="visually-hidden">Modifier {{ livre.titre }}</span></a>
+                    {% elseif etatsDemande[livre.id] is defined %}
+                        {% set etat = etatsDemande[livre.id] %}
+                        {% if etat.possible %}
+                            <form method="post" action="{{ path('app_demande_creer', {id: livre.id}) }}" class="card-action">
+                                <input type="hidden" name="_token" value="{{ csrf_token('demander' ~ livre.id) }}">
+                                <button class="btn btn-primary btn-sm" type="submit"><i class="bi bi-send" aria-hidden="true"></i>Demander<span class="visually-hidden"> l'emprunt de {{ livre.titre }}</span></button>
+                            </form>
+                        {% else %}
+                            <span class="pill card-action{{ etat.libelle == 'Demande envoyée' ? ' pill-warning' }}" title="{{ etat.libelle }}">
+                                <i class="bi {{ etat.libelle == 'Demande envoyée' ? 'bi-hourglass-split' : (etat.libelle == 'Déjà emprunté' ? 'bi-bookmark-check' : 'bi-dash-circle') }}" aria-hidden="true"></i>{{ etat.libelle }}
+                            </span>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </article>
+        {% else %}
+            <div class="card catalog-empty"><div class="empty-state"><i class="bi bi-search" aria-hidden="true"></i>Aucun livre ne correspond à cette recherche.</div></div>
+        {% endfor %}
+    </div>
+{% endblock %}

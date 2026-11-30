@@ -1,0 +1,124 @@
+{% extends 'base.html.twig' %}
+{% import 'components/ui.html.twig' as ui %}
+
+{% set enCours = emprunts|filter(e => e.enCours) %}
+{# Statut d'une demande : classe, icône, libellé. #}
+{% set statuts = {
+    en_attente: ['pill-warning', 'bi-hourglass-split', 'En attente'],
+    acceptee: ['pill-success', 'bi-check2-circle', 'Acceptée'],
+    refusee: ['pill-danger', 'bi-x-circle', 'Refusée'],
+    annulee: ['pill', 'bi-slash-circle', 'Annulée']
+} %}
+
+{% block title %}Mes emprunts{% endblock %}
+
+{% block page_subtitle %}
+    <p class="page-subtitle">
+        {% if enCours is empty %}Vous n'avez aucun livre en ce moment.{% else %}{{ enCours|length }} livre{{ enCours|length > 1 ? 's' }} en cours{% endif %}
+        {% if enAttente %} · {{ enAttente }} demande{{ enAttente > 1 ? 's' }} en attente{% endif %}
+    </p>
+{% endblock %}
+
+{% block page_actions %}
+    <a class="btn btn-primary" href="{{ path('app_livre_crud_index') }}"><i class="bi bi-book" aria-hidden="true"></i>Demander un livre</a>
+    <a class="btn btn-ai" href="{{ path('app_assistant') }}"><i class="bi bi-chat-square-text" aria-hidden="true"></i>Demander à l'assistant</a>
+{% endblock %}
+
+{% block body %}
+    <nav class="app-tabs" aria-label="Mes emprunts et mes demandes">
+        <a class="app-tab{{ onglet == 'emprunts' ? ' is-active' }}" href="{{ path('app_mes_emprunts') }}"{% if onglet == 'emprunts' %} aria-current="page"{% endif %}>
+            <i class="bi bi-bookmark" aria-hidden="true"></i>Mes emprunts<span class="app-tab-count">{{ emprunts|length }}</span>
+        </a>
+        <a class="app-tab{{ onglet == 'demandes' ? ' is-active' }}" href="{{ path('app_mes_emprunts', {onglet: 'demandes'}) }}"{% if onglet == 'demandes' %} aria-current="page"{% endif %}>
+            <i class="bi bi-send" aria-hidden="true"></i>Mes demandes<span class="app-tab-count{{ nouvellesReponses ? ' is-alert' }}">{{ nouvellesReponses ? nouvellesReponses ~ ' nouvelle' ~ (nouvellesReponses > 1 ? 's' : '') ~ ' réponse' ~ (nouvellesReponses > 1 ? 's' : '') : demandes|length }}</span>
+        </a>
+    </nav>
+
+    {% if onglet == 'emprunts' %}
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-stack mb-0">
+                    <thead>
+                        <tr>
+                            <th>Livre</th>
+                            <th class="num">Emprunté le</th>
+                            <th class="num">À rendre le</th>
+                            <th class="num">Rendu le</th>
+                            <th>État</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for emprunt in emprunts %}
+                        <tr class="{{ emprunt.enRetard ? 'is-overdue' }}">
+                            <td><a class="cell-title" href="{{ path('app_livre_crud_show', {id: emprunt.livre.id}) }}">{{ emprunt.livre.titre }}</a></td>
+                            <td data-label="Emprunté le" class="num">{{ emprunt.dateEmprunt|date('d/m/Y') }}</td>
+                            <td data-label="À rendre le" class="num">{{ emprunt.dateRetourPrevue|date('d/m/Y') }}</td>
+                            <td data-label="Rendu le" class="num">{{ emprunt.dateRetourReelle ? emprunt.dateRetourReelle|date('d/m/Y') : '—' }}</td>
+                            <td>{{ ui.statut(emprunt) }}</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="5"><div class="empty-state"><i class="bi bi-bookmark" aria-hidden="true"></i>Vous n'avez aucun emprunt. Choisissez un livre dans le <a href="{{ path('app_livre_crud_index') }}">catalogue</a> et cliquez sur « Demander ».</div></td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <div class="card">
+            <div class="card-header">
+                <h2 class="section-title">Mes demandes d'emprunt</h2>
+                <span class="card-meta">Une demande acceptée devient un emprunt : passez au comptoir chercher le livre.</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-stack mb-0 demandes-table">
+                    <thead>
+                        <tr>
+                            <th>Livre</th>
+                            <th class="num">Demandé le</th>
+                            <th>Statut</th>
+                            <th>Réponse</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for d in demandes %}
+                        {% set s = statuts[d.statut] %}
+                        <tr class="{{ d.id in nouvelles ? 'is-new' }}">
+                            <td>
+                                <a class="cell-title" href="{{ path('app_livre_crud_show', {id: d.livre.id}) }}">{{ d.livre.titre }}</a>
+                                {% if d.message %}<span class="cell-sub">Votre message : « {{ d.message }} »</span>{% endif %}
+                            </td>
+                            <td data-label="Demandé le" class="num">{{ d.creeLe|date('d/m/Y H:i') }}</td>
+                            <td data-label="Statut">
+                                <span class="pill {{ s[0] }}"><i class="bi {{ s[1] }}" aria-hidden="true"></i>{{ s[2] }}</span>
+                                {% if d.id in nouvelles %}<span class="pill pill-ai ms-1">Nouveau</span>{% endif %}
+                            </td>
+                            <td data-label="Réponse" class="small">
+                                {% if d.statut == 'acceptee' and d.emprunt %}
+                                    Emprunt enregistré le {{ d.traiteLe|date('d/m/Y') }} : à rendre le <strong>{{ d.emprunt.dateRetourPrevue|date('d/m/Y') }}</strong>. Passez au comptoir chercher le livre.
+                                {% elseif d.statut == 'refusee' %}
+                                    {{ d.motifRefus ?: 'Le bibliothécaire n\'a pas donné de motif.' }}
+                                {% elseif d.statut == 'annulee' %}
+                                    Vous avez annulé cette demande.
+                                {% else %}
+                                    <span class="text-secondary-ink">Le bibliothécaire va traiter votre demande.</span>
+                                {% endif %}
+                            </td>
+                            <td class="row-actions">
+                                {% if d.enAttente %}
+                                    <form method="post" action="{{ path('app_demande_annuler', {id: d.id}) }}" onsubmit="return confirm('Annuler cette demande ?')">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('annuler-demande' ~ d.id) }}">
+                                        <button class="btn btn-secondary btn-sm" type="submit"><i class="bi bi-x-lg" aria-hidden="true"></i>Annuler</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="5"><div class="empty-state"><i class="bi bi-send" aria-hidden="true"></i>Aucune demande pour l'instant. Dans le <a href="{{ path('app_livre_crud_index') }}">catalogue</a>, cliquez sur « Demander » sous un livre disponible.</div></td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

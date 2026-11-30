@@ -1,0 +1,90 @@
+{#
+  Comportement du composeur, partagé par l'adhérent et le bibliothécaire.
+  Variables :
+    reponseIa   : true si l'IA va répondre (bulle « L'assistant consulte vos données… » pendant l'attente)
+    etatUrl     : null, ou l'adresse qui donne l'id du dernier message (actualisation automatique)
+    dernierId   : id du dernier message affiché
+    modeHumain  : l'échange est en cours avec le bibliothécaire (pour voir quand il est clôturé)
+#}
+<script>
+    (() => {
+        const chat = document.getElementById('chat');
+        const form = document.getElementById('chat-form');
+        if (!chat || !form) return;
+        const champ = form.querySelector('textarea');
+        const bouton = form.querySelector('.chat-send');
+
+        const enBas = () => { chat.scrollTop = chat.scrollHeight; };
+        const ajuster = () => { champ.style.height = 'auto'; champ.style.height = Math.min(champ.scrollHeight, 160) + 'px'; };
+
+        // À l'ouverture : directement sur le dernier message (« #fin »), sauf si un message précis est ciblé (#m123).
+        const ouvrir = () => {
+            if (location.hash && location.hash !== '#fin') return;
+            chat.style.scrollBehavior = 'auto';
+            enBas();
+            chat.style.scrollBehavior = '';
+        };
+        ouvrir();
+        requestAnimationFrame(ouvrir);
+        document.fonts?.ready.then(ouvrir);
+
+        // Entrée envoie ; Maj + Entrée va à la ligne (et rien pendant la saisie d'un caractère composé).
+        champ.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+                e.preventDefault();
+                if (champ.value.trim()) form.requestSubmit();
+            }
+        });
+        champ.addEventListener('input', ajuster);
+
+        // Les suggestions envoient directement la question.
+        document.querySelectorAll('[data-suggestion]').forEach((chip) => chip.addEventListener('click', () => {
+            champ.value = chip.dataset.suggestion;
+            form.requestSubmit();
+        }));
+
+        // Le message apparaît tout de suite ; avec l'IA, une bulle montre qu'elle réfléchit.
+        form.addEventListener('submit', (e) => {
+            const texte = champ.value.trim();
+            if (!texte) { e.preventDefault(); champ.focus(); return; }
+            chat.querySelector('.chat-welcome')?.remove();
+
+            const moi = document.createElement('div');
+            moi.className = 'msg msg-me';
+            moi.innerHTML = '<div class="msg-body"><div class="bubble bubble-me"></div><div class="msg-meta">Envoi…</div></div>';
+            moi.querySelector('.bubble').textContent = texte;
+            chat.append(moi);
+
+            {% if reponseIa %}
+            const ia = document.createElement('div');
+            ia.className = 'msg msg-ai';
+            ia.innerHTML = '<span class="msg-avatar ai-mark" aria-hidden="true"><i class="bi bi-stars"></i></span><div class="msg-body"><div class="bubble bubble-ai"><span class="ai-thinking"><span></span><span></span><span></span></span><span class="ms-2 text-secondary-ink">L\'assistant consulte vos données…</span></div></div>';
+            chat.append(ia);
+            {% endif %}
+
+            enBas();
+            champ.readOnly = true;   // readOnly (et non disabled) : le texte part bien avec le formulaire
+            bouton.disabled = true;
+            envoiEnCours = true;
+        });
+
+        // Actualisation automatique : un nouveau message de l'autre personne fait recharger le fil,
+        // sauf pendant qu'on écrit (le texte en cours n'est jamais perdu).
+        let envoiEnCours = false;
+        {% if etatUrl %}
+        const dernierAffiche = {{ dernierId|default(0) }};
+        const modeHumain = {{ modeHumain ? 'true' : 'false' }};
+        setInterval(async () => {
+            if (envoiEnCours || document.hidden || champ.value.trim()) return;
+            try {
+                const etat = await (await fetch('{{ etatUrl }}', {headers: {Accept: 'application/json'}})).json();
+                if (etat.dernier > dernierAffiche || (etat.bibliothecaire !== undefined && etat.bibliothecaire !== modeHumain)) {
+                    location.replace(location.pathname + '?maj=' + Date.now() + '#fin');
+                }
+            } catch (e) { /* hors ligne : on réessaiera au prochain tour */ }
+        }, 6000);
+        {% endif %}
+
+        champ.focus();
+    })();
+</script>

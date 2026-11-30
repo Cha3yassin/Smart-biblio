@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+{% import 'components/ui.html.twig' as ui %}
+
+{% block title %}Emprunt de « {{ emprunt.livre.titre }} »{% endblock %}
+
+{% block breadcrumb %}<a href="{{ path('app_emprunt_index') }}">Emprunts</a><i class="bi bi-chevron-right small" aria-hidden="true"></i><span class="current">{{ emprunt.livre.titre }}</span>{% endblock %}
+
+{% block page_subtitle %}<p class="page-subtitle">{{ emprunt.adherent.nomComplet }}</p>{% endblock %}
+
+{% block page_actions %}
+    <a class="btn btn-secondary" href="{{ path('app_emprunt_index') }}"><i class="bi bi-arrow-left" aria-hidden="true"></i>Emprunts</a>
+    {% if emprunt.enCours %}
+        <form method="post" action="{{ path('app_emprunt_retour', {id: emprunt.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('retour' ~ emprunt.id) }}">
+            <button class="btn btn-primary"><i class="bi bi-box-arrow-in-down-left" aria-hidden="true"></i>Enregistrer le retour</button>
+        </form>
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+    <div class="card">
+        <div class="card-header">
+            <h2 class="section-title">Détails</h2>
+            {{ ui.statut(emprunt) }}
+        </div>
+        <div class="card-body">
+            <dl class="detail-list">
+                <dt>Livre</dt><dd><a href="{{ path('app_livre_crud_show', {id: emprunt.livre.id}) }}">{{ emprunt.livre.titre }}</a></dd>
+                <dt>Adhérent</dt><dd><a href="{{ path('app_adherent_show', {id: emprunt.adherent.id}) }}">{{ emprunt.adherent.nomComplet }}</a></dd>
+                <dt>Emprunté le</dt><dd class="num">{{ emprunt.dateEmprunt|date('d/m/Y') }}</dd>
+                <dt>Retour prévu</dt><dd class="num">{{ emprunt.dateRetourPrevue|date('d/m/Y') }}</dd>
+                <dt>Rendu le</dt><dd class="num">{{ emprunt.dateRetourReelle ? emprunt.dateRetourReelle|date('d/m/Y') : '—' }}</dd>
+                <dt>Retard</dt><dd class="num">{{ emprunt.joursDeRetard ? emprunt.joursDeRetard ~ ' jour(s)' : 'Aucun' }}</dd>
+            </dl>
+        </div>
+        <div class="card-footer d-flex justify-content-between align-items-center">
+            <span class="text-meta">Emprunt n° {{ emprunt.id }}</span>
+            <a class="btn btn-ghost btn-sm" href="{{ path('app_emprunt_edit', {id: emprunt.id}) }}"><i class="bi bi-pencil" aria-hidden="true"></i>Corriger les dates</a>
+        </div>
+    </div>
+{% endblock %}

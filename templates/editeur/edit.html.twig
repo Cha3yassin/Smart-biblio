@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier l'éditeur{% endblock %}
+
+{% block breadcrumb %}<a href="{{ path('app_editeur_index') }}">Éditeurs</a><i class="bi bi-chevron-right small" aria-hidden="true"></i><a href="{{ path('app_editeur_show', {id: editeur.id}) }}">{{ editeur.nomEditeur }}</a><i class="bi bi-chevron-right small" aria-hidden="true"></i><span class="current">Modifier</span>{% endblock %}
+
+{% block body %}
+    <div class="card form-card mb-4">
+        <div class="card-body">
+            {{ include('editeur/_form.html.twig', {button_label: 'Enregistrer', retour: path('app_editeur_show', {id: editeur.id})}) }}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+                <h2 class="section-title">Supprimer l'éditeur</h2>
+                <p class="text-secondary-ink small mb-0">Cette action est définitive.</p>
+            </div>
+            {{ include('editeur/_delete_form.html.twig') }}
+        </div>
+    </div>
+{% endblock %}

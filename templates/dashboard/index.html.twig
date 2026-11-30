@@ -1,0 +1,179 @@
+{% extends 'base.html.twig' %}
+{% import 'components/ui.html.twig' as ui %}
+
+{#
+  Question de l'écran : « Qui faut-il relancer aujourd'hui ? »
+  Le plus grand bloc y répond (retards, puis retours sous 2 jours) ; l'agent IA est à côté,
+  les tendances viennent ensuite.
+#}
+
+{% block title %}Tableau de bord{% endblock %}
+
+{% block page_subtitle %}
+    <p class="page-subtitle">
+        {% if stats.enRetard %}
+            <span class="text-danger">{{ stats.enRetard }} emprunt{{ stats.enRetard > 1 ? 's' }} en retard</span>{% if echeancesProches is not empty %} et {{ echeancesProches|length }} retour{{ echeancesProches|length > 1 ? 's' }} attendu{{ echeancesProches|length > 1 ? 's' }} sous 2 jours{% endif %}.
+        {% elseif echeancesProches is not empty %}
+            Aucun retard. {{ echeancesProches|length }} retour{{ echeancesProches|length > 1 ? 's' }} attendu{{ echeancesProches|length > 1 ? 's' }} sous 2 jours.
+        {% else %}
+            Aucun retard et aucun retour attendu dans les 2 prochains jours.
+        {% endif %}
+    </p>
+{% endblock %}
+
+{% block page_actions %}
+    <a class="btn btn-secondary" href="{{ path('app_emprunt_index') }}"><i class="bi bi-arrow-left-right" aria-hidden="true"></i>Emprunts</a>
+    <a class="btn btn-primary" href="{{ path('app_emprunt_new') }}"><i class="bi bi-plus-lg" aria-hidden="true"></i>Nouvel emprunt</a>
+{% endblock %}
+
+{% block body %}
+    <div class="stat-strip mb-4" style="--stat-count: 4">
+        {{ ui.stat('Livres', stats.livres, 'titres au catalogue', 'success', path('app_livre_crud_index')) }}
+        {{ ui.stat('Adhérents', stats.adherents, 'comptes lecteurs', 'info', path('app_adherent_index')) }}
+        {{ ui.stat('Emprunts en cours', stats.enCours, echeancesProches is not empty ? echeancesProches|length ~ ' à rendre sous 2 jours' : 'livres actuellement sortis', 'warning', path('app_emprunt_index')) }}
+        {{ ui.stat('En retard', stats.enRetard, stats.enRetard ? 'à relancer ou signaler' : 'tout est à jour', 'danger', path('app_emprunt_index'), stats.enRetard > 0) }}
+    </div>
+
+    <div class="row app-grid align-items-start">
+        {# Colonne principale : ce qui demande une action, puis la tendance. #}
+        <div class="col-xl-8 d-grid gap-4">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="section-title">À suivre aujourd'hui</h2>
+                    <span class="card-meta">{{ enRetard|length }} en retard · {{ echeancesProches|length }} sous 2 jours</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-stack">
+                        <thead><tr><th>Adhérent</th><th>Livre</th><th class="num">Retour prévu</th><th>Situation</th></tr></thead>
+                        <tbody>
+                        {% for emprunt in enRetard|slice(0, 5) %}
+                            <tr>
+                                <td>
+                                    <a class="d-inline-flex align-items-center gap-2 text-decoration-none" href="{{ path('app_adherent_show', {id: emprunt.adherent.id}) }}">
+                                        {{ ui.avatar(emprunt.adherent) }}<span><span class="cell-title">{{ emprunt.adherent.nomComplet }}</span><span class="cell-sub">{{ emprunt.adherent.consentementRelances ? 'Relances acceptées' : 'Relances refusées' }}</span></span>
+                                    </a>
+                                </td>
+                                <td data-label="Livre">{{ emprunt.livre.titre }}</td>
+                                <td data-label="Retour prévu" class="num">{{ emprunt.dateRetourPrevue|date('d/m/Y') }}</td>
+                                <td><span class="pill pill-danger"><i class="bi bi-exclamation-circle" aria-hidden="true"></i>{{ emprunt.joursDeRetard }} j de retard</span></td>
+                            </tr>
+                        {% endfor %}
+                        {% for emprunt in echeancesProches|slice(0, 5) %}
+                            <tr>
+                                <td>
+                                    <a class="d-inline-flex align-items-center gap-2 text-decoration-none" href="{{ path('app_adherent_show', {id: emprunt.adherent.id}) }}">
+                                        {{ ui.avatar(emprunt.adherent) }}<span><span class="cell-title">{{ emprunt.adherent.nomComplet }}</span><span class="cell-sub">{{ emprunt.adherent.consentementRelances ? 'Relances acceptées' : 'Relances refusées' }}</span></span>
+                                    </a>
+                                </td>
+                                <td data-label="Livre">{{ emprunt.livre.titre }}</td>
+                                <td data-label="Retour prévu" class="num">{{ emprunt.dateRetourPrevue|date('d/m/Y') }}</td>
+                                <td>
+                                    {% set restants = emprunt.joursRestants %}
+                                    <span class="pill pill-warning"><i class="bi bi-calendar-event" aria-hidden="true"></i>{{ restants == 0 ? 'À rendre aujourd\'hui' : 'Dans ' ~ restants ~ ' j' }}</span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        {% if enRetard is empty and echeancesProches is empty %}
+                            <tr><td colspan="4"><div class="empty-state"><i class="bi bi-check2-circle" aria-hidden="true"></i>Rien à suivre aujourd'hui : aucun retard, aucun retour imminent.</div></td></tr>
+                        {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if enRetard|length > 5 or echeancesProches|length > 5 %}
+                    <div class="card-footer text-end"><a class="btn btn-ghost btn-sm" href="{{ path('app_emprunt_index') }}">Tous les emprunts<i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
+                {% endif %}
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="section-title">Emprunts et retours</h2>
+                    <span class="card-meta d-flex align-items-center gap-3"><span id="legende-mois"></span>6 derniers mois</span>
+                </div>
+                <div class="card-body"><div id="graphe-mois" class="chart-box"></div></div>
+            </div>
+        </div>
+
+        {# Colonne de droite : l'agent IA (proposé, en attente, fait), puis le catalogue. #}
+        <div class="col-xl-4 d-grid gap-4">
+            <div class="ai-panel">
+                <div class="ai-panel-head mb-3">
+                    <span class="ai-mark"><i class="bi bi-stars" aria-hidden="true"></i></span>
+                    <span class="flex-grow-1">Agent de relance</span>
+                    <a class="btn btn-ai btn-sm" href="{{ path('app_agent_index') }}">Ouvrir</a>
+                </div>
+
+                {% set d = agent.derniereDecision %}
+                {% if d %}
+                    <div class="ai-state ai-state-done">
+                        <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                        <div>
+                            <strong>{{ d.action.libelle }}</strong>
+                            <span class="d-block small">{{ d.adherent.nomComplet }} · « {{ d.emprunt.livre.titre }} »</span>
+                            <span class="text-meta">Dernière décision, {{ d.creeLe|date('d/m à H:i') }}{{ d.source == 'repli' ? ' · règles PHP' : '' }}</span>
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% for s in agent.suivis %}
+                    <div class="ai-state ai-state-pending">
+                        <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+                        <div>
+                            <strong>À revoir le {{ s.prevuLe|date('d/m') }}</strong>
+                            <span class="d-block small">{{ s.emprunt.adherent.nomComplet }} · « {{ s.emprunt.livre.titre }} »</span>
+                        </div>
+                    </div>
+                {% endfor %}
+
+                {% if stats.enRetard or echeancesProches is not empty %}
+                    <div class="ai-state ai-state-suggestion">
+                        <i class="bi bi-lightbulb" aria-hidden="true"></i>
+                        <div>
+                            <strong>Prochaine tournée{{ agent.prochaineTournee ? ' le ' ~ agent.prochaineTournee|date('d/m à H:i') : '' }}</strong>
+                            <span class="d-block small">{{ stats.enRetard + echeancesProches|length }} emprunt(s) à examiner : l'agent proposera une action pour chacun, validée par les règles.</span>
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% if not d and agent.suivis is empty and not stats.enRetard and echeancesProches is empty %}
+                    <p class="text-secondary-ink small mb-0">Aucune activité de l'agent pour l'instant.</p>
+                {% endif %}
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="section-title">Livres par catégorie</h2>
+                    <span class="card-meta">{{ stats.livres }} titres</span>
+                </div>
+                <div class="card-body"><div id="graphe-categories"></div></div>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
+
+{% block page_scripts %}
+    <script>
+        (() => {
+            const parMois = {{ parMois|json_encode|raw }};
+            const parCategorie = {{ parCategorie|json_encode|raw }};
+            const dessiner = () => {
+                const mois = document.getElementById('graphe-mois');
+                const categories = document.getElementById('graphe-categories');
+                if (!mois || !window.Charts) return;
+                mois.innerHTML = '';
+                categories.innerHTML = '';
+                Charts.line(mois, {
+                    labels: parMois.labels,
+                    series: [
+                        { name: 'Emprunts', values: parMois.emprunts },
+                        { name: 'Retours', values: parMois.retours },
+                    ],
+                    format: Charts.fmt.int,
+                    legend: '#legende-mois',
+                });
+                Charts.barList(categories, parCategorie.labels.map((label, i) => ({ label, value: parCategorie.livres[i] })), { format: Charts.fmt.int });
+            };
+            // Au premier chargement, le module des graphiques arrive juste après ce script ; avec Turbo il est déjà là.
+            window.Charts ? dessiner() : document.addEventListener('DOMContentLoaded', dessiner, { once: true });
+        })();
+    </script>
+{% endblock %}

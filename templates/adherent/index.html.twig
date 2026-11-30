@@ -1,0 +1,76 @@
+{% extends 'base.html.twig' %}
+{% import 'components/ui.html.twig' as ui %}
+
+{% set enRetard = lignes|filter(l => l.enRetard > 0)|length %}
+
+{% block title %}Adhérents{% endblock %}
+
+{% block page_subtitle %}
+    <p class="page-subtitle">
+        {{ lignes|length }} adhérent{{ lignes|length > 1 ? 's' }}{% if q %} pour « {{ q }} »{% endif %}{% if enRetard %} · <span class="text-danger">{{ enRetard }} avec un retard</span>{% endif %}
+    </p>
+{% endblock %}
+
+{% block page_actions %}
+    <a class="btn btn-primary" href="{{ path('app_adherent_new') }}"><i class="bi bi-person-plus" aria-hidden="true"></i>Nouvel adhérent</a>
+{% endblock %}
+
+{% block body %}
+    <form method="get" class="filter-bar glass" role="search">
+        <div class="flex-grow-1">
+            <label class="form-label" for="q">Rechercher</label>
+            <input type="search" class="form-control" id="q" name="q" value="{{ q }}" placeholder="Nom, prénom ou email">
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary"><i class="bi bi-search" aria-hidden="true"></i>Rechercher</button>
+            {% if q %}<a class="btn btn-secondary" href="{{ path('app_adherent_index') }}">Effacer</a>{% endif %}
+        </div>
+    </form>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover table-stack">
+                <thead>
+                    <tr>
+                        <th>Adhérent</th>
+                        <th>WhatsApp</th>
+                        <th>Relances auto</th>
+                        <th class="num">En cours</th>
+                        <th class="num">En retard</th>
+                        <th class="num">Total</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for ligne in lignes %}
+                    {% set a = ligne.adherent %}
+                    <tr class="{{ ligne.enRetard > 0 ? 'is-overdue' }}">
+                        <td>
+                            <a class="d-flex align-items-center gap-2 text-decoration-none" href="{{ path('app_adherent_show', {id: a.id}) }}">
+                                {{ ui.avatar(a) }}
+                                <span><span class="cell-title">{{ a.nomComplet }}</span><span class="cell-sub">{{ a.email }}</span></span>
+                            </a>
+                        </td>
+                        <td data-label="WhatsApp" class="num text-nowrap">{{ a.whatsapp ?? '—' }}</td>
+                        <td data-label="Relances auto">
+                            {% if a.consentementRelances %}
+                                <span class="pill pill-success"><i class="bi bi-check2" aria-hidden="true"></i>Acceptées{% if a.canalPrefere %} · {{ a.canalPrefere.libelle }}{% endif %}</span>
+                            {% else %}
+                                <span class="pill">Refusées</span>
+                            {% endif %}
+                        </td>
+                        <td data-label="En cours" class="num">{{ ligne.enCours }}</td>
+                        <td data-label="En retard" class="num">{% if ligne.enRetard > 0 %}<span class="pill pill-danger">{{ ligne.enRetard }}</span>{% else %}0{% endif %}</td>
+                        <td data-label="Total" class="num">{{ ligne.total }}</td>
+                        <td class="row-actions">
+                            <a class="btn btn-secondary btn-sm" href="{{ path('app_adherent_edit', {id: a.id}) }}"><i class="bi bi-pencil" aria-hidden="true"></i>Modifier</a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="7"><div class="empty-state"><i class="bi bi-people" aria-hidden="true"></i>Aucun adhérent{% if q %} pour « {{ q }} »{% endif %}.</div></td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

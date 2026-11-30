@@ -1,0 +1,97 @@
+{% extends 'base.html.twig' %}
+{% import 'components/ui.html.twig' as ui %}
+
+{% set enCours = livre.emprunts|filter(e => e.enCours) %}
+{% set disponibles = max(0, livre.nbExemplaires - enCours|length) %}
+
+{% block title %}{{ livre.titre }}{% endblock %}
+
+{% block breadcrumb %}<a href="{{ path('app_livre_crud_index') }}">Livres</a><i class="bi bi-chevron-right small" aria-hidden="true"></i><span class="current">{{ livre.titre }}</span>{% endblock %}
+
+{% block page_subtitle %}
+    <p class="page-subtitle">{{ livre.auteurs|map(a => a.prenom ~ ' ' ~ a.nom)|join(', ') ?: 'Auteur non renseigné' }}{% if livre.editeur %} · {{ livre.editeur.nomEditeur }}{% endif %}</p>
+{% endblock %}
+
+{% block page_actions %}
+    <a class="btn btn-secondary" href="{{ path('app_livre_crud_index') }}"><i class="bi bi-arrow-left" aria-hidden="true"></i>Catalogue</a>
+    {% if is_granted('ROLE_ADMIN') %}
+        <a class="btn btn-primary" href="{{ path('app_livre_crud_edit', {id: livre.id}) }}"><i class="bi bi-pencil" aria-hidden="true"></i>Modifier</a>
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+    <div class="row app-grid">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header"><h2 class="section-title">Fiche du livre</h2></div>
+                <div class="card-body">
+                    <dl class="detail-list">
+                        <dt>Catégorie</dt><dd>{{ livre.categorie ? livre.categorie.designation : '—' }}</dd>
+                        <dt>Éditeur</dt><dd>{{ livre.editeur ? livre.editeur.nomEditeur : '—' }}</dd>
+                        <dt>Date d'édition</dt><dd class="num">{{ livre.dateEdition ? livre.dateEdition|date('d/m/Y') : '—' }}</dd>
+                        <dt>Pages</dt><dd class="num">{{ livre.nbPages }}</dd>
+                        <dt>Prix</dt><dd class="num">{{ livre.prix|number_format(2, ',', ' ') }} DT</dd>
+                        <dt>ISBN</dt><dd class="num">{{ livre.isbn }}</dd>
+                        <dt>Résumé</dt><dd class="text-prewrap">{{ livre.resume ?: '—' }}</dd>
+                    </dl>
+                </div>
+                <div class="card-footer text-meta">Fiche n° {{ livre.id }}</div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header"><h2 class="section-title">Disponibilité</h2></div>
+                <div class="card-body">
+                    <div class="mb-3">{{ ui.etagere(disponibles, livre.nbExemplaires) }}</div>
+                    {% if disponibles > 0 %}
+                        <span class="pill pill-success"><i class="bi bi-check2" aria-hidden="true"></i>{{ disponibles }} exemplaire{{ disponibles > 1 ? 's' }} en rayon</span>
+                    {% else %}
+                        <span class="pill pill-danger"><i class="bi bi-x-circle" aria-hidden="true"></i>Tous les exemplaires sont empruntés</span>
+                    {% endif %}
+                    {# Adhérent : demander ce livre en ligne (le bibliothécaire valide). #}
+                    {% if adherent %}
+                        <div class="demande-box mt-3">
+                            {% if demandeEnAttente %}
+                                <p class="mb-2"><span class="pill pill-warning"><i class="bi bi-hourglass-split" aria-hidden="true"></i>Demande envoyée le {{ demandeEnAttente.creeLe|date('d/m/Y') }}</span></p>
+                                <p class="text-meta mb-0">Le bibliothécaire va la traiter. Suivez-la dans <a href="{{ path('app_mes_emprunts', {onglet: 'demandes'}) }}">Mes demandes</a>.</p>
+                            {% elseif raisonImpossible %}
+                                <p class="text-meta mb-0"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ raisonImpossible }}</p>
+                            {% else %}
+                                <form method="post" action="{{ path('app_demande_creer', {id: livre.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('demander' ~ livre.id) }}">
+                                    <label class="form-label small" for="message-demande">Message pour le bibliothécaire <span class="text-meta">(facultatif)</span></label>
+                                    <textarea class="form-control mb-2" id="message-demande" name="message" rows="2" maxlength="500" placeholder="Ex. : je passerai jeudi matin"></textarea>
+                                    <button class="btn btn-primary w-100" type="submit"><i class="bi bi-send" aria-hidden="true"></i>Demander l'emprunt</button>
+                                </form>
+                                <p class="text-meta small mt-2 mb-0">Emprunt de 15 jours. Une fois la demande acceptée, passez au comptoir chercher le livre.</p>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                    {% if is_granted('ROLE_ADMIN') and enCours is not empty %}
+                        <p class="text-meta mt-3 mb-2">Empruntés par</p>
+                        <ul class="list-unstyled mb-0 small">
+                            {% for e in enCours %}
+                                <li class="d-flex justify-content-between gap-2 py-1">
+                                    <a href="{{ path('app_adherent_show', {id: e.adherent.id}) }}">{{ e.adherent.nomComplet }}</a>
+                                    <span class="{{ e.enRetard ? 'text-danger' : 'text-secondary-ink' }} num">{{ e.dateRetourPrevue|date('d/m') }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if is_granted('ROLE_ADMIN') %}
+        <div class="card mt-4">
+            <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div>
+                    <h2 class="section-title">Supprimer ce livre</h2>
+                    <p class="text-secondary-ink small mb-0">Cette action est définitive.</p>
+                </div>
+                {{ include('livre_crud/_delete_form.html.twig') }}
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

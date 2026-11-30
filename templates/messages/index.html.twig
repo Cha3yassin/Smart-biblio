@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+{% import 'components/ui.html.twig' as ui %}
+
+{% block title %}Messages des adhérents{% endblock %}
+
+{% block page_subtitle %}
+    <p class="page-subtitle">
+        Les adhérents qui ont choisi « Parler au bibliothécaire » dans l'assistant.
+        {% if enAttente %}<span class="text-danger">{{ enAttente }} en attente de réponse.</span>{% endif %}
+    </p>
+{% endblock %}
+
+{% block body %}
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover table-stack">
+                <thead>
+                    <tr>
+                        <th>Adhérent</th>
+                        <th>Discussion</th>
+                        <th>Statut</th>
+                        <th class="num">Dernier message</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for d in discussions %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                {{ ui.avatar(d.adherent) }}
+                                <div>
+                                    <span class="cell-title">{{ d.adherent.prenom }} {{ d.adherent.nom }}</span>
+                                    <span class="cell-sub">{{ d.adherent.email }}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td data-label="Discussion">
+                            <a class="cell-title" href="{{ path('app_messages_show', {id: d.id}) }}#fin">{{ d.titre }}</a>
+                        </td>
+                        <td data-label="Statut">
+                            {% if d.attenteBibliothecaire %}
+                                <span class="pill pill-warning"><i class="bi bi-hourglass-split" aria-hidden="true"></i>À répondre</span>
+                            {% elseif d.avecBibliothecaire %}
+                                <span class="pill pill-info"><i class="bi bi-check2" aria-hidden="true"></i>Répondu</span>
+                            {% endif %}
+                        </td>
+                        <td data-label="Dernier message" class="num text-nowrap">{{ d.majLe|date('d/m/Y H:i') }}</td>
+                        <td class="row-actions">
+                            <a class="btn btn-{{ d.attenteBibliothecaire ? 'primary' : 'secondary' }} btn-sm" href="{{ path('app_messages_show', {id: d.id}) }}#fin"><i class="bi bi-reply" aria-hidden="true"></i>{{ d.attenteBibliothecaire ? 'Répondre' : 'Ouvrir' }}</a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5"><div class="empty-state"><i class="bi bi-envelope-open" aria-hidden="true"></i>Aucun message pour l'instant. Les demandes des adhérents apparaîtront ici.</div></td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

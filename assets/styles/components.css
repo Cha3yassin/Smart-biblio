@@ -1,0 +1,680 @@
+/*
+ * Composants : Bootstrap 5.3 restylé avec les tokens du design system.
+ * Règles tenues partout : couleur sur les données et l'action principale seulement,
+ * chiffres alignés à droite en chiffres tabulaires, statuts en paires pâles (fond + encre),
+ * verre réservé à ce qui flotte (menus, fenêtres, recherche) et aux panneaux IA.
+ */
+
+/* ---------- Cartes ---------- */
+
+.card,
+.surface {
+    --bs-card-bg: var(--surface-card);
+    --bs-card-border-color: var(--border-glass);
+    --bs-card-border-radius: var(--radius-card);
+    --bs-card-inner-border-radius: calc(var(--radius-card) - 1px);
+    --bs-card-spacer-x: var(--space-4);
+    --bs-card-spacer-y: 20px;
+    --bs-card-cap-bg: transparent;
+    --bs-card-cap-padding-y: 18px;
+    background: var(--surface-card);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+}
+
+.surface { padding: 20px var(--space-4); }
+
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.card-header .section-title,
+.card-header h2, .card-header h3 {
+    font-size: var(--fs-section);
+    font-weight: 600;
+    margin: 0;
+}
+
+.card-header .card-meta { font-size: var(--fs-small); color: var(--text-secondary); }
+
+.card-footer {
+    background: transparent;
+    border-top: 1px solid var(--border-soft);
+}
+
+/* Une grille de cartes : une seule gouttière, et les cartes d'une rangée finissent au même niveau. */
+.app-grid { --bs-gutter-x: 24px; --bs-gutter-y: 24px; }
+.app-grid > [class*="col"] > .card { height: 100%; }
+
+/* ---------- Chiffres clés : un seul conteneur divisé, pas une tuile par chiffre ---------- */
+
+.stat-strip {
+    display: grid;
+    grid-template-columns: repeat(var(--stat-count, 4), minmax(0, 1fr));
+    background: var(--surface-card);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+}
+
+.stat {
+    position: relative;
+    padding: 20px var(--space-4);
+    color: inherit;
+    text-decoration: none;
+    transition: background-color var(--transition-ui);
+}
+
+.stat + .stat { border-left: 1px solid var(--border-soft); }
+a.stat:hover { background: rgba(255, 255, 255, 0.6); }
+
+.stat-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.stat-label .bi { font-size: 15px; }
+
+/* La couleur de statut vit sur un point de 8 px, pas sur la tuile. */
+.stat-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--stat-accent, var(--color-knowledge-blue));
+}
+
+.stat-value {
+    margin-top: 6px;
+    font-size: var(--fs-stat);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+.stat-value.is-alert { color: var(--pill-danger-ink); }
+
+.stat-caption {
+    margin-top: 6px;
+    font-size: var(--fs-meta);
+    color: var(--text-secondary);
+}
+
+@media (max-width: 767.98px) {
+    .stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stat + .stat { border-left: 0; }
+    .stat:nth-child(even) { border-left: 1px solid var(--border-soft); }
+    .stat:nth-child(n + 3) { border-top: 1px solid var(--border-soft); }
+}
+
+/* ---------- Boutons ---------- */
+
+.btn {
+    --bs-btn-padding-x: 16px;
+    --bs-btn-padding-y: 8px;
+    --bs-btn-font-size: 14px;
+    --bs-btn-font-weight: 500;
+    --bs-btn-border-radius: var(--radius-button);
+    --bs-btn-focus-box-shadow: 0 0 0 3px var(--bs-focus-ring-color);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    transition: background-color var(--transition-ui), border-color var(--transition-ui), color var(--transition-ui), transform 120ms ease;
+}
+
+.btn:active { transform: translateY(1px); }
+
+.btn-sm {
+    --bs-btn-padding-x: 12px;
+    --bs-btn-padding-y: 4px;
+    --bs-btn-font-size: 13px;
+    --bs-btn-border-radius: 10px;
+    min-height: 32px;
+}
+
+/* Action principale : Knowledge Blue, texte encre (5,6:1). Une seule par écran. */
+.btn-primary {
+    --bs-btn-color: var(--color-ink-blue);
+    --bs-btn-bg: var(--kb-500);
+    --bs-btn-border-color: var(--kb-500);
+    --bs-btn-hover-color: var(--color-ink-blue);
+    --bs-btn-hover-bg: var(--kb-600);
+    --bs-btn-hover-border-color: var(--kb-600);
+    --bs-btn-active-color: var(--color-ink-blue);
+    --bs-btn-active-bg: var(--kb-600);
+    --bs-btn-active-border-color: var(--kb-600);
+    --bs-btn-disabled-color: var(--color-ink-blue);
+    --bs-btn-disabled-bg: var(--kb-200);
+    --bs-btn-disabled-border-color: var(--kb-200);
+}
+
+/* Secondaire : surface claire et bord fin. */
+.btn-secondary,
+.btn-outline-secondary,
+.btn-light {
+    --bs-btn-color: var(--text-primary);
+    --bs-btn-bg: rgba(255, 255, 255, 0.75);
+    --bs-btn-border-color: var(--border-control);
+    --bs-btn-hover-color: var(--text-primary);
+    --bs-btn-hover-bg: var(--surface-solid);
+    --bs-btn-hover-border-color: var(--kb-200);
+    --bs-btn-active-color: var(--text-primary);
+    --bs-btn-active-bg: var(--kb-50);
+    --bs-btn-active-border-color: var(--kb-200);
+}
+
+/* Tertiaire : texte seul. */
+.btn-ghost {
+    --bs-btn-color: var(--kb-ink);
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-color: var(--color-library-teal);
+    --bs-btn-hover-bg: var(--kb-50);
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-active-bg: var(--kb-100);
+}
+
+/* Actions destructives : contour et texte, jamais un aplat rouge. */
+.btn-danger,
+.btn-outline-danger {
+    --bs-btn-color: var(--pill-danger-ink);
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: rgba(198, 107, 101, 0.45);
+    --bs-btn-hover-color: var(--pill-danger-ink);
+    --bs-btn-hover-bg: var(--pill-danger-bg);
+    --bs-btn-hover-border-color: var(--color-danger);
+    --bs-btn-active-color: var(--pill-danger-ink);
+    --bs-btn-active-bg: var(--pill-danger-bg);
+    --bs-btn-active-border-color: var(--color-danger);
+}
+
+.btn-success {
+    --bs-btn-color: var(--pill-success-ink);
+    --bs-btn-bg: var(--pill-success-bg);
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-color: var(--pill-success-ink);
+    --bs-btn-hover-bg: rgba(84, 133, 107, 0.2);
+    --bs-btn-hover-border-color: transparent;
+}
+
+/* Action de l'IA. */
+.btn-ai {
+    --bs-btn-color: var(--pill-ai-ink);
+    --bs-btn-bg: var(--pill-ai-bg);
+    --bs-btn-border-color: var(--ai-edge);
+    --bs-btn-hover-color: var(--pill-ai-ink);
+    --bs-btn-hover-bg: rgba(128, 111, 168, 0.16);
+    --bs-btn-hover-border-color: var(--color-ai);
+    --bs-btn-active-color: var(--pill-ai-ink);
+    --bs-btn-active-bg: rgba(128, 111, 168, 0.22);
+    --bs-btn-active-border-color: var(--color-ai);
+}
+
+/* ---------- Pastilles de statut ---------- */
+
+.pill {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: var(--radius-chip);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    background: var(--pill-neutral-bg);
+    color: var(--pill-neutral-ink);
+}
+
+.pill .bi { font-size: 12px; }
+.pill-success { background: var(--pill-success-bg); color: var(--pill-success-ink); }
+.pill-info    { background: var(--pill-info-bg);    color: var(--pill-info-ink); }
+.pill-warning { background: var(--pill-warning-bg); color: var(--pill-warning-ink); }
+.pill-danger  { background: var(--pill-danger-bg);  color: var(--pill-danger-ink); }
+.pill-ai      { background: var(--pill-ai-bg);      color: var(--pill-ai-ink); }
+
+/* ---------- Tableaux : des filets et de l'alignement, pas de zébrures ---------- */
+
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--text-primary);
+    --bs-table-border-color: var(--border-soft);
+    --bs-table-hover-bg: rgba(140, 184, 200, 0.1);
+    --bs-table-hover-color: var(--text-primary);
+    margin-bottom: 0;
+    font-size: 14px;
+}
+
+.table > thead > tr > th {
+    font-size: var(--fs-meta);
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-transform: none;
+    letter-spacing: 0;
+    padding: 12px var(--space-3);
+    border-bottom: 1px solid var(--border-soft);
+    white-space: nowrap;
+}
+
+.table > tbody > tr > td {
+    padding: 14px 12px;
+    vertical-align: middle;
+}
+
+.table > thead > tr > th { padding-left: 12px; padding-right: 12px; }
+
+/* Le nom ou le titre est le lien vers la fiche : pas besoin d'un bouton « Voir » en plus. */
+.table td .cell-title { min-width: 140px; display: inline-block; }
+
+.table > tbody > tr:last-child > td { border-bottom: 0; }
+.table th:first-child, .table td:first-child { padding-left: var(--space-4); }
+.table th:last-child, .table td:last-child { padding-right: var(--space-4); }
+.table .num { text-align: right; }
+
+.table .cell-title { font-weight: 500; color: var(--text-primary); }
+.table .cell-sub { display: block; font-size: var(--fs-meta); color: var(--text-secondary); margin-top: 2px; }
+.table a.cell-title { text-decoration: none; }
+.table a.cell-title:hover { color: var(--kb-ink); }
+
+/* Une ligne qui demande une action prend une teinte pâle, pas un aplat rouge. */
+.table tr.is-overdue > td { background: rgba(198, 107, 101, 0.06); }
+
+.row-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+/* Sous 640 px : chaque ligne devient une carte de deux lignes ; aucun champ n'est perdu. */
+@media (max-width: 639.98px) {
+    .table-stack thead { display: none; }
+    .table-stack, .table-stack tbody, .table-stack tr, .table-stack td { display: block; width: 100%; }
+    .table-stack tr { padding: 12px var(--space-3); border-bottom: 1px solid var(--border-soft); }
+    .table-stack tr:last-child { border-bottom: 0; }
+    .table-stack > tbody > tr > td { padding: 2px 0 !important; border: 0; text-align: left; background: transparent !important; }
+    .table-stack td.num { text-align: left; }
+    .table-stack tr.is-overdue { background: rgba(198, 107, 101, 0.06); }
+    .table-stack td[data-label]::before {
+        content: attr(data-label) " · ";
+        color: var(--text-secondary);
+        font-size: var(--fs-meta);
+    }
+    .table-stack .row-actions { justify-content: flex-start; margin-top: 8px; }
+}
+
+/* ---------- Formulaires ---------- */
+
+.form-label {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+.form-control,
+.form-select {
+    min-height: 42px;
+    border-radius: var(--radius-input);
+    border-color: var(--border-control);
+    background-color: var(--surface-solid);
+    color: var(--text-primary);
+    font-size: 15px;
+    transition: border-color var(--transition-ui), box-shadow var(--transition-ui);
+}
+
+.form-control::placeholder { color: var(--text-secondary); opacity: 0.85; }
+
+.form-control:focus,
+.form-select:focus {
+    /* Bootstrap reprend le fond de page (ivoire) au focus : le champ reste blanc. */
+    background-color: var(--surface-solid);
+    border-color: var(--color-knowledge-blue);
+    box-shadow: 0 0 0 3px var(--bs-focus-ring-color);
+}
+
+textarea.form-control { min-height: 96px; }
+
+.form-check-input {
+    border-color: var(--border-control);
+    background-color: var(--surface-solid);
+}
+
+.form-check-input:checked {
+    background-color: var(--color-library-teal);
+    border-color: var(--color-library-teal);
+}
+
+.form-check-input:focus { box-shadow: 0 0 0 3px var(--bs-focus-ring-color); }
+
+.form-text { color: var(--text-secondary); font-size: var(--fs-small); }
+.invalid-feedback { color: var(--pill-danger-ink); }
+.form-control.is-invalid, .form-select.is-invalid { border-color: var(--color-danger); }
+
+/* Un formulaire posé sur une carte : 16 px entre les champs, actions en bas à droite. */
+.form-card .mb-3:last-of-type { margin-bottom: 0 !important; }
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+    flex-wrap: wrap;
+}
+
+/* ---------- Ce qui flotte : en verre ---------- */
+
+.dropdown-menu {
+    --bs-dropdown-bg: rgba(255, 255, 255, 0.82);
+    --bs-dropdown-border-color: var(--border-glass);
+    --bs-dropdown-border-radius: 16px;
+    --bs-dropdown-link-color: var(--text-primary);
+    --bs-dropdown-link-hover-bg: var(--kb-50);
+    --bs-dropdown-link-active-bg: var(--kb-100);
+    --bs-dropdown-link-active-color: var(--text-primary);
+    --bs-dropdown-item-padding-y: 8px;
+    --bs-dropdown-item-border-radius: 10px;
+    --bs-dropdown-padding-x: 6px;
+    --bs-dropdown-font-size: 14px;
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+    box-shadow: var(--shadow-float);
+}
+
+.dropdown-item { display: flex; align-items: center; gap: 10px; }
+.dropdown-item .bi { color: var(--text-secondary); }
+
+.modal {
+    --bs-modal-bg: rgba(255, 255, 255, 0.86);
+    --bs-modal-border-color: var(--border-glass);
+    --bs-modal-border-radius: var(--radius-modal);
+    --bs-modal-header-border-color: var(--border-soft);
+    --bs-modal-footer-border-color: var(--border-soft);
+}
+
+.modal-content {
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+    box-shadow: var(--shadow-float);
+}
+
+.modal-backdrop { --bs-backdrop-bg: var(--color-ink-blue); --bs-backdrop-opacity: 0.28; }
+
+/* Zone de recherche et de filtres : panneau de verre au-dessus d'une liste. */
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    padding: var(--space-3);
+    margin-bottom: var(--space-4);
+    border-radius: var(--radius-card);
+}
+
+.filter-bar .form-control,
+.filter-bar .form-select { min-width: 180px; }
+
+/* ---------- Fiche d'un objet : libellé à gauche, valeur à droite ---------- */
+
+.detail-list {
+    display: grid;
+    grid-template-columns: minmax(140px, 220px) 1fr;
+    gap: 14px var(--space-4);
+    margin: 0;
+}
+
+.detail-list dt {
+    font-weight: 400;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.detail-list dd { margin: 0; }
+.text-prewrap { white-space: pre-line; }
+
+@media (max-width: 575.98px) {
+    .detail-list { grid-template-columns: 1fr; gap: 2px; }
+    .detail-list dd { margin-bottom: 12px; }
+}
+
+/* ---------- Messages ---------- */
+
+.alert {
+    --bs-alert-border-radius: var(--radius-inner);
+    --bs-alert-padding-y: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    border: 0;
+}
+
+.alert-success { --bs-alert-bg: var(--pill-success-bg); --bs-alert-color: var(--pill-success-ink); }
+.alert-info    { --bs-alert-bg: var(--pill-info-bg);    --bs-alert-color: var(--pill-info-ink); }
+.alert-warning { --bs-alert-bg: var(--pill-warning-bg); --bs-alert-color: var(--pill-warning-ink); }
+.alert-danger  { --bs-alert-bg: var(--pill-danger-bg);  --bs-alert-color: var(--pill-danger-ink); }
+
+/* ---------- États vides ---------- */
+
+.empty-state {
+    padding: var(--space-4);
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.empty-state .bi { display: block; font-size: 22px; margin-bottom: 6px; color: var(--kb-ink); }
+
+/* ---------- Élément propre à la bibliothèque : l'étagère de disponibilité ----------
+   Chaque exemplaire est un dos de livre : plein = en rayon, creux = emprunté.
+   Au-delà de 12 exemplaires, l'étagère montre 12 dos et le compte reste écrit à côté. */
+
+.shelf {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 22px;
+    padding-bottom: 2px;
+    border-bottom: 2px solid var(--color-sage);
+    vertical-align: middle;
+}
+
+.shelf-spine {
+    width: 5px;
+    border-radius: 2px 2px 0 0;
+    background: var(--color-success);
+}
+
+.shelf-spine:nth-child(3n + 1) { height: 18px; }
+.shelf-spine:nth-child(3n + 2) { height: 15px; }
+.shelf-spine:nth-child(3n)     { height: 20px; }
+
+.shelf-spine.is-out {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px rgba(36, 55, 70, 0.28);
+}
+
+.shelf.is-empty { border-bottom-color: var(--color-danger); }
+
+.shelf-count {
+    margin-left: 10px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+    vertical-align: middle;
+}
+
+.shelf-count strong { color: var(--text-primary); font-weight: 600; }
+
+/* ---------- L'identité de l'IA : lavande, verre, trois états ---------- */
+
+.ai-panel {
+    position: relative;
+    padding: 20px var(--space-4);
+    border-radius: var(--radius-card);
+    background: var(--ai-glass);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+    border: 1px solid var(--ai-edge);
+    box-shadow: var(--shadow-card);
+}
+
+.ai-panel-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    color: var(--pill-ai-ink);
+}
+
+.ai-mark {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: var(--pill-ai-bg);
+    color: var(--color-ai);
+    font-size: 16px;
+}
+
+/* Trois états distincts au premier coup d'œil. */
+.ai-state {
+    display: flex;
+    gap: 12px;
+    padding: 12px var(--space-3);
+    border-radius: var(--radius-inner);
+    font-size: 14px;
+}
+
+.ai-state + .ai-state { margin-top: 8px; }
+
+.ai-state-suggestion {          /* proposé par le modèle, pas encore décidé */
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px dashed var(--ai-edge);
+}
+
+.ai-state-pending {             /* planifié, en attente de sa date */
+    background: var(--pill-warning-bg);
+    border: 1px solid rgba(213, 163, 79, 0.35);
+}
+
+.ai-state-done {                /* validé par les règles et exécuté */
+    background: var(--pill-success-bg);
+    border: 1px solid rgba(84, 133, 107, 0.3);
+}
+
+.ai-state .bi { font-size: 16px; margin-top: 1px; }
+.ai-state-suggestion .bi { color: var(--color-ai); }
+.ai-state-pending .bi { color: var(--pill-warning-ink); }
+.ai-state-done .bi { color: var(--pill-success-ink); }
+
+/* Indicateur d'activité : trois points qui respirent pendant que le modèle travaille. */
+.ai-thinking {
+    display: inline-flex;
+    gap: 4px;
+    vertical-align: middle;
+}
+
+.ai-thinking span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-ai);
+    animation: ai-breathe 1.2s ease-in-out infinite;
+}
+
+.ai-thinking span:nth-child(2) { animation-delay: 0.15s; }
+.ai-thinking span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes ai-breathe {
+    0%, 100% { opacity: 0.3; transform: translateY(0); }
+    50% { opacity: 1; transform: translateY(-2px); }
+}
+
+/* ---------- Onglets et pagination (agent, emprunts…) ---------- */
+
+/* Onglets : une barre de liens, l'onglet ouvert souligné. */
+.app-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: var(--space-4);
+    border-bottom: 1px solid var(--border-soft);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.app-tabs::-webkit-scrollbar { display: none; }
+
+.app-tab {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    color: var(--text-secondary);
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color var(--transition-ui), border-color var(--transition-ui);
+}
+
+.app-tab:hover { color: var(--text-primary); }
+
+.app-tab.is-active {
+    color: var(--color-library-teal);
+    border-bottom-color: var(--color-library-teal);
+    font-weight: 600;
+}
+
+.app-tab-count {
+    min-width: 22px;
+    padding: 0 7px;
+    border-radius: var(--radius-chip);
+    background: var(--surface-sunken);
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 20px;
+    text-align: center;
+}
+
+.app-tab-count.is-alert { background: var(--pill-danger-bg); color: var(--pill-danger-ink); }
+
+/* Pagination sous un tableau : « 11–20 sur 34 » à gauche, les pages à droite. */
+.table-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.card-footer:has(> :empty), .card-footer:empty { display: none; }
+
+.table-pagination .page-link {
+    color: var(--kb-ink);
+    border-color: var(--border-soft);
+    min-width: 34px;
+    text-align: center;
+}
+
+.table-pagination .page-item.active .page-link {
+    background: var(--color-library-teal);
+    border-color: var(--color-library-teal);
+    color: var(--text-on-dark);
+}
+

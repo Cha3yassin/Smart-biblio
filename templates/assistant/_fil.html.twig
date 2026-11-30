@@ -1,0 +1,67 @@
+{#
+  Le fil d'une discussion, partagé par l'adhérent (/assistant) et le bibliothécaire (/messages).
+  cote : 'adherent' ou 'bibliothecaire' — les messages de celui qui regarde sont à droite.
+#}
+{% set sources = {
+    mes_emprunts: 'Mes emprunts',
+    rechercher_livre: 'Catalogue',
+    statistiques_catalogue: 'Statistiques du catalogue',
+    emprunts_en_retard: 'Retards',
+    historique_adherent: 'Historique',
+    profil_adherent: 'Profil'
+} %}
+{% set aujourdhui = 'now'|date('Y-m-d') %}
+{% set hier = 'yesterday'|date('Y-m-d') %}
+{% set jourPrecedent = null %}
+{% for m in messages %}
+    {% set jour = m.creeLe|date('Y-m-d') %}
+    {% if jour != jourPrecedent %}
+        <div class="chat-day"><span>{{ jour == aujourdhui ? 'Aujourd\'hui' : (jour == hier ? 'Hier' : m.creeLe|date('d/m/Y')) }}</span></div>
+        {% set jourPrecedent = jour %}
+    {% endif %}
+
+    {% if m.systeme %}
+        <div class="chat-note" id="m{{ m.id }}"><i class="bi bi-info-circle" aria-hidden="true"></i>{{ m.contenu }}<time>{{ m.creeLe|date('H:i') }}</time></div>
+
+    {% elseif m.deLAssistant %}
+        <div class="msg msg-ai" id="m{{ m.id }}">
+            <span class="msg-avatar ai-mark" aria-hidden="true"><i class="bi bi-stars"></i></span>
+            <div class="msg-body">
+                <div class="bubble bubble-ai">{{ m.contenu|chat_format }}</div>
+                <div class="msg-meta">
+                    <span>{{ m.creeLe|date('H:i') }}</span>
+                    {% if m.source == 'llm' %}
+                        <span>IA · {{ (m.dureeMs / 1000)|round(1) }} s</span>
+                    {% else %}
+                        <span class="text-warning-emphasis"><i class="bi bi-life-preserver" aria-hidden="true"></i> réponse de secours</span>
+                    {% endif %}
+                    {% for outil in m.outils|default([]) %}
+                        <span class="msg-source"><i class="bi bi-database" aria-hidden="true"></i>{{ sources[outil] ?? outil }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+    {% else %}
+        {% set deMoi = (cote == 'adherent' and m.deLAdherent) or (cote == 'bibliothecaire' and m.duBibliothecaire) %}
+        {% set nom = m.duBibliothecaire
+            ? 'Bibliothécaire' ~ (m.ecritPar ? ' · ' ~ m.ecritPar.prenom : '')
+            : m.adherent.prenom ~ ' ' ~ m.adherent.nom %}
+        {% if deMoi %}
+            <div class="msg msg-me" id="m{{ m.id }}">
+                <div class="msg-body">
+                    <div class="bubble bubble-me">{{ m.contenu|nl2br }}</div>
+                    <div class="msg-meta">{% if cote == 'bibliothecaire' %}<span>{{ nom }}</span>{% endif %}<span>{{ m.creeLe|date('H:i') }}</span></div>
+                </div>
+            </div>
+        {% else %}
+            <div class="msg msg-human" id="m{{ m.id }}">
+                <span class="msg-avatar msg-avatar-human" aria-hidden="true">{% if m.duBibliothecaire %}<i class="bi bi-person-badge"></i>{% else %}{{ m.adherent.prenom|first|upper }}{{ m.adherent.nom|first|upper }}{% endif %}</span>
+                <div class="msg-body">
+                    <div class="bubble bubble-human">{{ m.contenu|nl2br }}</div>
+                    <div class="msg-meta"><span class="fw-semibold">{{ nom }}</span><span>{{ m.creeLe|date('H:i') }}</span></div>
+                </div>
+            </div>
+        {% endif %}
+    {% endif %}
+{% endfor %}

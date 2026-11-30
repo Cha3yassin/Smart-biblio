@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvel emprunt{% endblock %}
+
+{% block breadcrumb %}<a href="{{ path('app_emprunt_index') }}">Emprunts</a><i class="bi bi-chevron-right small" aria-hidden="true"></i><span class="current">Nouvel emprunt</span>{% endblock %}
+
+{% block page_subtitle %}
+    <p class="page-subtitle">La date d'emprunt est celle du jour ; le retour est prévu automatiquement 15 jours plus tard.</p>
+{% endblock %}
+
+{% block body %}
+    <div class="row">
+        <div class="col-xl-8">
+            <div class="card form-card">
+                <div class="card-body">
+                    {{ form_start(form) }}
+                        <div class="row g-3">
+                            <div class="col-md-6">{{ form_row(form.livre) }}</div>
+                            <div class="col-md-6">{{ form_row(form.adherent) }}</div>
+                        </div>
+                        {{ form_rest(form) }}
+                        <div class="form-actions">
+                            <a class="btn btn-secondary" href="{{ path('app_emprunt_index') }}">Annuler</a>
+                            <button class="btn btn-primary"><i class="bi bi-check2" aria-hidden="true"></i>Enregistrer l'emprunt</button>
+                        </div>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

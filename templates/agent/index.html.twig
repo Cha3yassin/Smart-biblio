@@ -1,0 +1,327 @@
+{% extends 'base.html.twig' %}
+{% import 'components/ui.html.twig' as ui %}
+
+{# Libellés simples d'une décision : ce qui s'est passé, en une expression. #}
+{% set libelles = {
+    relancer: ['pill-success', 'bi-envelope', 'Relancé'],
+    escalader: ['pill-danger', 'bi-flag', 'Signalé au bibliothécaire'],
+    attendre: ['pill-warning', 'bi-hourglass-split', 'En attente']
+} %}
+{% set declencheurs = {manuel: 'bouton', cli: 'commande', scheduler: 'automatique'} %}
+{# Les onglets : clé, libellé, icône, nombre affiché à côté (null = aucun). #}
+{% set onglets = [
+    ['apercu', 'Aperçu', 'bi-grid', null],
+    ['a-traiter', 'À traiter', 'bi-flag', totaux['a-traiter']],
+    ['decisions', 'Décisions', 'bi-list-check', totaux['decisions']],
+    ['a-revoir', 'À revoir plus tard', 'bi-calendar-event', totaux['a-revoir']],
+    ['technique', 'Détails techniques', 'bi-cpu', null]
+] %}
+{% set lignes = pagination ? pagination.elements : [] %}
+
+{% block title %}Agent de relance{% endblock %}
+
+{% block stylesheets %}
+    {# Tant qu'une exécution tourne, la page se met à jour toute seule. #}
+    {% if actif %}<meta http-equiv="refresh" content="5">{% endif %}
+{% endblock %}
+
+{% block page_subtitle %}
+    <p class="page-subtitle">L'agent surveille les emprunts en retard et prépare les rappels. <strong>L'IA propose, les règles de la bibliothèque vérifient</strong> avant toute décision.</p>
+{% endblock %}
+
+{% block page_actions %}
+    <form method="post" action="{{ path('app_agent_lancer') }}" class="agent-launch">
+        <input type="hidden" name="_token" value="{{ csrf_token('agent-lancer') }}">
+        {# Par défaut : simulation (rien n'est envoyé). Cocher pour que les rappels partent vraiment par e-mail. #}
+        {% if emailConfigure %}
+            <label class="agent-launch-option">
+                <input class="form-check-input" type="checkbox" name="envoyer" value="1" {% if actif %}disabled{% endif %}>
+                Envoyer vraiment les e-mails
+            </label>
+        {% else %}
+            <span class="pill pill-ai" title="Aucun serveur d'e-mail n'est configuré (MAILER_DSN) : les messages sont rédigés et enregistrés, sans être envoyés."><i class="bi bi-shield-check" aria-hidden="true"></i>Simulation : aucun e-mail configuré</span>
+        {% endif %}
+        <button class="btn btn-ai" {% if actif %}disabled{% endif %}>
+            {% if actif %}<span class="ai-thinking" aria-hidden="true"><span></span><span></span><span></span></span>Exécution en cours…{% else %}<i class="bi bi-play-fill" aria-hidden="true"></i>Lancer l'agent{% endif %}
+        </button>
+    </form>
+{% endblock %}
+
+{% block body %}
+    {# Exécution en cours : l'état s'affiche en premier, la page se rafraîchit seule. #}
+    {% if enCours %}
+        {% set attenteLongue = enCours.statut == 'en_attente' and date().timestamp - enCours.creeLe.timestamp > 15 %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h2 class="section-title">Exécution en cours</h2>
+                <span class="pill {{ enCours.statut == 'en_cours' ? 'pill-ai' : 'pill-info' }}">
+                    {% if enCours.statut == 'en_cours' %}
+                        <span class="ai-thinking" aria-hidden="true"><span></span><span></span><span></span></span>L'IA analyse les emprunts · {{ enCours.decisions|length }} décision(s)
+                    {% else %}
+                        <i class="bi bi-clock" aria-hidden="true"></i>En attente du worker
+                    {% endif %}
+                </span>
+            </div>
+            {% if attenteLongue %}
+                <div class="card-body">
+                    <div class="alert alert-warning mb-0"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span><strong>Le programme de fond (worker) ne semble pas démarré.</strong> Lancez <code>php bin/console messenger:consume async scheduler_default -vv</code> dans un terminal.</span></div>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {# Les chiffres clés, toujours visibles ; chacun ouvre son onglet. #}
+    <div class="stat-strip mb-4" style="--stat-count: 3">
+        {{ ui.stat('Rappels préparés', resume.relances, 'ces ' ~ joursResume ~ ' derniers jours (simulés)', 'success', path('app_agent_index', {onglet: 'decisions'})) }}
+        {{ ui.stat('À traiter par vous', resume.aTraiter, resume.aTraiter ? 'retards graves signalés' : 'rien à traiter', 'danger', path('app_agent_index', {onglet: 'a-traiter'}), resume.aTraiter > 0) }}
+        {{ ui.stat('À revoir plus tard', resume.enSuivi, 'cas que l\'agent réexaminera', 'warning', path('app_agent_index', {onglet: 'a-revoir'})) }}
+    </div>
+
+    {# Les onglets : de simples liens, ils fonctionnent sans JavaScript et restent après un rafraîchissement. #}
+    <nav class="app-tabs" aria-label="Sections de l'agent">
+        {% for o in onglets %}
+            <a class="app-tab{{ onglet == o[0] ? ' is-active' }}" href="{{ path('app_agent_index', {onglet: o[0]}) }}"{% if onglet == o[0] %} aria-current="page"{% endif %}>
+                <i class="bi {{ o[2] }}" aria-hidden="true"></i>{{ o[1] }}
+                {% if o[3] is not null %}<span class="app-tab-count{{ o[0] == 'a-traiter' and o[3] > 0 ? ' is-alert' }}">{{ o[3] }}</span>{% endif %}
+            </a>
+        {% endfor %}
+    </nav>
+
+    <div class="agent-tab-panel">
+    {# ---------- Aperçu ---------- #}
+    {% if onglet == 'apercu' %}
+        <div class="row app-grid">
+            <div class="col-xl-8">
+                <section class="card h-100" aria-labelledby="titre-fonctionnement">
+                    <div class="card-header"><h2 class="section-title" id="titre-fonctionnement">Comment ça marche</h2></div>
+                    <ol class="agent-steps">
+                        <li>
+                            <span class="agent-step-icon"><i class="bi bi-search" aria-hidden="true"></i></span>
+                            <strong>1. Il repère les retards</strong>
+                            <span>Les livres en retard ou à rendre dans 2 jours.</span>
+                        </li>
+                        <li>
+                            <span class="agent-step-icon is-ai"><i class="bi bi-stars" aria-hidden="true"></i></span>
+                            <strong>2. L'IA propose</strong>
+                            <span>Rappeler l'adhérent, attendre, ou vous signaler le cas, et elle rédige le message.</span>
+                        </li>
+                        <li>
+                            <span class="agent-step-icon"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
+                            <strong>3. Les règles vérifient</strong>
+                            <span>Consentement de l'adhérent, pas deux rappels en 24 h, titre et date exacts, rien d'inventé.</span>
+                        </li>
+                        <li>
+                            <span class="agent-step-icon is-done"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+                            <strong>4. Décision</strong>
+                            <span>Enregistrée dans l'onglet « Décisions ». En simulation, aucun message n'est envoyé.</span>
+                        </li>
+                    </ol>
+                </section>
+            </div>
+            <div class="col-xl-4">
+                <div class="ai-panel h-100">
+                    <div class="ai-panel-head mb-3"><span class="ai-mark"><i class="bi bi-clock-history" aria-hidden="true"></i></span>Tournée automatique</div>
+                    <dl class="detail-list mb-3">
+                        <dt>Fréquence</dt><dd>{{ frequence }}</dd>
+                        <dt>Prochaine</dt><dd class="num">{{ prochaineTournee ? prochaineTournee|date('d/m/Y à H:i') : '—' }}</dd>
+                        <dt>Dernière</dt><dd class="num">{{ derniereAuto ? derniereAuto.creeLe|date('d/m/Y à H:i') : 'Aucune pour l\'instant' }}</dd>
+                    </dl>
+                    <details class="small">
+                        <summary>Comment ça tourne tout seul ?</summary>
+                        <p class="mt-2 mb-1">Un programme de fond (le « worker ») doit rester ouvert dans un terminal :</p>
+                        <code>php bin/console messenger:consume async scheduler_default</code>
+                    </details>
+                </div>
+            </div>
+        </div>
+
+    {# ---------- À traiter par le bibliothécaire ---------- #}
+    {% elseif onglet == 'a-traiter' %}
+        <section class="card">
+            <div class="card-header">
+                <h2 class="section-title"><i class="bi bi-flag me-2 text-danger" aria-hidden="true"></i>À traiter par le bibliothécaire</h2>
+                <span class="card-meta">retards graves dont le livre n'est pas encore rendu</span>
+            </div>
+            {% if lignes is not empty %}
+                <div class="table-responsive">
+                    <table class="table table-stack mb-0">
+                        <thead><tr><th>Adhérent</th><th>Livre</th><th class="num">Retard</th><th class="num">Signalé le</th></tr></thead>
+                        <tbody>
+                        {% for d in lignes %}
+                            <tr>
+                                <td><a class="cell-title" href="{{ path('app_adherent_show', {id: d.adherent.id}) }}">{{ d.adherent.nomComplet }}</a><span class="cell-sub">{{ d.adherent.email }}</span></td>
+                                <td data-label="Livre">« {{ d.emprunt.livre.titre }} »</td>
+                                <td data-label="Retard" class="num"><span class="pill pill-danger">{{ d.emprunt.joursDeRetard }} j</span></td>
+                                <td data-label="Signalé le" class="num text-nowrap">{{ d.creeLe|date('d/m/Y') }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer">{{ ui.pagination(pagination, 'app_agent_index', {onglet: onglet}) }}</div>
+            {% else %}
+                <div class="empty-state"><i class="bi bi-check2-all" aria-hidden="true"></i>Aucun retard grave à traiter.</div>
+            {% endif %}
+        </section>
+
+    {# ---------- Décisions : une ligne par emprunt ---------- #}
+    {% elseif onglet == 'decisions' %}
+        <section class="card">
+            <div class="card-header">
+                <h2 class="section-title">Dernières décisions</h2>
+                <span class="card-meta">ces {{ joursResume }} derniers jours · une ligne par emprunt</span>
+            </div>
+            {% if lignes is not empty %}
+                <div class="table-responsive">
+                    <table class="table table-stack mb-0 agent-decisions">
+                        <thead><tr><th>Adhérent</th><th>Livre</th><th>Retard</th><th>Décision</th><th>Détail</th></tr></thead>
+                        <tbody>
+                        {% for d in lignes %}
+                            {% set l = libelles[d.action.value] %}
+                            <tr>
+                                <td><a class="cell-title" href="{{ path('app_adherent_show', {id: d.adherent.id}) }}">{{ d.adherent.nomComplet }}</a><span class="cell-sub">{{ d.creeLe|date('d/m/Y H:i') }}</span></td>
+                                <td data-label="Livre">« {{ d.emprunt.livre.titre }} »</td>
+                                <td data-label="Retard">
+                                    {% if d.joursDeRetard > 0 %}<span class="pill pill-{{ d.niveau.couleur }}">{{ d.joursDeRetard }} j de retard</span>{% else %}<span class="pill pill-info">à rendre bientôt</span>{% endif %}
+                                </td>
+                                <td data-label="Décision">
+                                    <span class="pill {{ l[0] }}"><i class="bi {{ l[1] }}" aria-hidden="true"></i>{{ l[2] }}</span>
+                                    {% if not d.adherent.consentementRelances %}<span class="cell-sub">n'accepte pas les rappels</span>{% endif %}
+                                </td>
+                                <td data-label="Détail">
+                                    <details class="decision-detail">
+                                        <summary>Voir</summary>
+                                        <div class="decision-detail-body">
+                                            <p class="mb-2"><strong>Pourquoi :</strong> {{ d.justification }}</p>
+                                            {% if d.message %}
+                                                <p class="mb-1"><strong>{{ d.action.value == 'escalader' ? 'Note pour vous' : 'Message préparé pour l\'adhérent' }}</strong></p>
+                                                <div class="decision-message">{{ d.message }}</div>
+                                            {% endif %}
+                                            {% if d.action.value == 'relancer' %}
+                                                {% set envois = {
+                                                    envoye: ['pill-success', 'bi-envelope-check', 'E-mail envoyé à ' ~ d.adherent.email],
+                                                    simule: ['pill', 'bi-shield-check', 'Simulation : e-mail non envoyé'],
+                                                    echec: ['pill-danger', 'bi-envelope-x', 'Échec de l\'envoi (voir Détails techniques)'],
+                                                    aucun: ['pill', 'bi-envelope-slash', 'Non envoyé : aucun serveur d\'e-mail']
+                                                } %}
+                                                {% set e = envois[d.envoi] ?? envois.aucun %}
+                                                <p class="mt-2 mb-0"><span class="pill {{ e[0] }}"><i class="bi {{ e[1] }}" aria-hidden="true"></i>{{ e[2] }}</span></p>
+                                            {% endif %}
+                                            <p class="text-meta mt-2 mb-0">
+                                                {% if d.source == 'llm' %}<i class="bi bi-stars" aria-hidden="true"></i> Proposé par l'IA{% else %}<i class="bi bi-gear" aria-hidden="true"></i> L'IA n'a pas répondu : décision prise par les règles{% endif %}
+                                                · {% if d.corrections is empty %}<i class="bi bi-shield-check" aria-hidden="true"></i> vérifié par les règles{% else %}<i class="bi bi-shield-exclamation" aria-hidden="true"></i> ajusté par les règles : {{ d.corrections|join(' ; ') }}{% endif %}
+                                            </p>
+                                        </div>
+                                    </details>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer">{{ ui.pagination(pagination, 'app_agent_index', {onglet: onglet}) }}</div>
+            {% else %}
+                <div class="empty-state"><i class="bi bi-stars" aria-hidden="true"></i>Aucune décision ces {{ joursResume }} derniers jours. Cliquez sur « Lancer l'agent ».</div>
+            {% endif %}
+        </section>
+
+    {# ---------- À revoir plus tard ---------- #}
+    {% elseif onglet == 'a-revoir' %}
+        <section class="card">
+            <div class="card-header">
+                <h2 class="section-title">À revoir plus tard</h2>
+                <span class="card-meta">l'agent réexaminera ces cas à la date prévue</span>
+            </div>
+            {% if lignes is not empty %}
+                <div class="table-responsive">
+                    <table class="table table-stack mb-0">
+                        <thead><tr><th class="num">Revoir le</th><th>Adhérent et livre</th><th>Pourquoi</th></tr></thead>
+                        <tbody>
+                        {% for s in lignes %}
+                            <tr>
+                                <td class="num"><span class="pill pill-warning"><i class="bi bi-calendar-event" aria-hidden="true"></i>{{ s.prevuLe|date('d/m/Y') }}</span></td>
+                                <td data-label="Adhérent"><span class="cell-title">{{ s.emprunt.adherent.nomComplet }}</span><span class="cell-sub">« {{ s.emprunt.livre.titre }} »</span></td>
+                                <td data-label="Pourquoi" class="small">{{ s.raison }}<span class="text-meta d-block">{{ s.source == 'llm' ? 'Décidé par l\'IA' : 'Décidé par une règle' }}</span></td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer">{{ ui.pagination(pagination, 'app_agent_index', {onglet: onglet}) }}</div>
+            {% else %}
+                <div class="empty-state"><i class="bi bi-calendar-check" aria-hidden="true"></i>Aucun cas à revoir.</div>
+            {% endif %}
+        </section>
+
+    {# ---------- Détails techniques : l'historique des exécutions, en clair ---------- #}
+    {% else %}
+        {# Les étapes du journal, en mots simples. #}
+        {% set etapes = {
+            observation: ['bi-search', 'Repérage'],
+            plan: ['bi-list-ol', 'Plan'],
+            ignore: ['bi-skip-forward', 'Ignoré'],
+            analyse: ['bi-person-lines-fill', 'Analyse'],
+            outil: ['bi-database', 'Consultation'],
+            memoire: ['bi-journal-bookmark', 'Mémoire'],
+            decision: ['bi-check2-circle', 'Décision'],
+            suivi: ['bi-calendar-event', 'Suivi'],
+            envoi: ['bi-envelope', 'Envoi'],
+            repli: ['bi-gear', 'Sans IA'],
+            erreur: ['bi-exclamation-circle', 'Erreur']
+        } %}
+        {% set resultats = {
+            en_attente: ['pill-info', 'bi-clock', 'En attente du worker'],
+            en_cours: ['pill-ai', 'bi-stars', 'En cours'],
+            termine: ['pill-success', 'bi-check2', 'Terminée'],
+            echoue: ['pill-danger', 'bi-x-circle', 'Échec']
+        } %}
+
+        <section class="card">
+            <div class="card-header">
+                <h2 class="section-title">Historique des exécutions</h2>
+                <span class="card-meta">les {{ runs|length }} dernières · cliquez sur une ligne pour voir ses étapes</span>
+            </div>
+            {% if runs is not empty %}
+                <div class="run-list">
+                    <div class="run-row run-row-head" aria-hidden="true">
+                        <span>Exécution</span><span>Lancée par</span><span class="num">Durée</span><span class="num">Emprunts vus</span><span class="num">Décisions</span><span>Résultat</span>
+                    </div>
+                    {% for run in runs %}
+                        {% set r = resultats[run.statut] %}
+                        <details class="run-item">
+                            <summary class="run-row">
+                                <span><strong>n°{{ run.id }}</strong><span class="cell-sub">{{ run.creeLe|date('d/m/Y H:i') }}</span></span>
+                                <span data-label="Lancée par">{{ {manuel: 'le bouton', cli: 'une commande', scheduler: 'la tournée automatique'}[run.declencheur] ?? run.declencheur }}</span>
+                                <span data-label="Durée" class="num">{{ run.statut == 'termine' ? run.dureeSecondes ~ ' s' : '—' }}</span>
+                                <span data-label="Emprunts vus" class="num">{{ run.nbCandidats }}</span>
+                                <span data-label="Décisions" class="num">{{ run.decisions|length }}</span>
+                                <span data-label="Résultat"><span class="pill {{ r[0] }}"><i class="bi {{ r[1] }}" aria-hidden="true"></i>{{ r[2] }}</span></span>
+                            </summary>
+                            <div class="run-detail">
+                                {% if run.erreur %}<div class="alert alert-danger"><i class="bi bi-exclamation-circle" aria-hidden="true"></i>{{ run.erreur }}</div>{% endif %}
+                                {% if run.journal is not empty %}
+                                    <ol class="run-steps">
+                                        {% for l in run.journal %}
+                                            {% set e = etapes[l.type] ?? ['bi-dot', l.type] %}
+                                            <li>
+                                                <span class="run-step-time num">{{ l.t }}</span>
+                                                <span class="run-step-type"><i class="bi {{ e[0] }}" aria-hidden="true"></i>{{ e[1] }}</span>
+                                                <span>{{ l.texte }}</span>
+                                            </li>
+                                        {% endfor %}
+                                    </ol>
+                                {% else %}
+                                    <p class="text-meta mb-0">Aucune étape enregistrée.</p>
+                                {% endif %}
+                                <p class="text-meta mt-3 mb-0">Modèle d'IA : {{ run.modele ?? '—' }}{% if run.simulation %} · simulation (rien n'est envoyé){% endif %}. Le détail de chaque décision est dans l'onglet « Décisions ».</p>
+                            </div>
+                        </details>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state"><i class="bi bi-stars" aria-hidden="true"></i>L'agent n'a encore jamais été lancé.</div>
+            {% endif %}
+        </section>
+    {% endif %}
+    </div>
+{% endblock %}

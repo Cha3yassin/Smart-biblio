@@ -1,0 +1,159 @@
+{% extends 'base.html.twig' %}
+{% import 'components/ui.html.twig' as ui %}
+
+{# Les onglets : clé, libellé, icône. #}
+{% set onglets = [
+    ['tous', 'Tous', 'bi-collection'],
+    ['en-cours', 'En cours', 'bi-book'],
+    ['en-retard', 'En retard', 'bi-exclamation-circle'],
+    ['rendus', 'Rendus', 'bi-check2-all']
+] %}
+{# La dernière décision de l'agent IA, en une expression. #}
+{% set libellesIa = {
+    relancer: ['pill-success', 'bi-envelope', 'Relancé'],
+    escalader: ['pill-danger', 'bi-flag', 'Signalé au bibliothécaire'],
+    attendre: ['pill-warning', 'bi-hourglass-split', 'En attente']
+} %}
+{% set choixIa = {
+    relancer: 'Relancé',
+    escalader: 'Signalé au bibliothécaire',
+    attendre: 'En attente',
+    aucune: 'Pas encore examiné'
+} %}
+
+{% block title %}Emprunts{% endblock %}
+
+{% block page_subtitle %}
+    <p class="page-subtitle">
+        {{ compteurs['en-cours'] }} en cours{% if compteurs['en-retard'] %} · <span class="text-danger">{{ compteurs['en-retard'] }} en retard</span>{% endif %} · {{ compteurs.tous }} au total.
+        La colonne <strong>Décision de l'IA</strong> montre ce que l'agent de relance a décidé pour chaque emprunt.
+    </p>
+{% endblock %}
+
+{% block page_actions %}
+    <a class="btn btn-primary" href="{{ path('app_emprunt_new') }}"><i class="bi bi-plus-lg" aria-hidden="true"></i>Nouvel emprunt</a>
+{% endblock %}
+
+{% block body %}
+    {# Onglets par statut ; la recherche et le filtre IA restent appliqués d'un onglet à l'autre. #}
+    <nav class="app-tabs" aria-label="Statut des emprunts">
+        {% for o in onglets %}
+            <a class="app-tab{{ filtre.onglet == o[0] ? ' is-active' }}" href="{{ path('app_emprunt_index', filtre.parametres({onglet: o[0]})) }}"{% if filtre.onglet == o[0] %} aria-current="page"{% endif %}>
+                <i class="bi {{ o[2] }}" aria-hidden="true"></i>{{ o[1] }}
+                <span class="app-tab-count{{ o[0] == 'en-retard' and compteurs[o[0]] > 0 ? ' is-alert' }}">{{ compteurs[o[0]] }}</span>
+            </a>
+        {% endfor %}
+    </nav>
+
+    {# Recherche et filtre sur la décision de l'IA. #}
+    <form method="get" action="{{ path('app_emprunt_index') }}" class="filter-bar glass" role="search">
+        <input type="hidden" name="onglet" value="{{ filtre.onglet }}">
+        <div class="flex-grow-1">
+            <label class="form-label" for="q">Rechercher</label>
+            <input type="search" class="form-control" id="q" name="q" value="{{ filtre.q }}" placeholder="Titre du livre, nom ou email de l'adhérent">
+        </div>
+        <div>
+            <label class="form-label" for="ia">Décision de l'IA</label>
+            <select class="form-select" id="ia" name="ia">
+                <option value="">Toutes</option>
+                {% for valeur, libelle in choixIa %}
+                    <option value="{{ valeur }}" {% if filtre.ia == valeur %}selected{% endif %}>{{ libelle }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary"><i class="bi bi-funnel" aria-hidden="true"></i>Filtrer</button>
+            {% if filtre.estFiltre %}
+                <a class="btn btn-secondary" href="{{ path('app_emprunt_index', {onglet: filtre.onglet}) }}">Effacer</a>
+            {% endif %}
+        </div>
+    </form>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover table-stack mb-0 emprunts-table">
+                <thead>
+                    <tr>
+                        <th>Livre</th>
+                        <th>Adhérent</th>
+                        <th class="num">Retour prévu</th>
+                        <th>Statut</th>
+                        <th>Décision de l'IA</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for emprunt in page.elements %}
+                    {% set ia = decisionsIa[emprunt.id] ?? null %}
+                    <tr class="{{ emprunt.enRetard ? 'is-overdue' }}">
+                        <td>
+                            <a class="cell-title" href="{{ path('app_emprunt_show', {id: emprunt.id}) }}">{{ emprunt.livre.titre }}</a>
+                            <span class="cell-sub">emprunté le {{ emprunt.dateEmprunt|date('d/m/Y') }}</span>
+                        </td>
+                        <td data-label="Adhérent">
+                            <a class="d-inline-flex align-items-center gap-2 text-decoration-none" href="{{ path('app_adherent_show', {id: emprunt.adherent.id}) }}">
+                                {{ ui.avatar(emprunt.adherent) }}<span>{{ emprunt.adherent.nomComplet }}</span>
+                            </a>
+                        </td>
+                        <td data-label="Retour prévu" class="num">
+                            {{ emprunt.dateRetourPrevue|date('d/m/Y') }}
+                            {% if emprunt.dateRetourReelle %}<span class="cell-sub">rendu le {{ emprunt.dateRetourReelle|date('d/m/Y') }}</span>{% endif %}
+                        </td>
+                        <td data-label="Statut">{{ ui.statut(emprunt) }}</td>
+                        <td data-label="Décision de l'IA">
+                            {% if ia and emprunt.dateRetourReelle %}
+                                {# Livre rendu : l'ancienne décision n'est plus d'actualité, elle reste lisible en historique. #}
+                                <details class="decision-detail">
+                                    <summary><span class="pill"><i class="bi bi-check2-all" aria-hidden="true"></i>Livre rendu</span></summary>
+                                    <div class="decision-detail-body">
+                                        <p class="text-meta mb-1">Avant le retour, le {{ ia.creeLe|date('d/m/Y à H:i') }} : {{ libellesIa[ia.action.value][2]|lower }}.</p>
+                                        <p class="mb-2"><strong>Pourquoi :</strong> {{ ia.justification }}</p>
+                                        {% if ia.message %}<div class="decision-message">{{ ia.message }}</div>{% endif %}
+                                    </div>
+                                </details>
+                            {% elseif ia %}
+                                {% set l = libellesIa[ia.action.value] %}
+                                <details class="decision-detail">
+                                    <summary><span class="pill {{ l[0] }}"><i class="bi {{ l[1] }}" aria-hidden="true"></i>{{ l[2] }}</span></summary>
+                                    <div class="decision-detail-body">
+                                        <p class="text-meta mb-1">Le {{ ia.creeLe|date('d/m/Y à H:i') }}</p>
+                                        <p class="mb-2"><strong>Pourquoi :</strong> {{ ia.justification }}</p>
+                                        {% if ia.message %}<div class="decision-message">{{ ia.message }}</div>{% endif %}
+                                    </div>
+                                </details>
+                            {% elseif emprunt.dateRetourReelle %}
+                                <span class="text-meta">—</span>
+                            {% else %}
+                                <span class="text-meta">Pas encore examiné</span>
+                            {% endif %}
+                        </td>
+                        <td class="row-actions">
+                            {% if emprunt.enCours %}
+                                <form method="post" action="{{ path('app_emprunt_retour', {id: emprunt.id}) }}" class="d-inline">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('retour' ~ emprunt.id) }}">
+                                    <button class="btn btn-success btn-sm"><i class="bi bi-box-arrow-in-down-left" aria-hidden="true"></i>Retour</button>
+                                </form>
+                            {% endif %}
+                            <a class="btn btn-secondary btn-sm" href="{{ path('app_emprunt_edit', {id: emprunt.id}) }}" aria-label="Modifier l'emprunt"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6">
+                        <div class="empty-state">
+                            <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+                            {% if filtre.estFiltre %}
+                                Aucun emprunt ne correspond à ces filtres. <a href="{{ path('app_emprunt_index', {onglet: filtre.onglet}) }}">Effacer les filtres</a>
+                            {% elseif compteurs.tous == 0 %}
+                                Aucun emprunt pour l'instant. <a href="{{ path('app_emprunt_new') }}">Enregistrer un emprunt</a>
+                            {% else %}
+                                Aucun emprunt dans cet onglet.
+                            {% endif %}
+                        </div>
+                    </td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer">{{ ui.pagination(page, 'app_emprunt_index', filtre.parametres) }}</div>
+    </div>
+{% endblock %}

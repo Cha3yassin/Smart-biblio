@@ -1,0 +1,241 @@
+/*
+ * Réglages propres à certaines pages. Rempli page par page en phase 4 ;
+ * tout ce qui sert à deux pages ou plus va dans components.css.
+ */
+
+/* ---------- Tableau de bord ---------- */
+
+.chart-box { min-height: 260px; }
+
+/* ---------- Agent de relance : une décision = qui, puis suggestion → validation → exécution ---------- */
+
+.decision {
+    display: grid;
+    grid-template-columns: minmax(180px, 240px) 1fr;
+    gap: var(--space-3);
+    padding: var(--space-3) 0;
+    border-top: 1px solid var(--border-soft);
+}
+
+.decision-message {
+    margin-top: 8px;
+    padding: 10px 14px;
+    border-radius: var(--radius-inner);
+    background: rgba(255, 255, 255, 0.75);
+    border-left: 3px solid var(--color-knowledge-blue);
+    white-space: pre-line;
+    font-size: 14px;
+}
+
+.journal {
+    margin-top: var(--space-3);
+    padding: 12px var(--space-3);
+    border-radius: var(--radius-inner);
+    background: var(--surface-sunken);
+    font-size: 13px;
+}
+
+.journal summary { cursor: pointer; font-weight: 500; }
+.journal ul { margin-top: 10px; max-height: 280px; overflow-y: auto; }
+.journal li { padding: 3px 0; }
+.journal .pill { height: 20px; font-size: 11px; }
+
+@media (max-width: 767.98px) {
+    .decision { grid-template-columns: 1fr; }
+}
+
+/* ---------- Assistant : voir assets/styles/chat.css ---------- */
+
+/* ---------- Connexion et inscription ---------- */
+
+.auth-wrap {
+    max-width: 520px;
+    margin: var(--space-3) auto 0;
+}
+
+/* Page de prévisualisation du design system (environnement de dev uniquement). */
+.ds-swatch {
+    height: 56px;
+    border-radius: var(--radius-inner);
+    border: 1px solid var(--border-soft);
+}
+
+.ds-swatch-name { font-size: 13px; font-weight: 500; margin-top: 8px; }
+.ds-swatch-hex { font-size: var(--fs-meta); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+
+/* ---------- Agent de relance : version simple ---------- */
+
+/* « Comment ça marche » : 4 étapes côte à côte (empilées sur téléphone). */
+.agent-steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: var(--space-4);
+    list-style: none;
+    counter-reset: none;
+}
+
+.agent-steps li {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    position: relative;
+}
+
+/* Une flèche discrète entre deux étapes. */
+.agent-steps li + li::before {
+    content: "\2192";
+    position: absolute;
+    left: calc(var(--space-3) / -2 - 6px);
+    top: 10px;
+    color: var(--text-secondary);
+}
+
+.agent-steps strong { font-size: 15px; }
+.agent-steps span:not(.agent-step-icon) { font-size: var(--fs-small); color: var(--text-secondary); }
+
+.agent-step-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--kb-50);
+    color: var(--kb-ink);
+    font-size: 18px;
+}
+
+.agent-step-icon.is-ai { background: var(--pill-ai-bg); color: var(--pill-ai-ink); }
+.agent-step-icon.is-done { background: var(--pill-success-bg); color: var(--pill-success-ink); }
+
+/* « Voir » dans le tableau des décisions : le message et la raison s'ouvrent sur place. */
+.decision-detail summary {
+    cursor: pointer;
+    color: var(--kb-ink);
+    font-weight: 500;
+}
+
+.decision-detail-body {
+    margin-top: 8px;
+    min-width: 260px;
+    max-width: 520px;
+    font-size: var(--fs-small);
+}
+
+.agent-decisions td { vertical-align: top; }
+
+/* « Détails techniques » : une ligne par exécution ; un clic montre ses étapes. */
+.run-row {
+    display: grid;
+    grid-template-columns: 1.3fr 1.6fr 0.7fr 0.9fr 0.8fr 1.5fr;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 12px var(--space-4);
+}
+
+.run-row-head {
+    font-size: var(--fs-meta);
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.run-item { border-bottom: 1px solid var(--border-soft); }
+.run-item:last-child { border-bottom: 0; }
+.run-item > summary { cursor: pointer; list-style: none; transition: background-color var(--transition-ui); }
+.run-item > summary::-webkit-details-marker { display: none; }
+.run-item > summary:hover, .run-item[open] > summary { background: var(--kb-50); }
+
+.run-detail {
+    padding: var(--space-3) var(--space-4) var(--space-4);
+    background: var(--surface-sunken);
+}
+
+.run-steps {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-small);
+}
+
+.run-steps li {
+    display: grid;
+    grid-template-columns: 70px 130px 1fr;
+    gap: var(--space-2);
+    align-items: baseline;
+}
+
+.run-step-time { color: var(--text-secondary); }
+.run-step-type { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+
+@media (max-width: 767.98px) {
+    .run-row-head { display: none; }
+    .run-row { grid-template-columns: 1fr 1fr; }
+    .run-row > [data-label]::before { content: attr(data-label) " : "; color: var(--text-secondary); font-size: var(--fs-meta); }
+    .run-steps li { grid-template-columns: 1fr; gap: 2px; }
+}
+
+@media (max-width: 991.98px) {
+    .agent-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .agent-steps li + li::before { display: none; }
+}
+
+@media (max-width: 575.98px) {
+    .agent-steps { grid-template-columns: 1fr; }
+    .stat-strip[style*="--stat-count: 3"] { grid-template-columns: 1fr; }
+    .stat-strip[style*="--stat-count: 3"] .stat + .stat { border-left: 0; border-top: 1px solid var(--border-soft); }
+}
+
+/* Lancement de l'agent : la case « Envoyer vraiment les e-mails » à côté du bouton. */
+.agent-launch { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; }
+.agent-launch-option { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-small); cursor: pointer; }
+.agent-launch-option .form-check-input { margin: 0; }
+
+/* ---------- Demandes d'emprunt ---------- */
+
+/* Fiche d'un livre : le bloc « Demander l'emprunt » de l'adhérent. */
+.demande-box {
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border-soft);
+}
+
+/* Bibliothécaire : Accepter et Refuser côte à côte ; le refus s'ouvre sur place avec son motif. */
+.demande-actions {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 6px;
+    position: relative;
+}
+
+.demande-actions form { margin: 0; }
+.demande-refus > summary { list-style: none; }
+.demande-refus > summary::-webkit-details-marker { display: none; }
+
+.demande-refus-form {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: 5;
+    width: 260px;
+    padding: 12px;
+    text-align: left;
+    background: var(--surface-solid);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-inner);
+    box-shadow: 0 12px 28px -12px rgba(36, 55, 70, 0.35);
+}
+
+.demandes-table td { vertical-align: top; }
+
+/* Adhérent : une réponse qu'il n'avait pas encore vue. */
+.demandes-table tr.is-new > td { background: rgba(128, 111, 168, 0.07); }
+
+/* Notification de demande : icône bleue (les retards graves restent en rouge). */
+.notif-icon.is-demande { background: var(--pill-info-bg); color: var(--pill-info-ink); }
+
+@media (max-width: 575.98px) {
+    .demande-refus-form { position: static; width: 100%; margin-top: 6px; }
+    .demande-actions { flex-wrap: wrap; }
+}

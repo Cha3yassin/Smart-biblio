@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+{% import 'components/ui.html.twig' as ui %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block page_subtitle %}
+    <p class="page-subtitle">Les retards graves que l'agent IA vous a signalés. Cliquez sur une notification pour ouvrir l'emprunt.{% if nonLues %} <strong>{{ nonLues }} non lue(s).</strong>{% endif %}</p>
+{% endblock %}
+
+{% block page_actions %}
+    {% if nonLues %}
+        <form method="post" action="{{ path('app_notifications_tout_lire') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('notifications-tout-lire') }}">
+            <button class="btn btn-secondary" type="submit"><i class="bi bi-check2-all" aria-hidden="true"></i>Tout marquer comme lu</button>
+        </form>
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+    <div class="card">
+        {% if page.elements is not empty %}
+            <div class="notif-list">
+                {% for n in page.elements %}
+                    {% include 'notification/_item.html.twig' with {n: n} only %}
+                {% endfor %}
+            </div>
+            <div class="card-footer">{{ ui.pagination(page, 'app_notifications') }}</div>
+        {% else %}
+            <div class="empty-state"><i class="bi bi-bell-slash" aria-hidden="true"></i>Aucune notification. L'agent vous préviendra ici s'il repère un retard grave.</div>
+        {% endif %}
+    </div>
+{% endblock %}

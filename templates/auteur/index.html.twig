@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+{% import 'components/ui.html.twig' as ui %}
+
+{% block title %}Auteurs{% endblock %}
+
+{% block page_subtitle %}<p class="page-subtitle">{{ auteurs|length }} au catalogue</p>{% endblock %}
+
+{% block page_actions %}
+    <a class="btn btn-primary" href="{{ path('app_auteur_new') }}"><i class="bi bi-plus-lg" aria-hidden="true"></i>Nouvel auteur</a>
+{% endblock %}
+
+{% block body %}
+    <div class="catalog-grid catalog-grid-wide">
+        {% for auteur in auteurs %}
+            {% set nb = auteur.livres|length %}
+            <article class="card profile-card">
+                <div class="profile-head">
+                    {{ ui.avatar(auteur) }}
+                    <div class="min-w-0">
+                        <a class="profile-name stretched-link" href="{{ path('app_auteur_show', {id: auteur.id}) }}">{{ auteur.prenom }} {{ auteur.nom }}</a>
+                        <div class="book-meta">{{ nb }} livre{{ nb > 1 ? 's' }} au catalogue</div>
+                    </div>
+                </div>
+                <p class="profile-text">{{ auteur.biographie ?: 'Biographie non renseignée' }}</p>
+                {% if nb %}
+                    <div class="profile-books">
+                        {% for livre in auteur.livres|slice(0, 3) %}
+                            <span class="book-chip {{ livre.categorie ? 'cover-' ~ (livre.categorie.id % 7) : 'cover-none' }}"><span>{{ livre.titre }}</span></span>
+                        {% endfor %}
+                        {% if nb > 3 %}<span class="book-meta align-self-center">+{{ nb - 3 }}</span>{% endif %}
+                    </div>
+                {% endif %}
+                <div class="profile-foot">
+                    <span></span>
+                    <a class="btn btn-secondary btn-sm card-action" href="{{ path('app_auteur_edit', {id: auteur.id}) }}"><i class="bi bi-pencil" aria-hidden="true"></i>Modifier</a>
+                </div>
+            </article>
+        {% else %}
+            <div class="card catalog-empty"><div class="empty-state"><i class="bi bi-feather" aria-hidden="true"></i>Aucun auteur pour l'instant. <a href="{{ path('app_auteur_new') }}">Nouvel auteur</a></div></div>
+        {% endfor %}
+    </div>
+{% endblock %}

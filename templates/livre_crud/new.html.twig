@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau livre{% endblock %}
+
+{% block breadcrumb %}<a href="{{ path('app_livre_crud_index') }}">Livres</a><i class="bi bi-chevron-right small" aria-hidden="true"></i><span class="current">Nouveau livre</span>{% endblock %}
+
+{% block body %}
+    <div class="card form-card">
+        <div class="card-body">
+            {{ include('livre_crud/_form.html.twig', {button_label: 'Créer le livre', retour: path('app_livre_crud_index')}) }}
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{#
+  Petits composants réutilisables (macros Twig).
+  Utilisation : {% import 'components/ui.html.twig' as ui %} puis {{ ui.statut(emprunt) }}.
+#}
+
+{# Statut d'un emprunt, calculé par Emprunt::getStatut() : une seule marque par ligne. #}
+{% macro statut(emprunt) %}
+    {%- set s = emprunt.statut -%}
+    {%- set style = {en_cours: ['info', 'bi-clock'], en_retard: ['danger', 'bi-exclamation-circle'], rendu: ['success', 'bi-check2'], rendu_en_retard: ['', 'bi-check2']}[s.value] -%}
+    <span class="pill{{ style[0] ? ' pill-' ~ style[0] }}">
+        <i class="bi {{ style[1] }}" aria-hidden="true"></i>{{ s.libelle }}{% if s.value == 'en_retard' %} · {{ emprunt.joursDeRetard }} j{% endif %}
+    </span>
+{%- endmacro %}
+
+{#
+  L'étagère : un dos de livre par exemplaire (plein = en rayon, creux = emprunté).
+  Au-delà de 12 exemplaires, 12 dos à l'échelle, et le compte exact écrit à côté.
+#}
+{% macro etagere(disponibles, total) %}
+    {%- set max = 12 -%}
+    {%- set dessines = min(total, max) -%}
+    {%- set pleins = total > 0 ? (disponibles * dessines / total)|round(0, 'ceil') : 0 -%}
+    {%- set pleins = disponibles > 0 ? max(1, min(pleins, dessines)) : 0 -%}
+    <span class="text-nowrap">
+        <span class="shelf{{ disponibles == 0 ? ' is-empty' }}" role="img" aria-label="{{ disponibles }} exemplaire(s) disponible(s) sur {{ total }}">
+            {%- for i in 1..max(dessines, 1) -%}
+                <span class="shelf-spine{{ i > pleins ? ' is-out' }}"></span>
+            {%- endfor -%}
+        </span>
+        <span class="shelf-count"><strong>{{ disponibles }}</strong> / {{ total }}</span>
+    </span>
+{%- endmacro %}
+
+{# Un chiffre clé dans un .stat-strip. accent : couleur du point (success, info, warning, danger, ai). #}
+{% macro stat(label, valeur, legende = null, accent = null, lien = null, alerte = false) %}
+    {%- set balise = lien ? 'a' : 'div' -%}
+    <{{ balise }} class="stat"{% if lien %} href="{{ lien }}"{% endif %}{% if accent %} style="--stat-accent: var(--color-{{ accent }})"{% endif %}>
+        <div class="stat-label"><span class="stat-dot" aria-hidden="true"></span>{{ label }}</div>
+        <div class="stat-value num{{ alerte ? ' is-alert' }}">{{ valeur }}</div>
+        {% if legende %}<div class="stat-caption">{{ legende }}</div>{% endif %}
+    </{{ balise }}>
+{%- endmacro %}
+
+{# Initiales d'une personne, sur un rond pâle. #}
+{% macro avatar(personne) %}
+    <span class="app-avatar" aria-hidden="true">{{ personne.prenom|first|upper }}{{ personne.nom|first|upper }}</span>
+{%- endmacro %}
+
+{#
+  Pagination d'un tableau : « 11–20 sur 34 » et les numéros de page.
+  p : {page, pages, total, debut, fin} ; route et params : l'adresse de la page (le paramètre « page » est ajouté).
+#}
+{% macro pagination(p, route, params = {}) %}
+    {%- if p and p.pages > 1 -%}
+        <nav class="table-pagination" aria-label="Pages du tableau">
+            <span class="text-meta">{{ p.debut }}–{{ p.fin }} sur {{ p.total }}</span>
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item{{ p.page == 1 ? ' disabled' }}">
+                    <a class="page-link" href="{{ path(route, params|merge({page: p.page - 1})) }}" aria-label="Page précédente"{% if p.page == 1 %} tabindex="-1" aria-disabled="true"{% endif %}><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+                </li>
+                {% for n in 1..p.pages %}
+                    {# Toujours la première, la dernière, et les pages autour de la page courante. #}
+                    {% if n == 1 or n == p.pages or (n >= p.page - 1 and n <= p.page + 1) %}
+                        <li class="page-item{{ n == p.page ? ' active' }}">
+                            <a class="page-link" href="{{ path(route, params|merge({page: n})) }}"{% if n == p.page %} aria-current="page"{% endif %}>{{ n }}</a>
+                        </li>
+                    {% elseif n == p.page - 2 or n == p.page + 2 %}
+                        <li class="page-item disabled"><span class="page-link">…</span></li>
+                    {% endif %}
+                {% endfor %}
+                <li class="page-item{{ p.page == p.pages ? ' disabled' }}">
+                    <a class="page-link" href="{{ path(route, params|merge({page: p.page + 1})) }}" aria-label="Page suivante"{% if p.page == p.pages %} tabindex="-1" aria-disabled="true"{% endif %}><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+                </li>
+            </ul>
+        </nav>
+    {%- endif -%}
+{%- endmacro %}

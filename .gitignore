@@ -1,0 +1,31 @@
+
+###> symfony/framework-bundle ###
+/.env.local
+/.env.local.php
+/.env.*.local
+/config/secrets/prod/prod.decrypt.private.php
+/public/bundles/
+/var/
+/vendor/
+###< symfony/framework-bundle ###
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###
+
+###> symfony/asset-mapper ###
+/public/assets/
+/assets/vendor/
+###< symfony/asset-mapper ###
+
+###> Fichiers locaux (jamais dans Git) ###
+# Les secrets sont dans .env.local (déjà ignoré ci-dessus) : clés d'API, mot de passe Gmail.
+/.idea/
+/.vscode/
+/.claude/settings.local.json
+/.taste-skill/
+# Archives et documents téléchargés
+*.zip
+/Download - MEGA.pdf
+###< Fichiers locaux ###

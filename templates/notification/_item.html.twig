@@ -1,0 +1,11 @@
+{# Une notification (menu de la cloche et page des notifications). Un clic la marque comme lue et ouvre ce qu'elle concerne. #}
+{% set demande = n.type == 'demande' %}
+<a class="notif-item{{ n.lue ? '' : ' is-unread' }}" href="{{ path('app_notification_ouvrir', {id: n.id}) }}">
+    <span class="notif-icon{{ demande ? ' is-demande' }}" aria-hidden="true"><i class="bi {{ demande ? 'bi-send-fill' : 'bi-flag-fill' }}"></i></span>
+    <span class="notif-body">
+        <span class="notif-title">{{ n.titre }}{% if not n.lue %}<span class="visually-hidden"> (non lue)</span>{% endif %}</span>
+        <span class="notif-text">{{ n.texte }}</span>
+        <span class="notif-time"><i class="bi {{ demande ? 'bi-person' : 'bi-stars' }}" aria-hidden="true"></i> {{ n.creeLe|date('d/m/Y à H:i') }}</span>
+    </span>
+    {% if not n.lue %}<span class="notif-dot" aria-hidden="true"></span>{% endif %}
+</a>

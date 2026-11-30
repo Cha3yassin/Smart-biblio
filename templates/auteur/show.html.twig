@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ auteur.prenom }} {{ auteur.nom }}{% endblock %}
+
+{% block breadcrumb %}<a href="{{ path('app_auteur_index') }}">Auteurs</a><i class="bi bi-chevron-right small" aria-hidden="true"></i><span class="current">{{ auteur.prenom }} {{ auteur.nom }}</span>{% endblock %}
+
+{% block page_subtitle %}<p class="page-subtitle">{{ auteur.livres|length }} livre(s) au catalogue</p>{% endblock %}
+
+{% block page_actions %}
+    <a class="btn btn-secondary" href="{{ path('app_auteur_index') }}"><i class="bi bi-arrow-left" aria-hidden="true"></i>Retour</a>
+    <a class="btn btn-primary" href="{{ path('app_auteur_edit', {id: auteur.id}) }}"><i class="bi bi-pencil" aria-hidden="true"></i>Modifier</a>
+{% endblock %}
+
+{% block body %}
+    <div class="card">
+        <div class="card-body">
+            <dl class="detail-list"><dt>Prénom</dt><dd>{{ auteur.prenom }}</dd><dt>Nom</dt><dd>{{ auteur.nom }}</dd><dt>Biographie</dt><dd class="text-prewrap">{{ auteur.biographie ?: "—" }}</dd><dt>Livres</dt><dd>{% for l in auteur.livres %}<a href="{{ path('app_livre_crud_show', {id: l.id}) }}">{{ l.titre }}</a>{{ not loop.last ? ', ' }}{% else %}—{% endfor %}</dd></dl>
+        </div>
+        <div class="card-footer text-meta">Fiche n° {{ auteur.id }}</div>
+    </div>
+{% endblock %}

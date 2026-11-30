@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Éditeurs{% endblock %}
+
+{% block page_subtitle %}<p class="page-subtitle">{{ editeurs|length }} au catalogue</p>{% endblock %}
+
+{% block page_actions %}
+    <a class="btn btn-primary" href="{{ path('app_editeur_new') }}"><i class="bi bi-plus-lg" aria-hidden="true"></i>Nouvel éditeur</a>
+{% endblock %}
+
+{% block body %}
+    <div class="catalog-grid catalog-grid-wide">
+        {% for editeur in editeurs %}
+            {% set nb = editeur.livres|length %}
+            <article class="card profile-card">
+                <div class="profile-head">
+                    <span class="app-avatar" aria-hidden="true">{{ editeur.nomEditeur|slice(0, 2)|upper }}</span>
+                    <div class="min-w-0">
+                        <a class="profile-name stretched-link" href="{{ path('app_editeur_show', {id: editeur.id}) }}">{{ editeur.nomEditeur }}</a>
+                        <div class="book-meta">{{ nb }} livre{{ nb > 1 ? 's' }} publié{{ nb > 1 ? 's' }}</div>
+                    </div>
+                </div>
+                <ul class="profile-facts">
+                    <li><i class="bi bi-globe2" aria-hidden="true"></i>{{ editeur.pays ?: '—' }}</li>
+                    <li class="text-truncate"><i class="bi bi-geo-alt" aria-hidden="true"></i>{{ editeur.adresse ?: '—' }}</li>
+                    <li class="num"><i class="bi bi-telephone" aria-hidden="true"></i>{{ editeur.telephone ?: '—' }}</li>
+                </ul>
+                <div class="profile-foot">
+                    <span></span>
+                    <a class="btn btn-secondary btn-sm card-action" href="{{ path('app_editeur_edit', {id: editeur.id}) }}"><i class="bi bi-pencil" aria-hidden="true"></i>Modifier</a>
+                </div>
+            </article>
+        {% else %}
+            <div class="card catalog-empty"><div class="empty-state"><i class="bi bi-buildings" aria-hidden="true"></i>Aucun éditeur pour l'instant. <a href="{{ path('app_editeur_new') }}">Nouvel éditeur</a></div></div>
+        {% endfor %}
+    </div>
+{% endblock %}

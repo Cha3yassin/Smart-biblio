@@ -1,0 +1,101 @@
+{% extends 'base.html.twig' %}
+{% import 'components/ui.html.twig' as ui %}
+
+{% block title %}{{ adherent.nomComplet }}{% endblock %}
+
+{% block breadcrumb %}<a href="{{ path('app_adherent_index') }}">Adhérents</a><i class="bi bi-chevron-right small" aria-hidden="true"></i><span class="current">{{ adherent.nomComplet }}</span>{% endblock %}
+
+{% block page_subtitle %}<p class="page-subtitle">{{ adherent.email }}</p>{% endblock %}
+
+{% block page_actions %}
+    <a class="btn btn-secondary" href="{{ path('app_adherent_index') }}"><i class="bi bi-arrow-left" aria-hidden="true"></i>Adhérents</a>
+    <a class="btn btn-primary" href="{{ path('app_adherent_edit', {id: adherent.id}) }}"><i class="bi bi-pencil" aria-hidden="true"></i>Modifier</a>
+{% endblock %}
+
+{% block body %}
+    <div class="stat-strip mb-4" style="--stat-count: 3">
+        {{ ui.stat('En cours', enCours, 'livre(s) actuellement chez l\'adhérent', 'info') }}
+        {{ ui.stat('En retard', enRetard, enRetard ? 'à rapporter rapidement' : 'aucun retard', 'danger', null, enRetard > 0) }}
+        {{ ui.stat('Jours de retard cumulés', joursDeRetardCumules, 'sur tout l\'historique', 'warning') }}
+    </div>
+
+    <div class="row app-grid mb-4">
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="card-header"><h2 class="section-title">Coordonnées</h2></div>
+                <div class="card-body">
+                    <dl class="detail-list">
+                        <dt>Email</dt><dd>{{ adherent.email }}</dd>
+                        <dt>Téléphone</dt><dd class="num">{{ adherent.telephone ?? '—' }}</dd>
+                        <dt>WhatsApp</dt><dd class="num">{{ adherent.whatsapp ?? '—' }}</dd>
+                        <dt>Adresse</dt><dd>{{ adherent.adresse ?? '—' }}</dd>
+                        <dt>Relances auto</dt>
+                        <dd>
+                            {% if adherent.consentementRelances %}
+                                <span class="pill pill-success"><i class="bi bi-check2" aria-hidden="true"></i>Acceptées</span>{% if adherent.canalPrefere %} <span class="text-meta">par {{ adherent.canalPrefere.libelle }}</span>{% endif %}
+                            {% else %}
+                                <span class="pill">Refusées</span>
+                            {% endif %}
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="ai-panel h-100">
+                <div class="ai-panel-head mb-3"><span class="ai-mark"><i class="bi bi-stars" aria-hidden="true"></i></span>Ce que l'agent IA retient</div>
+                {% for m in souvenirs %}
+                    <div class="ai-state {{ m.source == 'llm' ? 'ai-state-suggestion' : 'ai-state-done' }}">
+                        <i class="bi {{ m.source == 'llm' ? 'bi-lightbulb' : 'bi-journal-check' }}" aria-hidden="true"></i>
+                        <div>
+                            {{ m.contenu }}
+                            <span class="d-block text-meta mt-1">{{ m.creeLe|date('d/m/Y H:i') }} · {{ m.source == 'llm' ? 'retenu par le modèle' : m.type }}</span>
+                        </div>
+                    </div>
+                {% else %}
+                    <p class="text-secondary-ink mb-0">L'agent n'a encore rien retenu sur cet adhérent.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2 class="section-title">Historique des emprunts</h2>
+            <span class="card-meta">{{ historique|length }} emprunt{{ historique|length > 1 ? 's' }}</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-stack">
+                <thead><tr><th>Livre</th><th class="num">Emprunté le</th><th class="num">Retour prévu</th><th class="num">Rendu le</th><th>Statut</th></tr></thead>
+                <tbody>
+                {% for emprunt in historique %}
+                    <tr class="{{ emprunt.enRetard ? 'is-overdue' }}">
+                        <td><a class="cell-title" href="{{ path('app_emprunt_show', {id: emprunt.id}) }}">{{ emprunt.livre.titre }}</a></td>
+                        <td data-label="Emprunté le" class="num">{{ emprunt.dateEmprunt|date('d/m/Y') }}</td>
+                        <td data-label="Retour prévu" class="num">{{ emprunt.dateRetourPrevue|date('d/m/Y') }}</td>
+                        <td data-label="Rendu le" class="num">{{ emprunt.dateRetourReelle ? emprunt.dateRetourReelle|date('d/m/Y') : '—' }}</td>
+                        <td>{{ ui.statut(emprunt) }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5"><div class="empty-state"><i class="bi bi-journal" aria-hidden="true"></i>Aucun emprunt pour le moment.</div></td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if historique is empty %}
+        <div class="card mt-4">
+            <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div>
+                    <h2 class="section-title">Supprimer ce compte</h2>
+                    <p class="text-secondary-ink small mb-0">Possible tant que l'adhérent n'a jamais emprunté. Cette action est définitive.</p>
+                </div>
+                <form method="post" action="{{ path('app_adherent_delete', {id: adherent.id}) }}" onsubmit="return confirm('Supprimer le compte de {{ adherent.nomComplet|e('js') }} ?');">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ adherent.id) }}">
+                    <button class="btn btn-outline-danger"><i class="bi bi-trash" aria-hidden="true"></i>Supprimer</button>
+                </form>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvel éditeur{% endblock %}
+
+{% block breadcrumb %}<a href="{{ path('app_editeur_index') }}">Éditeurs</a><i class="bi bi-chevron-right small" aria-hidden="true"></i><span class="current">Nouvel éditeur</span>{% endblock %}
+
+{% block body %}
+    <div class="card form-card">
+        <div class="card-body">
+            {{ include('editeur/_form.html.twig', {button_label: 'Créer', retour: path('app_editeur_index')}) }}
+        </div>
+    </div>
+{% endblock %}

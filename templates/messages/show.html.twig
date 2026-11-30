@@ -1,0 +1,88 @@
+{% extends 'base.html.twig' %}
+{% import 'components/ui.html.twig' as ui %}
+
+{% set adherent = conversation.adherent %}
+
+{% block title %}{{ adherent.prenom }} {{ adherent.nom }} · {{ conversation.titre }}{% endblock %}
+
+{% block breadcrumb %}<a href="{{ path('app_messages_index') }}">Messages</a><i class="bi bi-chevron-right small" aria-hidden="true"></i><span class="current">{{ adherent.nomComplet }}</span>{% endblock %}
+
+{% block page_title %}{{ adherent.nomComplet }}{% endblock %}
+
+{% block page_subtitle %}
+    <p class="page-subtitle">Votre réponse s'affiche dans le chat de l'adhérent, dans cette même discussion.</p>
+{% endblock %}
+
+{% block body %}
+    <div class="row app-grid align-items-start">
+        <div class="col-xl-8">
+            <section class="card chat-card is-human" aria-label="Discussion avec {{ adherent.prenom }}">
+                <header class="chat-head">
+                    {{ ui.avatar(adherent) }}
+                    <div class="flex-grow-1 chat-head-title">
+                        <div class="fw-semibold text-truncate">{{ adherent.prenom }} {{ adherent.nom }}</div>
+                        <div class="text-meta">
+                            {% if conversation.attenteBibliothecaire %}
+                                <span class="chat-status-dot is-wait" aria-hidden="true"></span>Attend votre réponse
+                            {% elseif conversation.avecBibliothecaire %}
+                                <span class="chat-status-dot is-human" aria-hidden="true"></span>Échange en cours
+                            {% else %}
+                                <span class="chat-status-dot" aria-hidden="true"></span>L'adhérent est revenu à l'assistant IA
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if conversation.avecBibliothecaire %}
+                        <form method="post" action="{{ path('app_messages_cloturer', {id: conversation.id}) }}" data-turbo="false">
+                            <input type="hidden" name="_token" value="{{ csrf_token('cloturer' ~ conversation.id) }}">
+                            <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="bi bi-check2-circle" aria-hidden="true"></i><span class="d-none d-sm-inline ms-1">Clôturer l'échange</span></button>
+                        </form>
+                    {% endif %}
+                </header>
+
+                <div class="chat" id="chat" aria-live="polite">
+                    {% include 'assistant/_fil.html.twig' with {messages: messages, cote: 'bibliothecaire'} only %}
+                </div>
+
+                <footer class="chat-composer">
+                    {{ form_start(form, {attr: {class: 'chat-form', id: 'chat-form', 'data-turbo': 'false', novalidate: 'novalidate'}}) }}
+                        <div class="chat-input">
+                            {{ form_widget(form.message, {attr: {class: 'chat-textarea', rows: 1, placeholder: 'Répondre à ' ~ adherent.prenom ~ '…', 'aria-label': 'Votre réponse'}}) }}
+                            <button class="btn btn-primary chat-send" type="submit">
+                                <i class="bi bi-send-fill" aria-hidden="true"></i><span>Répondre</span>
+                            </button>
+                        </div>
+                        {{ form_errors(form.message) }}
+                        <div class="chat-hint"><kbd>Entrée</kbd> pour envoyer · <kbd>Maj</kbd> + <kbd>Entrée</kbd> pour aller à la ligne</div>
+                    {{ form_end(form) }}
+                </footer>
+            </section>
+        </div>
+
+        <div class="col-xl-4 d-grid gap-4">
+            <section class="card">
+                <div class="card-header"><h2 class="section-title">Adhérent</h2></div>
+                <div class="card-body d-grid gap-2 small">
+                    <div><i class="bi bi-envelope me-2 text-secondary-ink" aria-hidden="true"></i>{{ adherent.email }}</div>
+                    <a href="{{ path('app_adherent_show', {id: adherent.id}) }}"><i class="bi bi-person-lines-fill me-2" aria-hidden="true"></i>Fiche et historique des emprunts</a>
+                </div>
+            </section>
+            <aside class="ai-panel">
+                <div class="ai-panel-head mb-3"><span class="ai-mark"><i class="bi bi-info-circle" aria-hidden="true"></i></span>À savoir</div>
+                <ul class="list-unstyled small mb-0 d-grid gap-2">
+                    <li>Le fil montre aussi ce que l'adhérent a demandé à l'assistant IA avant de vous écrire.</li>
+                    <li>Tant que l'échange est ouvert, l'IA ne répond pas à sa place.</li>
+                    <li>« Clôturer l'échange » rend la main à l'assistant IA.</li>
+                </ul>
+            </aside>
+        </div>
+    </div>
+{% endblock %}
+
+{% block page_scripts %}
+    {% include 'assistant/_chat_script.html.twig' with {
+        reponseIa: false,
+        etatUrl: path('app_messages_etat', {id: conversation.id}),
+        dernierId: messages is empty ? 0 : (messages|last).id,
+        modeHumain: conversation.avecBibliothecaire,
+    } only %}
+{% endblock %}

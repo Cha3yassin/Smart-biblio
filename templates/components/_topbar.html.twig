@@ -1,0 +1,77 @@
+{#
+  Barre du haut : bouton de menu (mobile), fil d'Ariane, recherche de livres, compte.
+  La recherche utilise la recherche existante du catalogue (/livre?titre=…).
+#}
+<header class="app-topbar">
+    <button class="app-menu-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#appSidebar" aria-controls="appSidebar" aria-label="Ouvrir le menu">
+        <i class="bi bi-list" aria-hidden="true"></i>
+    </button>
+
+    <nav class="app-breadcrumb" aria-label="Fil d'Ariane">
+        {{ fil_ariane }}
+    </nav>
+
+    <form class="app-search" role="search" method="get" action="{{ path('app_livre_crud_index') }}">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <label class="visually-hidden" for="recherche-globale">Rechercher un livre</label>
+        <input id="recherche-globale" class="form-control" type="search" name="titre" placeholder="Rechercher un livre…" autocomplete="off">
+    </form>
+
+    {# Cloche du bibliothécaire : les retards graves signalés par l'IA. #}
+    {% if is_granted('ROLE_ADMIN') %}
+        {% set nonLues = notifications_non_lues() %}
+        <div class="dropdown ms-auto ms-sm-0">
+            <button class="app-bell{{ nonLues ? ' has-new' }}" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+                    aria-label="Notifications{{ nonLues ? ' : ' ~ nonLues ~ ' non lue(s)' }}">
+                <i class="bi {{ nonLues ? 'bi-bell-fill' : 'bi-bell' }}" aria-hidden="true"></i>
+                {% if nonLues %}<span class="app-bell-count">{{ nonLues > 9 ? '9+' : nonLues }}</span>{% endif %}
+            </button>
+            <div class="dropdown-menu dropdown-menu-end notif-menu">
+                <div class="notif-menu-head">
+                    <strong>Notifications</strong>
+                    {% if nonLues %}
+                        <form method="post" action="{{ path('app_notifications_tout_lire') }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('notifications-tout-lire') }}">
+                            <button class="btn btn-link btn-sm p-0" type="submit">Tout marquer comme lu</button>
+                        </form>
+                    {% endif %}
+                </div>
+                {% for n in notifications_recentes(5) %}
+                    {% include 'notification/_item.html.twig' with {n: n} only %}
+                {% else %}
+                    <div class="notif-empty"><i class="bi bi-bell-slash" aria-hidden="true"></i>Aucune notification.</div>
+                {% endfor %}
+                <a class="notif-menu-foot" href="{{ path('app_notifications') }}">Voir toutes les notifications</a>
+            </div>
+        </div>
+    {% endif %}
+
+    {% if app.user %}
+        {# ms-auto : sur téléphone la recherche est masquée, le compte reste calé à droite. #}
+        <div class="dropdown {{ is_granted('ROLE_ADMIN') ? '' : 'ms-auto ms-sm-0' }}">
+            <button class="app-user-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <span class="app-avatar" aria-hidden="true">{{ app.user.prenom|first|upper }}{{ app.user.nom|first|upper }}</span>
+                <span class="app-user-name">{{ app.user.prenom }} {{ app.user.nom }}</span>
+                <i class="bi bi-chevron-down small" aria-hidden="true"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li class="px-3 pt-2 pb-1">
+                    <div class="fw-semibold">{{ app.user.prenom }} {{ app.user.nom }}</div>
+                    <div class="text-meta">
+                        {{ app.user.email }}{% if is_granted('ROLE_ADMIN') %} · <span class="pill pill-info" style="height:20px">Bibliothécaire</span>{% endif %}
+                    </div>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="{{ path('app_mes_emprunts') }}"><i class="bi bi-bookmark"></i>Mes emprunts</a></li>
+                <li><a class="dropdown-item" href="{{ path('app_assistant') }}"><i class="bi bi-chat-square-text"></i>Assistant</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="{{ logout_path() }}"><i class="bi bi-box-arrow-right"></i>Déconnexion</a></li>
+            </ul>
+        </div>
+    {% else %}
+        <div class="d-flex gap-2 ms-auto ms-sm-0">
+            <a class="btn btn-ghost btn-sm" href="{{ path('app_login') }}">Connexion</a>
+            <a class="btn btn-primary btn-sm" href="{{ path('app_register') }}">Inscription</a>
+        </div>
+    {% endif %}
+</header>

@@ -1,0 +1,11 @@
+{{ decision.message }}
+
+---
+Livre : « {{ emprunt.livre.titre }} »
+Date de retour prévue : {{ emprunt.dateRetourPrevue|date('d/m/Y') }}
+{% if decision.joursDeRetard > 0 %}Retard : {{ decision.joursDeRetard }} jour{{ decision.joursDeRetard > 1 ? 's' }}
+{% endif %}
+
+Smart Library · Bibliothèque universitaire
+Vous recevez cet e-mail parce que vous avez accepté les rappels automatiques de la bibliothèque.
+Pour rendre ou prolonger un livre, passez au comptoir.

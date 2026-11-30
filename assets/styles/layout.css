@@ -1,0 +1,431 @@
+/*
+ * Layout de l'application : sidebar Deep Library Teal, barre du haut en verre, contenu sur l'ivoire.
+ *
+ * Arithmétique (≥ 992 px) : sidebar fixe de 256 px, contenu = 100vw − 256, marges de 32 px,
+ * largeur utile plafonnée à 1360 px. Une seule gouttière : 24 px, horizontale comme verticale.
+ * Sous 992 px, la sidebar devient un panneau latéral (offcanvas Bootstrap) ouvert depuis la barre du haut.
+ */
+
+.app-shell {
+    min-height: 100vh;
+}
+
+/* ---------- Sidebar ---------- */
+
+.app-sidebar {
+    --sb-ink: var(--text-on-dark);
+    --sb-muted: var(--text-on-dark-muted);
+    --sb-hover: rgba(243, 241, 233, 0.07);
+    --sb-active: rgba(243, 241, 233, 0.12);
+    --bs-offcanvas-bg: var(--color-library-teal);
+    --bs-offcanvas-color: var(--sb-ink);
+    background: var(--color-library-teal);
+    color: var(--sb-ink);
+    width: var(--sidebar-width);
+}
+
+@media (min-width: 992px) {
+    .app-sidebar.offcanvas-lg {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: var(--sidebar-width);
+        display: flex;
+        flex-direction: column;
+        z-index: 1030;
+        /* Bootstrap force « transparent !important » sur .offcanvas-lg à partir de lg. */
+        background-color: var(--color-library-teal) !important;
+    }
+    .app-main {
+        margin-left: var(--sidebar-width);
+    }
+}
+
+.app-sidebar .offcanvas-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-3);
+    height: 100%;
+    overflow-y: auto;
+}
+
+.app-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 var(--space-2) var(--space-2);
+    color: var(--sb-ink);
+    text-decoration: none;
+}
+
+.app-brand:hover { color: var(--sb-ink); }
+
+/* Le monogramme : trois dos de livres sur une étagère, dessinés en SVG dans le template. */
+.app-brand-mark {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: rgba(243, 241, 233, 0.1);
+    display: grid;
+    place-items: center;
+}
+
+.app-brand-name {
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 1.15;
+}
+
+.app-brand-scope {
+    display: block;
+    font-size: var(--fs-meta);
+    font-weight: 400;
+    color: var(--sb-muted);
+}
+
+.app-nav-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.app-nav-label {
+    font-size: var(--fs-meta);
+    color: var(--sb-muted);
+    padding: var(--space-3) 12px 6px;
+}
+
+.app-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: var(--radius-inner);
+    color: var(--sb-muted);
+    font-size: 14px;
+    text-decoration: none;
+    transition: background-color var(--transition-ui), color var(--transition-ui);
+}
+
+.app-nav-link .bi {
+    font-size: 17px;
+    line-height: 1;
+    width: 18px;
+    text-align: center;
+    transition: color var(--transition-ui);
+}
+
+.app-nav-link:hover {
+    background: var(--sb-hover);
+    color: var(--sb-ink);
+}
+
+/* Actif : une pastille claire discrète ; la teinte de marque seulement sur l'icône. */
+.app-nav-link.active {
+    background: var(--sb-active);
+    color: var(--sb-ink);
+    font-weight: 500;
+}
+
+.app-nav-link.active .bi { color: var(--color-knowledge-blue); }
+
+/* L'entrée IA garde sa couleur, même au repos. */
+.app-nav-link.is-ai .bi { color: var(--ai-on-dark); }
+.app-nav-link.is-ai.active .bi { color: var(--ai-on-dark-strong); }
+
+.app-nav-count {
+    margin-left: auto;
+    font-size: var(--fs-meta);
+    font-variant-numeric: tabular-nums;
+    color: var(--sb-ink);
+    background: rgba(198, 107, 101, 0.85);
+    border-radius: var(--radius-chip);
+    padding: 1px 8px;
+}
+
+.app-sidebar-foot {
+    margin-top: auto;
+    padding: var(--space-3) 12px 0;
+    border-top: 1px solid rgba(243, 241, 233, 0.1);
+    font-size: var(--fs-meta);
+    color: var(--sb-muted);
+}
+
+.app-sidebar-foot .bi { margin-right: 6px; }
+
+/* ---------- Barre du haut (verre : le contenu passe dessous au défilement) ---------- */
+
+.app-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    height: var(--topbar-height);
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0 var(--space-5);
+    background: rgba(243, 241, 233, 0.72);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.app-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-size: 14px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+.app-breadcrumb a { color: var(--text-secondary); text-decoration: none; }
+.app-breadcrumb a:hover { color: var(--text-primary); }
+.app-breadcrumb .current { color: var(--text-primary); font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+
+.app-search {
+    position: relative;
+    margin-left: auto;
+    width: min(360px, 34vw);
+}
+
+.app-search .bi {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-secondary);
+    pointer-events: none;
+}
+
+.app-search .form-control {
+    height: 40px;
+    padding-left: 40px;
+    background: rgba(255, 255, 255, 0.7);
+}
+
+.app-user-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 40px;
+    padding: 0 10px 0 4px;
+    border: 0;
+    border-radius: var(--radius-chip);
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 14px;
+    transition: background-color var(--transition-ui);
+}
+
+.app-user-btn:hover, .app-user-btn[aria-expanded="true"] { background: rgba(255, 255, 255, 0.7); }
+
+.app-avatar {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--kb-100);
+    color: var(--kb-ink);
+}
+
+.app-menu-btn {
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: var(--radius-inner);
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 22px;
+}
+
+.app-menu-btn:hover { background: rgba(255, 255, 255, 0.7); }
+
+/* ---------- Contenu ---------- */
+
+.app-content {
+    max-width: var(--content-max);
+    padding: var(--space-5) var(--space-5) var(--space-6);
+}
+
+.page-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+    flex-wrap: wrap;
+}
+
+.page-subtitle {
+    margin: 6px 0 0;
+    color: var(--text-secondary);
+    font-size: 15px;
+}
+
+.page-actions {
+    display: flex;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.app-footer {
+    margin-top: var(--space-6);
+    font-size: var(--fs-meta);
+    color: var(--text-secondary);
+}
+
+/* ---------- Tablette et téléphone ---------- */
+
+@media (max-width: 991.98px) {
+    .app-topbar { padding: 0 var(--space-3); }
+    .app-content { padding: var(--space-4) var(--space-3) var(--space-5); }
+    .app-sidebar.offcanvas-lg { --bs-offcanvas-width: 288px; }
+}
+
+@media (max-width: 575.98px) {
+    /* Sur téléphone, les petits textes (sous-lignes, libellés, pastilles) passent à 13 px. */
+    :root { --fs-title: 22px; --fs-stat: 26px; --fs-meta: 13px; }
+    .pill { font-size: 13px; }
+    .app-search { display: none; }
+    .app-user-name { display: none; }
+    .page-head { align-items: flex-start; }
+}
+
+/* Pastille de notification dans le menu (messages en attente, réponse non lue). */
+.app-nav-badge {
+    margin-left: auto;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 10px;
+    background: var(--color-warning);
+    color: var(--color-ink-blue);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 20px;
+    text-align: center;
+}
+
+/* ---------- Cloche des notifications (bibliothécaire) ---------- */
+
+.app-bell {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    background: var(--surface-solid);
+    color: var(--text-primary);
+    font-size: 18px;
+    transition: background-color var(--transition-ui), border-color var(--transition-ui);
+}
+
+.app-bell:hover { background: var(--kb-50); }
+.app-bell.has-new { color: var(--color-danger); border-color: var(--pill-danger-bg); }
+
+.app-bell-count {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 10px;
+    background: var(--color-danger);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 20px;
+    text-align: center;
+    box-shadow: 0 0 0 2px var(--surface-main);
+}
+
+.notif-menu {
+    width: min(380px, calc(100vw - 32px));
+    padding: 0;
+    overflow: hidden;
+}
+
+.notif-menu-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.notif-menu-head form { margin: 0; }
+
+.notif-menu-foot {
+    display: block;
+    padding: 10px 16px;
+    border-top: 1px solid var(--border-soft);
+    text-align: center;
+    font-size: var(--fs-small);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.notif-empty {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 20px 16px;
+    color: var(--text-secondary);
+    font-size: var(--fs-small);
+}
+
+/* Une notification : non lue = fond teinté et point rouge. */
+.notif-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: background-color var(--transition-ui);
+}
+
+.notif-item + .notif-item { border-top: 1px solid var(--border-soft); }
+.notif-item:hover { background: var(--kb-50); color: var(--text-primary); }
+.notif-item.is-unread { background: rgba(198, 107, 101, 0.07); }
+.notif-item.is-unread:hover { background: rgba(198, 107, 101, 0.13); }
+
+.notif-icon {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--pill-danger-bg);
+    color: var(--pill-danger-ink);
+}
+
+.notif-body { display: grid; gap: 2px; min-width: 0; }
+.notif-title { font-weight: 600; font-size: 14px; }
+.notif-text { font-size: var(--fs-small); color: var(--text-primary); }
+.notif-time { font-size: var(--fs-meta); color: var(--text-secondary); }
+.notif-item:not(.is-unread) .notif-title { font-weight: 500; }
+
+.notif-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-top: 6px;
+    margin-left: auto;
+    border-radius: 50%;
+    background: var(--color-danger);
+}
