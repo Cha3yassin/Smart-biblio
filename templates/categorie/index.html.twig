@@ -5,7 +5,9 @@
 {% block page_subtitle %}<p class="page-subtitle">{{ categories|length }} au catalogue</p>{% endblock %}
 
 {% block page_actions %}
-    <a class="btn btn-primary" href="{{ path('app_categorie_new') }}"><i class="bi bi-plus-lg" aria-hidden="true"></i>Nouvelle catégorie</a>
+    {% if is_granted('ROLE_ADMIN') %}
+        <a class="btn btn-primary" href="{{ path('app_categorie_new') }}"><i class="bi bi-plus-lg" aria-hidden="true"></i>Nouvelle catégorie</a>
+    {% endif %}
 {% endblock %}
 
 {% block body %}
@@ -26,12 +28,14 @@
                     <p class="profile-text">{{ categorie.description ?: 'Sans description' }}</p>
                     <div class="profile-foot">
                         <a class="card-action" href="{{ path('app_livre_crud_index', {categorie: categorie.id}) }}">{{ nb }} livre{{ nb > 1 ? 's' }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
-                        <a class="btn btn-secondary btn-sm card-action" href="{{ path('app_categorie_edit', {id: categorie.id}) }}"><i class="bi bi-pencil" aria-hidden="true"></i>Modifier</a>
+                        {% if is_granted('ROLE_ADMIN') %}
+                            <a class="btn btn-secondary btn-sm card-action" href="{{ path('app_categorie_edit', {id: categorie.id}) }}"><i class="bi bi-pencil" aria-hidden="true"></i>Modifier</a>
+                        {% endif %}
                     </div>
                 </div>
             </article>
         {% else %}
-            <div class="card catalog-empty"><div class="empty-state"><i class="bi bi-tags" aria-hidden="true"></i>Aucune catégorie pour l'instant. <a href="{{ path('app_categorie_new') }}">Nouvelle catégorie</a></div></div>
+            <div class="card catalog-empty"><div class="empty-state"><i class="bi bi-tags" aria-hidden="true"></i>Aucune catégorie pour l'instant.{% if is_granted('ROLE_ADMIN') %} <a href="{{ path('app_categorie_new') }}">Nouvelle catégorie</a>{% endif %}</div></div>
         {% endfor %}
     </div>
 {% endblock %}

@@ -8,7 +8,11 @@
 
 {% block page_actions %}
     <a class="btn btn-secondary" href="{{ path('app_categorie_index') }}"><i class="bi bi-arrow-left" aria-hidden="true"></i>Retour</a>
-    <a class="btn btn-primary" href="{{ path('app_categorie_edit', {id: categorie.id}) }}"><i class="bi bi-pencil" aria-hidden="true"></i>Modifier</a>
+    {% if is_granted('ROLE_ADMIN') %}
+        <a class="btn btn-primary" href="{{ path('app_categorie_edit', {id: categorie.id}) }}"><i class="bi bi-pencil" aria-hidden="true"></i>Modifier</a>
+    {% else %}
+        <a class="btn btn-primary" href="{{ path('app_livre_crud_index', {categorie: categorie.id}) }}"><i class="bi bi-book" aria-hidden="true"></i>Voir les livres</a>
+    {% endif %}
 {% endblock %}
 
 {% block body %}

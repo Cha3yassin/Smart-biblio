@@ -7,6 +7,7 @@
     {route: 'app_accueil', icone: 'bi-house', label: 'Accueil', visible: true},
     {route: 'app_dashboard', icone: 'bi-grid-1x2', label: 'Tableau de bord', visible: admin},
     {route: 'app_livre_crud_index', icone: 'bi-book', label: 'Catalogue', visible: true},
+    {route: 'app_categorie_index', icone: 'bi-tags', label: 'Catégories', visible: app.user is not null},
     {route: 'app_mes_emprunts', icone: 'bi-bookmark', label: 'Mes emprunts', visible: app.user and not admin},
     {route: 'app_ia', icone: 'bi-magic', label: 'Espace IA', visible: app.user is not null},
     {route: 'app_emprunt_index', icone: 'bi-arrow-left-right', label: 'Emprunts', visible: admin},

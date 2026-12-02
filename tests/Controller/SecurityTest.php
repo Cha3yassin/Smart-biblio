@@ -14,7 +14,7 @@ class SecurityTest extends WebTestCase
 
     public static function pagesAdmin(): iterable
     {
-        foreach (['/auteur', '/categorie', '/editeur', '/emprunt', '/emprunt/new', '/livre/new'] as $url) {
+        foreach (['/auteur', '/categorie/new', '/editeur', '/emprunt', '/emprunt/new', '/livre/new'] as $url) {
             yield $url => [$url];
         }
     }

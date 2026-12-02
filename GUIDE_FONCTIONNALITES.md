@@ -129,7 +129,7 @@ Pour le **bibliothécaire**, un bouton crayon permet de modifier le livre.
 |---|---|---|
 | Livres | Ajouter, modifier, supprimer | Cartes |
 | Auteurs (`/auteur`) | Prénom, nom, biographie | Fiches avec les livres de l'auteur |
-| Catégories (`/categorie`) | Désignation, description | « Rayon » : un dos de livre par ouvrage, lien vers ses livres |
+| Catégories (`/categorie`) | Désignation, description | « Rayon » : un dos de livre par ouvrage, lien vers ses livres. **Les adhérents connectés peuvent les consulter** (menu « Catégories ») ; seul le bibliothécaire les crée, modifie ou supprime. |
 | Éditeurs (`/editeur`) | Nom, pays, adresse, téléphone | Fiches |
 
 ### Règles
@@ -534,8 +534,13 @@ Dans le code : `src/AI/Llm/OpenRouterClient.php`, `src/AI/Llm/LlmClientInterface
 
 ## 16. L'interface
 
-- Design **« Modern Library Glass »** sur **Bootstrap 5.3** : palette Paper Mist, Knowledge Blue,
-  Deep Library Teal, Ivory Paper ; police Inter ; icônes Bootstrap Icons.
+- Design **« librairie »** sur **Bootstrap 5.3**, le même que la page d'accueil : fond crème, menu sauge,
+  encre vert sombre, titres en serif (Playfair Display), texte en Inter, boutons et onglets en capsule ;
+  l'IA en brun cuivré discret ; icônes Bootstrap Icons. Toutes les couleurs sont des variables de `design-system.css`.
+- **Animations** discrètes : sur l'accueil, le livre ouvert tourne ses pages toutes les quelques secondes,
+  les étoiles scintillent, les chiffres défilent et les sections apparaissent au défilement ; dans
+  l'application, chaque page arrive en fondu et les cartes se soulèvent au survol. Désactivées si
+  l'ordinateur ou le téléphone est réglé sur « réduire les animations ».
 - Menu de gauche selon le rôle, barre du haut avec recherche rapide de livres, cloche et compte.
 - Composants réutilisables : **onglets**, **pagination** (« 11–20 sur 34 »), statuts colorés, étagère, chiffres clés.
 - **Responsive** : ordinateur, tablette, téléphone (le menu devient un panneau coulissant).

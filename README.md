@@ -195,7 +195,8 @@ Ces comptes ne servent qu'en local.
 |---|---|---|
 | Tableau de bord | `/` | Bibliothécaire (les autres arrivent sur le catalogue) |
 | Catalogue des livres (cartes, recherche, fiche, bouton « Demander ») | `/livre` | Tous (ajout et modification : bibliothécaire) |
-| Auteurs, catégories, éditeurs | `/auteur`, `/categorie`, `/editeur` | Bibliothécaire |
+| Catégories (consultation) | `/categorie`, `/categorie/{id}` | Adhérent connecté |
+| Auteurs, éditeurs ; créer, modifier, supprimer une catégorie | `/auteur`, `/editeur`, `/categorie/new`, `/categorie/{id}/edit` | Bibliothécaire |
 | **Accueil « vitrine »** (hero crème et sauge, livre ouvert, à la une, assortiment) | `/accueil` | Tout le monde, visiteurs compris |
 | Adhérents et leur historique | `/adherent` | Bibliothécaire |
 | Emprunts (onglets, filtres, décision de l'IA, retour) | `/emprunt` | Bibliothécaire |
@@ -482,6 +483,11 @@ L'adhérent concerné est **fixé par l'application**, jamais par l'IA.
 Design « **librairie** » sur **Bootstrap 5.3**, servi en local par AssetMapper : la même identité que la page d'accueil
 (fond crème, menu et en-tête sauge, encre vert sombre, titres en serif Playfair Display, texte en Inter,
 cartes papier très arrondies, boutons et onglets en capsule).
+
+**Animations** (`assets/styles/animations.css`, `assets/js/animations.js`) : entrée du hero, livre qui respire et
+**pages qui tournent** comme sous la main d'un lecteur, dessins au trait qui se tracent, chiffres qui défilent,
+apparition des cartes au défilement, arrivée de chaque page, survols. Tout est coupé si le système demande
+de réduire les animations (`prefers-reduced-motion`) ; sans JavaScript, tout reste affiché.
 
 | Fichier | Contenu |
 |---|---|

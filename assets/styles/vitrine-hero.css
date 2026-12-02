@@ -43,20 +43,26 @@
 }
 
 /* Le livre déborde des deux côtés de sa colonne, et ses pages remontent sur le bas du titre. */
-.v-hero-livre {
+.v-hero-livre-cadre {
     grid-area: livre;
     position: relative;
     z-index: 2;
     width: 114%;
-    max-width: none;
-    height: auto;
     margin-left: -7%;
     margin-top: calc(-1 * clamp(6px, 1.2vw, 18px));   /* les pages touchent le bas des lettres sans cacher le titre */
+}
+
+.v-hero-livre {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: auto;
     filter:
         drop-shadow(0 34px 24px rgba(44, 58, 53, 0.34))
         drop-shadow(0 8px 6px rgba(44, 58, 53, 0.28))
         sepia(0.12) saturate(0.85);
 }
+
 
 .v-hero-texte {
     position: relative;
@@ -91,9 +97,9 @@
 
 .v-hero-etoiles {
     position: absolute;
-    top: clamp(40px, 7vw, 90px);
-    left: clamp(16px, 6vw, 92px);
-    width: clamp(84px, 14vw, 210px);
+    top: clamp(24px, 3.4vw, 48px);       /* au-dessus et à gauche du titre, sans toucher le « S » */
+    left: clamp(12px, 3.2vw, 48px);
+    width: clamp(64px, 8vw, 118px);
     height: auto;
 }
 
@@ -118,7 +124,7 @@
 
 @media (max-width: 1199.98px) {
     .v-hero-scene { grid-template-columns: 1fr 1fr; grid-template-areas: "titre titre" "livre livre" "gauche droite"; row-gap: 28px; }
-    .v-hero-livre { width: min(100%, 760px); margin-left: 0; justify-self: center; }
+    .v-hero-livre-cadre { width: min(100%, 760px); margin-left: 0; justify-self: center; }
     .v-hero-texte { margin: 0; padding: 0; }
     .v-hero-fleche { display: none; }
 }
@@ -129,7 +135,7 @@
     .v-hero { padding-top: 72px; }
     .v-hero-scene { grid-template-columns: 1fr; grid-template-areas: "titre" "livre" "gauche" "droite"; row-gap: 20px; padding: 0 16px; }
     .v-hero-titre { font-size: clamp(46px, 14vw, 64px); }
-    .v-hero-livre { width: 112%; margin-left: -6%; margin-top: -14px; }
+    .v-hero-livre-cadre { width: 112%; margin-left: -6%; margin-top: -14px; }
     .v-hero-texte, .v-hero-droite { max-width: none; justify-self: stretch; text-align: left; }
     .v-hero-etoiles { top: 14px; left: 12px; width: 64px; }
     .v-hero-eclat { top: 40px; left: auto; right: 18px; width: 28px; }

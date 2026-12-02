@@ -17,39 +17,39 @@
 {# Quatre étoiles à quatre branches, dessinées à la main. #}
 {% macro etoiles(classe = '') -%}
     <svg class="v-deco {{ classe }}" viewBox="0 0 220 220" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M30 40 C33 70 36 78 58 84 C36 90 33 98 30 128 C27 98 22 90 4 84 C22 78 27 70 30 40 Z"/>
-        <path d="M118 6 C120 28 124 34 140 38 C124 42 120 48 118 72 C116 48 110 42 96 38 C110 34 116 28 118 6 Z"/>
-        <path d="M176 60 C179 90 184 100 210 108 C184 116 179 126 176 158 C173 126 166 116 144 108 C166 100 173 90 176 60 Z"/>
-        <path d="M96 128 C98 148 102 154 116 158 C102 162 98 168 96 190 C94 168 88 162 76 158 C88 154 94 148 96 128 Z"/>
+        <path pathLength="1" d="M30 40 C33 70 36 78 58 84 C36 90 33 98 30 128 C27 98 22 90 4 84 C22 78 27 70 30 40 Z"/>
+        <path pathLength="1" d="M118 6 C120 28 124 34 140 38 C124 42 120 48 118 72 C116 48 110 42 96 38 C110 34 116 28 118 6 Z"/>
+        <path pathLength="1" d="M176 60 C179 90 184 100 210 108 C184 116 179 126 176 158 C173 126 166 116 144 108 C166 100 173 90 176 60 Z"/>
+        <path pathLength="1" d="M96 128 C98 148 102 154 116 158 C102 162 98 168 96 190 C94 168 88 162 76 158 C88 154 94 148 96 128 Z"/>
     </svg>
 {%- endmacro %}
 
 {# Trois petits traits d'éclat, comme autour d'un mot qui brille. #}
 {% macro eclat(classe = '') -%}
     <svg class="v-deco {{ classe }}" viewBox="0 0 60 50" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true">
-        <path d="M8 22 L16 8"/><path d="M22 30 L38 14"/><path d="M28 44 L50 38"/>
+        <path pathLength="1" d="M8 22 L16 8"/><path pathLength="1" d="M22 30 L38 14"/><path pathLength="1" d="M28 44 L50 38"/>
     </svg>
 {%- endmacro %}
 
 {# Une flèche qui descend en faisant une boucle. #}
 {% macro fleche_boucle(classe = '') -%}
     <svg class="v-deco {{ classe }}" viewBox="0 0 70 200" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M34 4 C52 30 56 58 40 78 C28 92 6 88 8 74 C10 60 34 62 42 80 C52 104 46 150 26 188"/>
-        <path d="M14 172 L25 190 L40 176"/>
+        <path pathLength="1" d="M34 4 C52 30 56 58 40 78 C28 92 6 88 8 74 C10 60 34 62 42 80 C52 104 46 150 26 188"/>
+        <path pathLength="1" d="M14 172 L25 190 L40 176"/>
     </svg>
 {%- endmacro %}
 
 {# Le trait souligné, tracé à la main sous un titre. #}
 {% macro souligne(classe = '') -%}
     <svg class="v-deco {{ classe }}" viewBox="0 0 380 30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true" preserveAspectRatio="none">
-        <path d="M6 16 C80 8 210 6 374 12"/>
-        <path d="M40 24 C120 18 220 17 300 20"/>
+        <path pathLength="1" d="M6 16 C80 8 210 6 374 12"/>
+        <path pathLength="1" d="M40 24 C120 18 220 17 300 20"/>
     </svg>
 {%- endmacro %}
 
 {# Un éclair griffonné. #}
 {% macro griffonnage(classe = '') -%}
     <svg class="v-deco {{ classe }}" viewBox="0 0 60 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M40 4 L14 40 L36 38 L10 76"/>
+        <path pathLength="1" d="M40 4 L14 40 L36 38 L10 76"/>
     </svg>
 {%- endmacro %}

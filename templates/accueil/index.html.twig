@@ -31,13 +31,15 @@
 
         <div class="v-hero-scene">
             <h1 class="v-hero-titre" id="v-titre">Smart Library<span class="v-point">.</span></h1>
-            <img class="v-hero-livre" src="{{ asset('images/livre-ouvert.webp') }}" width="925" height="349"
-                 alt="Un vieux livre ouvert, posé à plat" fetchpriority="high" decoding="async">
+            <div class="v-hero-livre-cadre">
+                <img class="v-hero-livre" src="{{ asset('images/livre-ouvert.webp') }}" width="925" height="349"
+                     alt="Un vieux livre ouvert, posé à plat" fetchpriority="high" decoding="async">
+            </div>
 
             <p class="v-hero-texte v-hero-gauche">
                 Une bibliothèque universitaire de
-                <strong>{{ chiffres.livres }} livre{{ chiffres.livres > 1 ? 's' }}</strong>
-                et {{ chiffres.exemplaires }} exemplaire{{ chiffres.exemplaires > 1 ? 's' }},
+                <strong><span data-compteur="{{ chiffres.livres }}">{{ chiffres.livres }}</span> livre{{ chiffres.livres > 1 ? 's' }}</strong>
+                et <span data-compteur="{{ chiffres.exemplaires }}">{{ chiffres.exemplaires }}</span> exemplaire{{ chiffres.exemplaires > 1 ? 's' }},
                 rangés en {{ chiffres.categories }} rayon{{ chiffres.categories > 1 ? 's' }}.
                 <strong>Empruntez pour 15 jours</strong> et suivez tout en ligne.
             </p>
@@ -102,7 +104,7 @@
                 {% endif %}
 
                 <article class="v-carte">
-                    <div class="v-carte-image v-carte-image--chiffre" aria-hidden="true"><span>{{ chiffres.disponibles }}</span></div>
+                    <div class="v-carte-image v-carte-image--chiffre" aria-hidden="true"><span data-compteur="{{ chiffres.disponibles }}">{{ chiffres.disponibles }}</span></div>
                     <p class="v-carte-texte">exemplaire{{ chiffres.disponibles > 1 ? 's' }} disponible{{ chiffres.disponibles > 1 ? 's' }} aujourd'hui, prêts à emprunter</p>
                     <a class="v-carte-bouton" href="{{ path('app_livre_crud_index') }}">Voir…<span class="visually-hidden"> le catalogue</span></a>
                 </article>

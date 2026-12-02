@@ -17,6 +17,8 @@ import './styles/mascotte.css';
 import './styles/vitrine-header.css';
 import './styles/vitrine-hero.css';
 import './styles/vitrine-sections.css';
+// Les animations (entrées, apparition au défilement, survols), toujours en dernier.
+import './styles/animations.css';
 
 import { Offcanvas } from 'bootstrap';
 import './stimulus_bootstrap.js';
@@ -24,6 +26,8 @@ import './stimulus_bootstrap.js';
 import './js/charts.js';
 // La mascotte de l'assistant, en bas à droite de chaque page.
 import './js/mascotte.js';
+// Apparition au défilement et compteurs.
+import './js/animations.js';
 
 /*
  * Turbo garde les pages en cache : on referme le menu mobile avant la mise en cache,

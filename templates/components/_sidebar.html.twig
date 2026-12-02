@@ -10,6 +10,7 @@
         {route: 'app_accueil', prefix: 'app_accueil', icon: 'bi-house', label: 'Accueil', role: null},
         {route: 'app_dashboard', prefix: 'app_dashboard', icon: 'bi-grid-1x2', label: 'Tableau de bord', role: 'ROLE_ADMIN'},
         {route: 'app_livre_crud_index', prefix: 'app_livre_crud', icon: 'bi-book', label: 'Livres', role: null},
+        {route: 'app_categorie_index', prefix: 'app_categorie', icon: 'bi-tags', label: 'Catégories', role: 'ROLE_USER'},
         {route: 'app_mes_emprunts', prefix: 'app_mes_emprunts', icon: 'bi-bookmark', label: 'Mes emprunts', role: 'ROLE_USER', hors_admin: true, badge: demandes_reponses_non_vues(), badge_label: 'réponse(s) à vos demandes'},
     ]},
     {label: 'Gestion', items: [
@@ -20,7 +21,6 @@
     ]},
     {label: 'Catalogue', items: [
         {route: 'app_auteur_index', prefix: 'app_auteur', icon: 'bi-feather', label: 'Auteurs', role: 'ROLE_ADMIN'},
-        {route: 'app_categorie_index', prefix: 'app_categorie', icon: 'bi-tags', label: 'Catégories', role: 'ROLE_ADMIN'},
         {route: 'app_editeur_index', prefix: 'app_editeur', icon: 'bi-buildings', label: 'Éditeurs', role: 'ROLE_ADMIN'},
     ]},
     {label: 'Intelligence artificielle', items: [
