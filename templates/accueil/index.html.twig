@@ -1,0 +1,200 @@
+{% extends 'layouts/vitrine.html.twig' %}
+{% import 'components/vitrine/_macros.html.twig' as v %}
+
+{#
+  Page d'accueil « vitrine ». Tout ce qui s'affiche vient du catalogue réel (AccueilController + App\Service\Vitrine) :
+  aucun chiffre, aucune actualité, aucun événement n'est inventé.
+#}
+
+{% block title %}Smart Library · Bibliothèque universitaire{% endblock %}
+
+{% block body %}
+    {% set nouveau = nouveautes|first %}
+    {% set populaire = plusEmpruntes|first %}
+    {% set rayon = rayons|first %}
+
+    {# ---------------------------------------------------------------- Le hero #}
+    <section class="v-hero" aria-labelledby="v-titre">
+        {# La vague : le crème en haut, la sauge en bas. #}
+        <svg class="v-hero-vague" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+                <linearGradient id="v-sauge" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="var(--v-sage)"/>
+                    <stop offset="1" stop-color="var(--v-sage-deep)"/>
+                </linearGradient>
+            </defs>
+            <path d="M0 74 C18 76 34 74 48 64 C62 54 74 40 100 37 L100 100 L0 100 Z" fill="url(#v-sauge)"/>
+        </svg>
+
+        {{ v.etoiles('v-hero-etoiles') }}
+        {{ v.eclat('v-hero-eclat') }}
+
+        <div class="v-hero-scene">
+            <h1 class="v-hero-titre" id="v-titre">Smart Library<span class="v-point">.</span></h1>
+            <img class="v-hero-livre" src="{{ asset('images/livre-ouvert.webp') }}" width="925" height="349"
+                 alt="Un vieux livre ouvert, posé à plat" fetchpriority="high" decoding="async">
+
+            <p class="v-hero-texte v-hero-gauche">
+                Une bibliothèque universitaire de
+                <strong>{{ chiffres.livres }} livre{{ chiffres.livres > 1 ? 's' }}</strong>
+                et {{ chiffres.exemplaires }} exemplaire{{ chiffres.exemplaires > 1 ? 's' }},
+                rangés en {{ chiffres.categories }} rayon{{ chiffres.categories > 1 ? 's' }}.
+                <strong>Empruntez pour 15 jours</strong> et suivez tout en ligne.
+            </p>
+            <p class="v-hero-texte v-hero-droite">
+                Vous ne savez pas quoi lire ?
+                Décrivez votre envie :
+                <strong>l'IA choisit pour vous dans le vrai catalogue.</strong>
+                <a class="v-hero-lien" href="{{ path(app.user ? 'app_ia' : 'app_login') }}">Trouver mon livre</a>
+            </p>
+            {{ v.fleche_boucle('v-hero-fleche') }}
+        </div>
+    </section>
+
+    <div class="v-sauge">
+        {# ------------------------------------------------------------ À la une #}
+        <section class="v-une" aria-label="À la une">
+            <button class="v-rond v-une-prec" type="button" data-defiler="-1" aria-label="Précédent"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+
+            <div class="v-une-piste" id="v-une-piste" tabindex="0">
+                {% if nouveau %}
+                    <article class="v-carte">
+                        <div class="v-carte-image v-carte-image--livres">
+                            {% for l in nouveautes|slice(0, 3)|reverse %}{{ v.couverture(l, 'is-mini') }}{% endfor %}
+                        </div>
+                        <p class="v-carte-texte">Nouveau au catalogue : « {{ nouveau.titre }} »</p>
+                        <a class="v-carte-bouton" href="{{ path('app_livre_crud_show', {id: nouveau.id}) }}">Voir…<span class="visually-hidden"> {{ nouveau.titre }}</span></a>
+                    </article>
+                {% endif %}
+
+                {% if populaire %}
+                    <article class="v-carte">
+                        <div class="v-carte-image v-carte-image--livre">{{ v.couverture(populaire.livre, 'is-mini') }}</div>
+                        <p class="v-carte-texte">Le plus emprunté : « {{ populaire.livre.titre }} », {{ populaire.emprunts }} fois</p>
+                        <a class="v-carte-bouton" href="{{ path('app_livre_crud_show', {id: populaire.livre.id}) }}">Voir…<span class="visually-hidden"> {{ populaire.livre.titre }}</span></a>
+                    </article>
+                {% endif %}
+
+                {% if rayon and rayon.livres %}
+                    <article class="v-carte">
+                        <div class="v-carte-image v-carte-image--livres">
+                            {% for l in rayon.apercu|reverse %}{{ v.couverture(l, 'is-mini') }}{% endfor %}
+                        </div>
+                        <p class="v-carte-texte">Le rayon {{ rayon.nom }} : {{ rayon.livres }} livre{{ rayon.livres > 1 ? 's' }} à découvrir</p>
+                        <a class="v-carte-bouton" href="{{ path('app_livre_crud_index', {categorie: rayon.id}) }}">Voir…<span class="visually-hidden"> le rayon {{ rayon.nom }}</span></a>
+                    </article>
+                {% endif %}
+
+                <article class="v-carte">
+                    <div class="v-carte-image v-carte-image--mascotte">{{ include('components/_mascotte_svg.html.twig') }}</div>
+                    <p class="v-carte-texte">Décrivez votre envie : l'IA trouve le livre qu'il vous faut</p>
+                    <a class="v-carte-bouton" href="{{ path(app.user ? 'app_ia' : 'app_login') }}">Essayer…</a>
+                </article>
+
+                {% if auteur %}
+                    <article class="v-carte">
+                        <div class="v-carte-image v-carte-image--monogramme" aria-hidden="true">
+                            <span>{{ auteur.nom|split(' ')|map(m => m|first)|join('')|slice(0, 2)|upper }}</span>
+                        </div>
+                        <p class="v-carte-texte">Auteur à l'honneur : {{ auteur.nom }}, {{ auteur.livres }} livre{{ auteur.livres > 1 ? 's' }} chez nous</p>
+                        <a class="v-carte-bouton" href="{{ path('app_livre_crud_index', {auteur: auteur.nom|split(' ')|last}) }}">Voir…<span class="visually-hidden"> les livres de {{ auteur.nom }}</span></a>
+                    </article>
+                {% endif %}
+
+                <article class="v-carte">
+                    <div class="v-carte-image v-carte-image--chiffre" aria-hidden="true"><span>{{ chiffres.disponibles }}</span></div>
+                    <p class="v-carte-texte">exemplaire{{ chiffres.disponibles > 1 ? 's' }} disponible{{ chiffres.disponibles > 1 ? 's' }} aujourd'hui, prêts à emprunter</p>
+                    <a class="v-carte-bouton" href="{{ path('app_livre_crud_index') }}">Voir…<span class="visually-hidden"> le catalogue</span></a>
+                </article>
+            </div>
+
+            <button class="v-rond v-une-suiv" type="button" data-defiler="1" aria-label="Suivant"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </section>
+
+        {# ---------------------------------------------------------- Assortiment #}
+        <section class="v-assortiment" aria-labelledby="v-assortiment-titre">
+            {{ v.griffonnage('v-assortiment-griffe') }}
+            <h2 class="v-titre-section" id="v-assortiment-titre">Assortiment</h2>
+            {{ v.souligne('v-assortiment-trait') }}
+
+            <ul class="nav v-onglets" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="tab-nouveautes" data-bs-toggle="tab" data-bs-target="#pane-nouveautes" type="button" role="tab" aria-controls="pane-nouveautes" aria-selected="true">Nouveautés</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="tab-populaires" data-bs-toggle="tab" data-bs-target="#pane-populaires" type="button" role="tab" aria-controls="pane-populaires" aria-selected="false">Les plus empruntés</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="tab-rayons" data-bs-toggle="tab" data-bs-target="#pane-rayons" type="button" role="tab" aria-controls="pane-rayons" aria-selected="false">Rayons</button>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="pane-nouveautes" role="tabpanel" aria-labelledby="tab-nouveautes" tabindex="0">
+                    <div class="v-etagere">
+                        {% for l in nouveautes %}
+                            <a class="v-livre" href="{{ path('app_livre_crud_show', {id: l.id}) }}">
+                                {{ v.couverture(l) }}
+                                <span class="v-livre-titre">{{ l.titre }}</span>
+                                <span class="v-livre-auteur">{{ l.auteurs|map(a => a.prenom ~ ' ' ~ a.nom)|join(', ') ?: 'Auteur non renseigné' }}</span>
+                            </a>
+                        {% else %}
+                            <p class="v-vide">Le catalogue est encore vide.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="pane-populaires" role="tabpanel" aria-labelledby="tab-populaires" tabindex="0">
+                    <div class="v-etagere">
+                        {% for p in plusEmpruntes %}
+                            <a class="v-livre" href="{{ path('app_livre_crud_show', {id: p.livre.id}) }}">
+                                <span class="v-livre-rang" aria-hidden="true">{{ loop.index }}</span>
+                                {{ v.couverture(p.livre) }}
+                                <span class="v-livre-titre">{{ p.livre.titre }}</span>
+                                <span class="v-livre-auteur">Emprunté {{ p.emprunts }} fois</span>
+                            </a>
+                        {% else %}
+                            <p class="v-vide">Aucun emprunt pour l'instant : le classement apparaîtra avec les premiers emprunts.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="pane-rayons" role="tabpanel" aria-labelledby="tab-rayons" tabindex="0">
+                    <div class="v-rayons">
+                        {% for r in rayons %}
+                            <a class="v-rayon" href="{{ path('app_livre_crud_index', {categorie: r.id}) }}">
+                                <span class="v-rayon-pile" aria-hidden="true">
+                                    {% for l in r.apercu|reverse %}{{ v.couverture(l, 'is-mini') }}{% endfor %}
+                                </span>
+                                <span class="v-rayon-nom">{{ r.nom }}</span>
+                                <span class="v-rayon-nombre">{{ r.livres }} livre{{ r.livres > 1 ? 's' }}</span>
+                            </a>
+                        {% else %}
+                            <p class="v-vide">Aucun rayon pour l'instant.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="v-assortiment-pied">
+                <a class="v-bouton" href="{{ path('app_livre_crud_index') }}">Tout le catalogue</a>
+                <a class="v-bouton v-bouton-ligne" href="{{ path(app.user ? 'app_ia' : 'app_login') }}"><i class="bi bi-magic" aria-hidden="true"></i>Une recommandation de l'IA</a>
+            </div>
+        </section>
+    </div>
+{% endblock %}
+
+{% block page_scripts %}
+    <script>
+        // Les flèches font défiler les cartes « À la une » d'une carte à la fois (au doigt, on fait glisser).
+        (() => {
+            const piste = document.getElementById('v-une-piste');
+            if (!piste) return;
+            document.querySelectorAll('[data-defiler]').forEach((b) => b.addEventListener('click', () => {
+                const carte = piste.querySelector('.v-carte');
+                const pas = carte ? carte.getBoundingClientRect().width + parseFloat(getComputedStyle(piste).columnGap || 0) : 300;
+                piste.scrollBy({left: pas * Number(b.dataset.defiler), behavior: 'smooth'});
+            }));
+        })();
+    </script>
+{% endblock %}

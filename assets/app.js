@@ -3,6 +3,7 @@
  * Tout est servi en local par AssetMapper : aucune dépendance à un CDN.
  */
 import '@fontsource-variable/inter/index.css';
+import '@fontsource-variable/playfair-display/index.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap-icons/font/bootstrap-icons.min.css';
 import './styles/design-system.css';
@@ -11,11 +12,18 @@ import './styles/components.css';
 import './styles/pages.css';
 import './styles/catalog.css';
 import './styles/chat.css';
+import './styles/mascotte.css';
+// La vitrine (page d'accueil) : en-tête horizontal, hero crème et sauge, sections.
+import './styles/vitrine-header.css';
+import './styles/vitrine-hero.css';
+import './styles/vitrine-sections.css';
 
 import { Offcanvas } from 'bootstrap';
 import './stimulus_bootstrap.js';
 // Graphiques SVG sans dépendance (expose window.Charts), dessinés dans la palette via les variables CSS.
 import './js/charts.js';
+// La mascotte de l'assistant, en bas à droite de chaque page.
+import './js/mascotte.js';
 
 /*
  * Turbo garde les pages en cache : on referme le menu mobile avant la mise en cache,

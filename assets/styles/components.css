@@ -143,7 +143,7 @@ a.stat:hover { background: rgba(255, 255, 255, 0.6); }
     min-height: 32px;
 }
 
-/* Action principale : Knowledge Blue, texte encre (5,6:1). Une seule par écran. */
+/* Action principale : capsule sauge, texte encre (5,5:1), comme les boutons des cartes de la vitrine. */
 .btn-primary {
     --bs-btn-color: var(--color-ink-blue);
     --bs-btn-bg: var(--kb-500);
@@ -164,7 +164,7 @@ a.stat:hover { background: rgba(255, 255, 255, 0.6); }
 .btn-outline-secondary,
 .btn-light {
     --bs-btn-color: var(--text-primary);
-    --bs-btn-bg: rgba(255, 255, 255, 0.75);
+    --bs-btn-bg: var(--surface-card);
     --bs-btn-border-color: var(--border-control);
     --bs-btn-hover-color: var(--text-primary);
     --bs-btn-hover-bg: var(--surface-solid);
@@ -190,7 +190,7 @@ a.stat:hover { background: rgba(255, 255, 255, 0.6); }
 .btn-outline-danger {
     --bs-btn-color: var(--pill-danger-ink);
     --bs-btn-bg: transparent;
-    --bs-btn-border-color: rgba(198, 107, 101, 0.45);
+    --bs-btn-border-color: rgba(185, 97, 90, 0.45);
     --bs-btn-hover-color: var(--pill-danger-ink);
     --bs-btn-hover-bg: var(--pill-danger-bg);
     --bs-btn-hover-border-color: var(--color-danger);
@@ -214,10 +214,10 @@ a.stat:hover { background: rgba(255, 255, 255, 0.6); }
     --bs-btn-bg: var(--pill-ai-bg);
     --bs-btn-border-color: var(--ai-edge);
     --bs-btn-hover-color: var(--pill-ai-ink);
-    --bs-btn-hover-bg: rgba(128, 111, 168, 0.16);
+    --bs-btn-hover-bg: rgba(142, 111, 69, 0.14);
     --bs-btn-hover-border-color: var(--color-ai);
     --bs-btn-active-color: var(--pill-ai-ink);
-    --bs-btn-active-bg: rgba(128, 111, 168, 0.22);
+    --bs-btn-active-bg: rgba(142, 111, 69, 0.2);
     --bs-btn-active-border-color: var(--color-ai);
 }
 
@@ -251,7 +251,7 @@ a.stat:hover { background: rgba(255, 255, 255, 0.6); }
     --bs-table-bg: transparent;
     --bs-table-color: var(--text-primary);
     --bs-table-border-color: var(--border-soft);
-    --bs-table-hover-bg: rgba(140, 184, 200, 0.1);
+    --bs-table-hover-bg: rgba(164, 174, 138, 0.12);
     --bs-table-hover-color: var(--text-primary);
     margin-bottom: 0;
     font-size: 14px;
@@ -289,7 +289,7 @@ a.stat:hover { background: rgba(255, 255, 255, 0.6); }
 .table a.cell-title:hover { color: var(--kb-ink); }
 
 /* Une ligne qui demande une action prend une teinte pâle, pas un aplat rouge. */
-.table tr.is-overdue > td { background: rgba(198, 107, 101, 0.06); }
+.table tr.is-overdue > td { background: rgba(185, 97, 90, 0.06); }
 
 .row-actions {
     display: flex;
@@ -306,7 +306,7 @@ a.stat:hover { background: rgba(255, 255, 255, 0.6); }
     .table-stack tr:last-child { border-bottom: 0; }
     .table-stack > tbody > tr > td { padding: 2px 0 !important; border: 0; text-align: left; background: transparent !important; }
     .table-stack td.num { text-align: left; }
-    .table-stack tr.is-overdue { background: rgba(198, 107, 101, 0.06); }
+    .table-stack tr.is-overdue { background: rgba(185, 97, 90, 0.06); border-radius: var(--radius-card); }
     .table-stack td[data-label]::before {
         content: attr(data-label) " · ";
         color: var(--text-secondary);
@@ -375,7 +375,7 @@ textarea.form-control { min-height: 96px; }
 /* ---------- Ce qui flotte : en verre ---------- */
 
 .dropdown-menu {
-    --bs-dropdown-bg: rgba(255, 255, 255, 0.82);
+    --bs-dropdown-bg: rgba(248, 243, 234, 0.96);
     --bs-dropdown-border-color: var(--border-glass);
     --bs-dropdown-border-radius: 16px;
     --bs-dropdown-link-color: var(--text-primary);
@@ -395,7 +395,7 @@ textarea.form-control { min-height: 96px; }
 .dropdown-item .bi { color: var(--text-secondary); }
 
 .modal {
-    --bs-modal-bg: rgba(255, 255, 255, 0.86);
+    --bs-modal-bg: rgba(248, 243, 234, 0.97);
     --bs-modal-border-color: var(--border-glass);
     --bs-modal-border-radius: var(--radius-modal);
     --bs-modal-header-border-color: var(--border-soft);
@@ -501,7 +501,7 @@ textarea.form-control { min-height: 96px; }
 
 .shelf-spine.is-out {
     background: transparent;
-    box-shadow: inset 0 0 0 1.5px rgba(36, 55, 70, 0.28);
+    box-shadow: inset 0 0 0 1.5px rgba(44, 58, 53, 0.28);
 }
 
 .shelf.is-empty { border-bottom-color: var(--color-danger); }
@@ -605,12 +605,12 @@ textarea.form-control { min-height: 96px; }
 
 /* ---------- Onglets et pagination (agent, emprunts…) ---------- */
 
-/* Onglets : une barre de liens, l'onglet ouvert souligné. */
+/* Onglets : des capsules, l'onglet ouvert posé en papier (comme l'Assortiment de la vitrine). */
 .app-tabs {
     display: flex;
-    gap: 4px;
+    gap: 8px;
     margin-bottom: var(--space-4);
-    border-bottom: 1px solid var(--border-soft);
+    padding: 2px 2px 10px;
     overflow-x: auto;
     scrollbar-width: none;
 }
@@ -622,21 +622,23 @@ textarea.form-control { min-height: 96px; }
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 10px 14px;
-    margin-bottom: -1px;
-    border-bottom: 2px solid transparent;
-    color: var(--text-secondary);
+    padding: 8px 18px;
+    border: 1.5px solid var(--border-control);
+    border-radius: var(--radius-chip);
+    color: var(--text-primary);
     font-weight: 500;
     text-decoration: none;
     white-space: nowrap;
     transition: color var(--transition-ui), border-color var(--transition-ui);
 }
 
-.app-tab:hover { color: var(--text-primary); }
+.app-tab:hover { color: var(--text-primary); background: var(--surface-sunken); }
 
 .app-tab.is-active {
-    color: var(--color-library-teal);
-    border-bottom-color: var(--color-library-teal);
+    color: var(--text-primary);
+    background: var(--surface-card);
+    border-color: var(--surface-card);
+    box-shadow: var(--v-shadow-soft);
     font-weight: 600;
 }
 

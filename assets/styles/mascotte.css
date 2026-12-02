@@ -1,0 +1,222 @@
+/*
+ * La mascotte de l'assistant (« Hibou ») et sa petite fenêtre, en bas à droite de chaque page.
+ * Plus le mode « fenêtre » de l'assistant lui-même (layouts/widget.html.twig, .widget-body).
+ */
+
+.mascotte {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1040;   /* sous les modales et le menu mobile de Bootstrap (1045+) */
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+    pointer-events: none;   /* seuls le bouton et la fenêtre captent les clics */
+}
+
+.mascotte > * { pointer-events: auto; }
+
+/* ---------- Le bouton ---------- */
+
+.mascotte-bouton {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+.mascotte-avatar {
+    display: grid;
+    place-items: center;
+    width: 68px;
+    height: 68px;
+    padding: 7px 6px 5px;
+    border-radius: 50%;
+    background: var(--mascotte-fond);
+    border: 1px solid var(--border-glass);
+    box-shadow: var(--shadow-float);
+    transition: transform 0.2s ease;
+}
+
+.mascotte-bouton:hover .mascotte-avatar { transform: translateY(-3px) rotate(-4deg); }
+.mascotte-bouton:focus-visible { outline: none; }
+.mascotte-bouton:focus-visible .mascotte-avatar { outline: 3px solid var(--kb-500); outline-offset: 3px; }
+
+/* « Une question ? » : une petite bulle à côté de la mascotte, quand la fenêtre est fermée. */
+.mascotte-bulle {
+    padding: 8px 14px;
+    border-radius: var(--radius-chip);
+    background: var(--color-library-teal);
+    color: var(--text-on-dark);
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: var(--shadow-card);
+    white-space: nowrap;
+}
+
+.mascotte.is-open .mascotte-bulle { display: none; }
+
+.mascotte-badge {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: var(--radius-chip);
+    background: var(--color-danger);
+    color: var(--surface-solid);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 22px;
+    text-align: center;
+    border: 2px solid var(--surface-solid);
+}
+
+/* Les yeux clignent de temps en temps. */
+.mascotte-svg .mascotte-yeux {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: mascotte-cligne 6s infinite;
+}
+
+@keyframes mascotte-cligne {
+    0%, 94%, 100% { transform: scaleY(1); }
+    96% { transform: scaleY(0.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mascotte-svg .mascotte-yeux { animation: none; }
+    .mascotte-avatar { transition: none; }
+}
+
+/* ---------- La fenêtre ---------- */
+
+.mascotte-fenetre {
+    display: flex;
+    flex-direction: column;
+    width: 400px;
+    height: min(620px, calc(100vh - 140px));
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background: var(--surface-solid);
+    border: 1px solid var(--border-soft);
+    box-shadow: var(--shadow-float);
+}
+
+.mascotte-fenetre[hidden] { display: none; }
+
+.mascotte-fenetre-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--color-library-teal);
+    color: var(--text-on-dark);
+}
+
+.mascotte-mini {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 4px 3px 3px;
+    border-radius: 50%;
+    background: var(--mascotte-fond);
+}
+
+.mascotte-fenetre-sous { font-size: 12px; color: var(--text-on-dark-muted); }
+
+.mascotte-icone {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-on-dark);
+    font-size: 16px;
+    text-decoration: none;
+}
+
+.mascotte-icone:hover,
+.mascotte-icone:focus-visible { background: rgba(255, 255, 255, 0.14); color: var(--text-on-dark); }
+
+.mascotte-cadre {
+    flex: 1;
+    width: 100%;
+    border: 0;
+    background: var(--surface-main);
+}
+
+/* Téléphone : la fenêtre prend tout l'écran, la mascotte se fait plus discrète. */
+@media (max-width: 575.98px) {
+    .mascotte { right: 16px; bottom: 16px; }
+    .mascotte-avatar { width: 58px; height: 58px; }
+    .mascotte-bulle { display: none; }
+    .mascotte.is-open { inset: 0; gap: 0; }
+    .mascotte.is-open .mascotte-bouton { display: none; }
+    .mascotte-fenetre { width: 100%; height: 100%; border-radius: 0; border: 0; }
+}
+
+/* ---------- L'assistant dans la fenêtre (layouts/widget.html.twig) ---------- */
+
+.widget-body {
+    height: 100vh;
+    margin: 0;
+    overflow: hidden;
+    background: var(--surface-main);
+}
+
+.widget-alert { margin: 8px; font-size: 14px; }
+
+.chat-card.is-widget,
+.app-grid > [class*="col"] > .chat-card.is-widget {
+    position: relative;
+    height: 100vh;
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.chat-card.is-widget .chat-head { padding: 10px 12px; gap: 8px; }
+.chat-card.is-widget .chat { padding: 12px; }
+.chat-card.is-widget .chat-composer { padding: 8px 12px 12px; }
+.chat-card.is-widget .chat-welcome { padding: 8px 4px; }
+
+.chat-welcome-mascotte {
+    display: block;
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 8px;
+}
+
+/* L'historique glisse par-dessus le fil, sous l'en-tête. */
+.widget-historique {
+    position: absolute;
+    inset: 57px 0 0 0;
+    z-index: 5;
+    overflow-y: auto;
+    background: var(--surface-solid);
+    border-top: 1px solid var(--border-soft);
+}
+
+.widget-historique[hidden] { display: none; }
+
+.widget-historique-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px;
+    border-bottom: 1px solid var(--border-soft);
+}
+
+/* En développement, la barre de debug de Symfony couvrirait la zone de saisie de la petite fenêtre. */
+.widget-body .sf-toolbar { display: none !important; }

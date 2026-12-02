@@ -224,13 +224,13 @@
     background: var(--surface-solid);
     border: 1px solid var(--border-soft);
     border-radius: var(--radius-inner);
-    box-shadow: 0 12px 28px -12px rgba(36, 55, 70, 0.35);
+    box-shadow: 0 12px 28px -12px rgba(44, 58, 53, 0.35);
 }
 
 .demandes-table td { vertical-align: top; }
 
 /* Adhérent : une réponse qu'il n'avait pas encore vue. */
-.demandes-table tr.is-new > td { background: rgba(128, 111, 168, 0.07); }
+.demandes-table tr.is-new > td { background: rgba(142, 111, 69, 0.08); }
 
 /* Notification de demande : icône bleue (les retards graves restent en rouge). */
 .notif-icon.is-demande { background: var(--pill-info-bg); color: var(--pill-info-ink); }
@@ -239,3 +239,50 @@
     .demande-refus-form { position: static; width: 100%; margin-top: 6px; }
     .demande-actions { flex-wrap: wrap; }
 }
+
+/* ---------- Trouver un livre ---------- */
+
+/* La carte du formulaire est suivie des résultats dans la même colonne : elle garde sa hauteur naturelle
+   (sinon « .app-grid > col > .card { height: 100% } » l'étire sur toute la colonne). */
+.app-grid > [class*="col"] > .trouver-card { height: auto; }
+
+/* Le rang à gauche, le livre à droite (Bootstrap met les enfants d'une .card en colonne). */
+.reco-card {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-4);
+}
+
+.reco-pertinence { font-size: 12px; }
+
+.reco-rang {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--pill-ai-bg);
+    color: var(--pill-ai-ink);
+    font-weight: 700;
+}
+
+.reco-body { min-width: 0; display: grid; gap: 4px; }
+.reco-titre { font-size: 17px; font-weight: 600; color: var(--text-primary); text-decoration: none; }
+.reco-titre:hover { color: var(--color-library-teal); }
+.reco-raison { color: var(--text-primary); }
+
+/* Réponse de secours (sans IA) : teinte d'avertissement. */
+.ai-panel.is-fallback { background: var(--pill-warning-bg); border-color: transparent; }
+
+/* ---------- Outils IA du catalogue ---------- */
+
+.outil-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; justify-items: start; }
+.outil-form > .chat-suggestions { justify-self: stretch; }   /* la rangée d'exemples défile dans la carte */
+.outil-form textarea { width: 100%; }
+.ia-texte { line-height: 1.6; }
+.ia-texte p { margin: 0; }
+.ia-texte p + p, .ia-texte p + ul, .ia-texte ul + p { margin-top: 8px; }
+.ia-texte ul, .ia-texte ol { margin: 0; padding-left: 20px; }
+.controle-table td { vertical-align: top; }

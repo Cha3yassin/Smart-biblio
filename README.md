@@ -49,7 +49,9 @@ L'IA passe par [OpenRouter](https://openrouter.ai) : une seule clé d'API donne 
 | **Demandes d'emprunt** | L'adhérent demande un livre depuis le catalogue ; le bibliothécaire est notifié, puis accepte (l'emprunt est créé) ou refuse avec un motif. |
 | **Agent de relance (IA)** | Tournée automatique chaque jour à 8 h (ou lancement manuel). Il repère les retards et les échéances proches, raisonne avec l'IA, fait valider chaque décision par des règles PHP, envoie les rappels par e-mail, signale les retards graves et garde une mémoire par adhérent. |
 | **Notifications** | Cloche du bibliothécaire : retards graves signalés par l'IA, nouvelles demandes d'emprunt. Pastilles dans le menu. |
-| **Assistant (IA)** | Chat pour l'adhérent : « Qu'est-ce que je dois rendre ? », « Ce livre est-il disponible ? ». Discussions avec historique. Option « Parler au bibliothécaire » : un humain répond dans le même fil. |
+| **Espace IA** | Une seule page, en onglets, pour tous les outils IA « à la demande ». **Trouver un livre** (tout le monde) : le lecteur décrit ce qu'il veut lire ; l'IA propose 1 à 4 livres **du vrai catalogue**, avec la raison du choix (mots-clés si l'IA est indisponible). Pour le bibliothécaire en plus : analyse du catalogue, conseils d'achat, contrôle des fiches (ISBN, auteurs, résumés, années, doublons). Rien n'est modifié automatiquement. |
+| **Assistant du bibliothécaire (IA)** | Le même chat, avec des outils réservés au personnel : retards de tous les adhérents, échéances, recherche d'un adhérent, demandes, qui détient un livre, livres les plus empruntés. |
+| **Assistant (IA) : la mascotte « Minou »** | Un petit chat qui lit, en bas à droite de **chaque page** ouvre le chat : « Qu'est-ce que je dois rendre ? », « Ce livre est-il disponible ? ». La discussion reste ouverte d'une page à l'autre. Discussions avec historique ; « Ouvrir en grand » pour la pleine page. Option « Parler au bibliothécaire » : un humain répond dans le même fil. |
 | **Tableau de bord** | Chiffres clés, échéances proches, retards, graphiques, prochaine tournée de l'agent. |
 | **Sécurité** | Connexion, inscription (avec acceptation obligatoire du règlement et des rappels), rôles adhérent et bibliothécaire, protection CSRF. |
 
@@ -194,14 +196,16 @@ Ces comptes ne servent qu'en local.
 | Tableau de bord | `/` | Bibliothécaire (les autres arrivent sur le catalogue) |
 | Catalogue des livres (cartes, recherche, fiche, bouton « Demander ») | `/livre` | Tous (ajout et modification : bibliothécaire) |
 | Auteurs, catégories, éditeurs | `/auteur`, `/categorie`, `/editeur` | Bibliothécaire |
+| **Accueil « vitrine »** (hero crème et sauge, livre ouvert, à la une, assortiment) | `/accueil` | Tout le monde, visiteurs compris |
 | Adhérents et leur historique | `/adherent` | Bibliothécaire |
 | Emprunts (onglets, filtres, décision de l'IA, retour) | `/emprunt` | Bibliothécaire |
 | **Demandes d'emprunt** (accepter, refuser) | `/demandes` | Bibliothécaire |
 | **Messages des adhérents** (« Parler au bibliothécaire ») | `/messages` | Bibliothécaire |
 | **Notifications** | `/notifications` | Bibliothécaire |
 | Agent de relance (onglets) | `/agent` | Bibliothécaire |
+| **Espace IA** : Trouver un livre (tous) ; Analyse, Achats, Contrôle des fiches (bibliothécaire) | `/ia`, `/ia?onglet=analyse` … | Tout utilisateur connecté |
 | Mes emprunts / Mes demandes | `/mes-emprunts` | Adhérent connecté |
-| Assistant | `/assistant` | Adhérent connecté |
+| Assistant (pleine page ; d'habitude ouvert par la mascotte, `/assistant?w=1`) | `/assistant` | Tout utilisateur connecté |
 | Catalogue des composants (développement) | `/_design` | Bibliothécaire |
 
 ---
@@ -349,7 +353,7 @@ Lancez ensuite l'agent. Pour recevoir un vrai rappel, utilisez un adhérent avec
 | Bibliothécaire | Pastille sur **Demandes** | Demandes en attente |
 | Bibliothécaire | Pastille sur **Messages** | Un adhérent attend une réponse dans l'assistant |
 | Adhérent | Pastille sur **Mes emprunts** | Réponse à une demande d'emprunt |
-| Adhérent | Pastille sur **Assistant** | Le bibliothécaire a répondu dans le chat |
+| Adhérent | Pastille rouge sur la **mascotte** de l'assistant | Le bibliothécaire a répondu dans le chat |
 
 Cliquer une notification la marque comme lue et ouvre ce qu'elle concerne. « Tout marquer comme lu » est disponible
 dans le menu de la cloche.
@@ -358,8 +362,12 @@ dans le menu de la cloche.
 
 ## 11. L'assistant et « Parler au bibliothécaire »
 
-- Chaque ouverture de `/assistant` démarre une **nouvelle discussion** ; les précédentes restent dans la colonne
-  **Discussions** et se rouvrent d'un clic. Une discussion peut être supprimée.
+- L'assistant s'ouvre depuis la **mascotte « Minou »**, en bas à droite de chaque page (sauf sur `/assistant`).
+  Sa petite fenêtre affiche `/assistant?w=1` dans un cadre ; elle reste ouverte, sur la même discussion, quand on
+  change de page. Bouton d'historique (horloge) pour rouvrir une discussion, « Ouvrir en grand » pour la pleine page.
+  Une pastille rouge sur la mascotte signale une réponse du bibliothécaire non lue. Sur téléphone, la fenêtre prend tout l'écran.
+- En pleine page, chaque ouverture de `/assistant` démarre une **nouvelle discussion** ; les précédentes restent dans
+  la colonne **Discussions** et se rouvrent d'un clic. Une discussion peut être supprimée.
 - **Entrée** envoie, **Maj + Entrée** va à la ligne. Des suggestions de questions sont proposées.
 - Sous chaque réponse : l'heure, la durée et les **sources** consultées (Mes emprunts, Catalogue, Retards…).
 - L'assistant ne voit que **les données de l'adhérent connecté** et le catalogue, en **lecture seule**.
@@ -368,6 +376,27 @@ dans le menu de la cloche.
 **« Parler au bibliothécaire »** : l'adhérent passe la discussion à un humain. L'IA ne répond plus ; le bibliothécaire
 est notifié (*Messages*), voit toute la discussion et répond dans le même fil. La page de l'adhérent se met à jour
 seule. « Revenir à l'assistant IA » (adhérent) ou « Clôturer l'échange » (bibliothécaire) rend la main à l'IA.
+
+---
+
+### Les outils IA du catalogue
+
+Principe commun : **PHP rassemble les faits depuis la base, l'IA raisonne uniquement sur ces faits, et rien qui
+modifie quoi que ce soit ne s'exécute automatiquement.** Code : `src/AI/Catalogue/`.
+
+Tous sont des onglets de la page **Espace IA** (`/ia`). Les questions libres (« combien de livres de tel auteur ? »)
+se posent à l'assistant, la mascotte.
+
+| Onglet | Pour qui | Ce qu'il fait |
+|---|---|---|
+| **Trouver un livre** (`/ia`) | Tous | Le lecteur décrit son besoin ; l'IA choisit 0 à 4 livres parmi le catalogue et note la pertinence de chacun (1 à 5) : seuls ceux notés 4 ou 5 sont montrés, jamais de remplissage hors sujet (tout le catalogue s'il a 150 livres ou moins, sinon les 40 plus proches par mots-clés). Chaque id est vérifié : un livre inventé ou en double est retiré. Sans IA : recherche par mots-clés (titre ×3, catégorie ×2, auteurs ×2, éditeur ×1, résumé ×1), en ignorant le contexte (« examen », « débuter »…) et en ne gardant que les livres proches du meilleur. Bouton « Demander ce livre » pour l'adhérent. |
+| **Analyse du catalogue** (`/ia?onglet=analyse`) | Bibliothécaire | Chiffres calculés en base (livres, exemplaires, par catégorie, catégories sous-représentées sous 60 % de la moyenne, éditeurs et auteurs les mieux représentés, livres par décennie), puis le commentaire de l'IA (vue d'ensemble). |
+| **Conseils d'achat** | Bibliothécaire | Demande (emprunts) face à l'offre (livres) par catégorie, titres et auteurs les plus empruntés, demandes d'emprunt ; l'IA propose 4 à 6 priorités d'achat (Haute / Moyenne / Basse), exemples de titres marqués « à vérifier ». |
+| **Contrôle des fiches** | Bibliothécaire | Règles PHP : ISBN manquant ou invalide (clé ISBN-10 / ISBN-13), aucun auteur, résumé manquant ou de moins de 40 caractères, année manquante ou impossible (avant 1450 ou future), titre en double. L'IA propose une correction pour les 12 premières fiches. Aucune fiche n'est modifiée. |
+
+L'**assistant du bibliothécaire** est le même chat que celui des adhérents, mais selon le rôle connecté :
+un adhérent n'a que ses propres données ; le bibliothécaire a en plus les outils `emprunts_bibliotheque`,
+`recherche_adherent` et `activite_bibliotheque`. Un adhérent n'a **jamais** accès à ces outils (testé).
 
 ---
 
@@ -394,6 +423,7 @@ Le **statut d'un emprunt** n'est pas stocké : il est calculé à partir des dat
 src/
 ├── AI/                  Intelligence artificielle (isolée du code métier)
 │   ├── Llm/             Client OpenRouter, contrat LlmClientInterface, réponse, appels d'outils
+│   ├── Catalogue/       Trouver un livre, analyse du catalogue, conseils d'achat, contrôle des fiches
 │   ├── Agent/           Cycle de l'agent (AgentRunner), contexte, assistant conversationnel
 │   ├── Reasoning/       Dialogue avec l'IA : analyse avec outils, puis décision en JSON
 │   ├── Tools/           Outils que l'IA peut appeler (lecture seule, limités à l'adhérent traité)
@@ -449,7 +479,9 @@ L'adhérent concerné est **fixé par l'application**, jamais par l'IA.
 
 ## 14. Interface
 
-Design « **Modern Library Glass** » sur **Bootstrap 5.3**, servi en local par AssetMapper.
+Design « **librairie** » sur **Bootstrap 5.3**, servi en local par AssetMapper : la même identité que la page d'accueil
+(fond crème, menu et en-tête sauge, encre vert sombre, titres en serif Playfair Display, texte en Inter,
+cartes papier très arrondies, boutons et onglets en capsule).
 
 | Fichier | Contenu |
 |---|---|
@@ -458,10 +490,17 @@ Design « **Modern Library Glass** » sur **Bootstrap 5.3**, servi en local par 
 | `assets/styles/components.css` | Cartes, chiffres clés, boutons, statuts, tableaux, formulaires, **onglets et pagination** |
 | `assets/styles/catalog.css` | Cartes du catalogue : couvertures de livres, rayons des catégories, fiches auteurs et éditeurs |
 | `assets/styles/chat.css` | Assistant et messagerie : fil de discussion, saisie, historique |
+| `assets/styles/mascotte.css` | La mascotte « Minou » et sa petite fenêtre (assistant en mode fenêtre) |
 | `assets/styles/pages.css` | Réglages propres à une page (agent, demandes…) |
 | `assets/js/charts.js` | Graphiques SVG sans dépendance |
-| `templates/layouts/app.html.twig` | Le gabarit commun |
-| `templates/components/` | Barre latérale, barre du haut, macros (`statut`, `etagere`, `stat`, `avatar`, `pagination`) |
+| `assets/js/mascotte.js` | Ouvrir / réduire la fenêtre de la mascotte, garder la discussion d'une page à l'autre |
+| `templates/layouts/app.html.twig` | Le gabarit commun (inclut la mascotte) |
+| `templates/layouts/vitrine.html.twig` | Le gabarit de la page d'accueil : en-tête horizontal, page arrondie sur fond vert tendre |
+| `templates/accueil/`, `templates/components/vitrine/` | La page d'accueil, son en-tête, la couverture et les dessins au trait (macros) |
+| `assets/styles/vitrine-*.css` | Accueil : en-tête, hero (vague, grand titre serif Playfair Display, livre ouvert), cartes « À la une », assortiment |
+| `assets/images/livre-ouvert.webp` | Photo du livre ouvert (« Free old open book isolated », CC0, via rawpixel), détourée ; source dans `credits.json` |
+| `templates/layouts/widget.html.twig` | Le gabarit de la fenêtre de la mascotte (l'assistant seul, sans menu) |
+| `templates/components/` | Barre latérale, barre du haut, mascotte, macros (`statut`, `etagere`, `stat`, `avatar`, `pagination`) |
 
 ---
 
@@ -520,13 +559,16 @@ php bin/console doctrine:database:create --env=test
 php bin/console doctrine:migrations:migrate --env=test
 ```
 
-Ce qui est testé (136 tests) :
+Ce qui est testé (154 tests) :
 
 - les pages et la sécurité (accès selon le rôle, inscription avec les deux cases obligatoires) ;
 - les règles d'emprunt et les **demandes d'emprunt** (demander, accepter, refuser, annuler, règles) ;
 - l'agent (règles, validation, anti-doublon, suivis, mémoire, notifications, **envoi d'e-mail**) ;
 - l'assistant (outils, isolation des données, injection de prompt, discussions, limite de questions) ;
 - la messagerie avec le bibliothécaire, les notifications, les listes en onglets et la pagination ;
+- la page d'accueil (ouverte aux visiteurs, vrais livres et vrais chiffres, redirection de « / ») ;
+- la mascotte de l'assistant (présente sur les pages, mode fenêtre `?w=1` conservé après l'envoi) ;
+- les outils IA du catalogue (aucun livre inventé ni hors sujet, repli par mots-clés, clé ISBN, contrôle des fiches, analyse) et les outils réservés au bibliothécaire ;
 - le client OpenRouter contre un faux serveur, et la commande d'e-mail de test.
 
 Les tests n'appellent jamais l'IA ni un vrai serveur d'e-mail : un **faux modèle** (`tests/AI/FakeLlmClient.php`)

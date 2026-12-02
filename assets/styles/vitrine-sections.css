@@ -1,0 +1,296 @@
+/*
+ * Vitrine : les sections sur fond sauge, « À la une » (rangée de cartes à faire défiler)
+ * et « Assortiment » (étagère de couvertures, rayons).
+ */
+
+.v-sauge {
+    background: linear-gradient(180deg, var(--v-sage-deep) 0%, var(--v-sage-darker) 100%);
+    padding-bottom: clamp(40px, 6vw, 80px);
+}
+
+/* ---------- Petites couvertures (cartes, rayons) ---------- */
+
+.book-cover.is-mini { width: 66px; padding: 8px 6px 6px 11px; border-radius: 2px 6px 6px 2px; }
+.book-cover.is-mini::after { inset: 4px 4px 4px 8px; }
+.book-cover.is-mini .book-cover-cat,
+.book-cover.is-mini .book-cover-year { display: none; }
+.book-cover.is-mini .book-cover-title { margin-top: 0; font-size: 9.5px; line-height: 1.2; -webkit-line-clamp: 4; }
+.book-cover.is-mini .book-cover-author { font-size: 6.5px; }
+
+/* ---------- À la une ---------- */
+
+.v-une {
+    position: relative;
+    padding: 8px clamp(56px, 7.5vw, 116px) 24px;
+}
+
+.v-une-piste {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 3 * var(--v-gap)) / 4);
+    --v-gap: clamp(18px, 3.4vw, 60px);
+    gap: var(--v-gap);
+    overflow-x: auto;
+    padding: 6px 4px 30px;     /* place pour le bouton qui dépasse sous la carte */
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+}
+
+.v-une-piste::-webkit-scrollbar { display: none; }
+.v-une-piste:focus-visible { outline: 3px solid rgba(44, 58, 53, 0.35); outline-offset: 4px; border-radius: 24px; }
+
+.v-carte {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 6px 6px 30px;
+    border: 3px solid rgba(255, 255, 255, 0.35);
+    border-radius: 24px;
+    background: var(--v-card);
+    box-shadow: var(--v-shadow);
+    scroll-snap-align: start;
+}
+
+.v-carte-image {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    height: 128px;
+    padding-top: 14px;
+    overflow: hidden;
+    border-radius: 18px 18px 8px 8px;
+    background: linear-gradient(160deg, var(--v-sage-soft), var(--v-sage));
+    box-shadow: inset 0 0 18px rgba(44, 58, 53, 0.25);
+}
+
+/* Les couvertures « en éventail », légèrement penchées et qui se chevauchent. */
+.v-carte-image--livres .book-cover { margin: 0 -14px -10px; }
+.v-carte-image--livres .book-cover:nth-child(1) { transform: rotate(-9deg) translateY(10px); }
+.v-carte-image--livres .book-cover:nth-child(2) { transform: rotate(-1deg); z-index: 1; }
+.v-carte-image--livres .book-cover:nth-child(3) { transform: rotate(8deg) translateY(8px); z-index: 2; }
+.v-carte-image--livre .book-cover { width: 80px; margin-bottom: -14px; transform: rotate(-5deg); }
+
+.v-carte-image--mascotte { align-items: center; padding: 10px; background: var(--mascotte-fond); }
+.v-carte-image--mascotte .mascotte-svg { width: 104px; height: 104px; }
+
+.v-carte-image--monogramme,
+.v-carte-image--chiffre { align-items: center; padding: 0; background: linear-gradient(160deg, var(--v-cream-deep), var(--v-sage-soft)); }
+
+.v-carte-image--monogramme span {
+    display: grid;
+    place-items: center;
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    border: 2px solid var(--v-stroke);
+    font-family: var(--font-serif);
+    font-size: 38px;
+    font-weight: 600;
+    color: var(--v-ink);
+}
+
+.v-carte-image--chiffre span {
+    font-family: var(--font-serif);
+    font-size: 64px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--v-ink);
+}
+
+.v-carte-texte {
+    margin: 10px 8px 0;
+    min-height: 2.7em;
+    font-size: 15.5px;
+    line-height: 1.35;
+    color: var(--v-ink);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Le bouton en capsule qui dépasse sous la carte. */
+.v-carte-bouton {
+    position: absolute;
+    left: 50%;
+    bottom: -18px;
+    transform: translateX(-50%);
+    padding: 8px 30px;
+    border-radius: 999px;
+    background: var(--v-sage);
+    color: var(--v-ink);
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: none;
+    box-shadow: var(--v-shadow-soft);
+    transition: background-color var(--transition-ui);
+}
+
+.v-carte-bouton:hover,
+.v-carte-bouton:focus-visible { background: var(--v-sage-soft); color: var(--v-ink); }
+
+.v-rond {
+    position: absolute;
+    top: calc(50% - 32px);
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--v-cream);
+    color: var(--v-ink);
+    font-size: 20px;
+    box-shadow: var(--v-shadow-soft);
+}
+
+.v-rond:hover { background: var(--surface-solid); }
+.v-une-prec { left: clamp(8px, 2.4vw, 40px); }
+.v-une-suiv { right: clamp(8px, 2.4vw, 40px); }
+
+/* ---------- Assortiment ---------- */
+
+.v-assortiment {
+    position: relative;
+    padding: clamp(32px, 4vw, 56px) clamp(20px, 6vw, 100px) 0;
+    text-align: center;
+}
+
+.v-titre-section {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: clamp(42px, 5vw, 68px);
+    letter-spacing: -0.01em;
+    color: var(--v-ink);
+}
+
+.v-assortiment-trait { width: min(380px, 70%); height: 22px; margin: -2px auto 28px; color: var(--v-ink); }
+.v-assortiment-griffe { position: absolute; left: clamp(16px, 7vw, 120px); top: clamp(56px, 6vw, 90px); width: 40px; color: var(--v-ink); }
+
+.v-onglets { justify-content: center; gap: 10px; margin-bottom: 32px; }
+
+.v-onglets .nav-link {
+    padding: 8px 22px;
+    border: 1.5px solid rgba(44, 58, 53, 0.35);
+    border-radius: 999px;
+    color: var(--v-ink);
+    font-weight: 500;
+}
+
+.v-onglets .nav-link:hover { background: rgba(255, 255, 255, 0.16); color: var(--v-ink); }
+.v-onglets .nav-link.active { background: var(--v-card); border-color: var(--v-card); color: var(--v-ink); box-shadow: var(--v-shadow-soft); }
+
+/* Une étagère : les couvertures bien visibles, posées sur une planche claire. */
+.v-etagere {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));   /* 8 livres : une rangée sur grand écran, deux sur tablette */
+    gap: 36px 24px;
+    text-align: left;
+}
+
+.v-etagere .book-cover { padding: 14px 10px 10px 18px; }
+.v-etagere .book-cover-cat { font-size: 9px; padding-right: 26px; }
+.v-etagere .book-cover-year { top: 13px; right: 10px; font-size: 9px; }
+.v-etagere .book-cover-title { font-size: 15px; }
+.v-etagere .book-cover-author { font-size: 10px; }
+
+@media (max-width: 1199.98px) {
+    .v-etagere { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.v-livre { position: relative; display: flex; flex-direction: column; gap: 6px; color: var(--v-ink); text-decoration: none; }
+.v-livre .book-cover { box-shadow: 0 18px 22px -14px rgba(44, 58, 53, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.06); transition: transform var(--transition-ui); }
+.v-livre:hover .book-cover { transform: translateY(-6px) rotate(-1.5deg); }
+.v-livre:focus-visible { outline: 3px solid var(--v-ink); outline-offset: 6px; border-radius: 8px; }
+
+.v-livre-titre {
+    margin-top: 8px;
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.v-livre-auteur { font-size: 13px; color: var(--v-ink); opacity: 0.78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.v-livre-rang {
+    position: absolute;
+    top: -12px;
+    left: -12px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--v-cream);
+    font-family: var(--font-serif);
+    font-weight: 700;
+    box-shadow: var(--v-shadow-soft);
+}
+
+.v-rayons { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 24px; text-align: left; }
+
+.v-rayon {
+    display: grid;
+    gap: 4px;
+    padding: 16px 16px 18px;
+    border-radius: 22px;
+    background: var(--v-card);
+    color: var(--v-ink);
+    text-decoration: none;
+    box-shadow: var(--v-shadow);
+    transition: transform var(--transition-ui);
+}
+
+.v-rayon:hover { transform: translateY(-4px); color: var(--v-ink); }
+
+.v-rayon-pile {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    height: 110px;
+    margin-bottom: 10px;
+    border-radius: 14px;
+    background: linear-gradient(160deg, var(--v-sage-soft), var(--v-sage));
+    overflow: hidden;
+}
+
+.v-rayon-pile .book-cover { margin: 0 -10px -12px; }
+.v-rayon-pile .book-cover:nth-child(1) { transform: rotate(-7deg); }
+.v-rayon-pile .book-cover:nth-child(3) { transform: rotate(6deg); }
+.v-rayon-nom { font-family: var(--font-serif); font-weight: 600; font-size: 18px; line-height: 1.25; }
+.v-rayon-nombre { font-size: 13px; opacity: 0.8; }
+
+.v-vide { grid-column: 1 / -1; text-align: center; font-size: 16px; }
+
+.v-assortiment-pied { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 44px; }
+
+/* ---------- Tablette et téléphone ---------- */
+
+@media (max-width: 991.98px) {
+    .v-une-piste { grid-auto-columns: calc((100% - var(--v-gap)) / 2); }
+}
+
+@media (max-width: 575.98px) {
+    .v-une { padding: 8px 0 24px; }
+    .v-une-piste { grid-auto-columns: 76%; padding-inline: 16px; scroll-padding-inline: 16px; }
+    .v-rond { display: none; }
+    .v-etagere { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 18px; }
+    .v-assortiment-griffe { display: none; }
+    .v-onglets { gap: 6px; }
+    .v-onglets .nav-link { padding: 7px 14px; font-size: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .v-une-piste { scroll-behavior: auto; }
+    .v-livre .book-cover, .v-rayon, .v-bouton { transition: none; }
+}

@@ -1,0 +1,81 @@
+{#
+  En-tête de la vitrine : logo, recherche (la vraie recherche du catalogue, /livre?titre=…),
+  quelques icônes selon le rôle, et le menu complet derrière le bouton « hamburger ».
+#}
+{% set admin = is_granted('ROLE_ADMIN') %}
+{% set liens = [
+    {route: 'app_accueil', icone: 'bi-house', label: 'Accueil', visible: true},
+    {route: 'app_dashboard', icone: 'bi-grid-1x2', label: 'Tableau de bord', visible: admin},
+    {route: 'app_livre_crud_index', icone: 'bi-book', label: 'Catalogue', visible: true},
+    {route: 'app_mes_emprunts', icone: 'bi-bookmark', label: 'Mes emprunts', visible: app.user and not admin},
+    {route: 'app_ia', icone: 'bi-magic', label: 'Espace IA', visible: app.user is not null},
+    {route: 'app_emprunt_index', icone: 'bi-arrow-left-right', label: 'Emprunts', visible: admin},
+    {route: 'app_demandes', icone: 'bi-send', label: 'Demandes', visible: admin},
+    {route: 'app_adherent_index', icone: 'bi-people', label: 'Adhérents', visible: admin},
+    {route: 'app_agent_index', icone: 'bi-stars', label: 'Agent de relance', visible: admin},
+] %}
+
+<header class="v-header">
+    <a class="v-logo" href="{{ path('app_accueil') }}">Smart Library<span class="v-point">.</span></a>
+
+    <form class="v-search" role="search" method="get" action="{{ path('app_livre_crud_index') }}">
+        <label class="visually-hidden" for="v-recherche">Rechercher un livre</label>
+        <input id="v-recherche" type="search" name="titre" placeholder="Rechercher un livre…" autocomplete="off">
+        <button type="submit" aria-label="Rechercher"><i class="bi bi-search" aria-hidden="true"></i></button>
+    </form>
+
+    <nav class="v-icones" aria-label="Raccourcis">
+        {% if admin %}
+            <a class="v-icone" href="{{ path('app_dashboard') }}" title="Tableau de bord"><i class="bi bi-grid-1x2" aria-hidden="true"></i><span class="visually-hidden">Tableau de bord</span></a>
+        {% elseif app.user %}
+            {% set reponses = demandes_reponses_non_vues() %}
+            <a class="v-icone" href="{{ path('app_mes_emprunts') }}" title="Mes emprunts">
+                <i class="bi bi-bookmark" aria-hidden="true"></i><span class="visually-hidden">Mes emprunts</span>
+                {% if reponses %}<span class="v-icone-pastille">{{ reponses }}<span class="visually-hidden"> réponse(s) à vos demandes</span></span>{% endif %}
+            </a>
+        {% endif %}
+        {% if app.user %}
+            <a class="v-icone d-none d-sm-grid" href="{{ path('app_ia') }}" title="Espace IA"><i class="bi bi-magic" aria-hidden="true"></i><span class="visually-hidden">Espace IA</span></a>
+            <div class="dropdown">
+                <button class="v-icone" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Mon compte">
+                    <i class="bi bi-person-circle" aria-hidden="true"></i><span class="visually-hidden">Mon compte</span>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end v-menu-compte">
+                    <div class="px-3 py-2">
+                        <div class="fw-semibold">{{ app.user.prenom }} {{ app.user.nom }}</div>
+                        <div class="text-meta small">{{ admin ? 'Bibliothécaire' : 'Adhérent' }}</div>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="{{ path('app_logout') }}"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Se déconnecter</a>
+                </div>
+            </div>
+        {% else %}
+            <a class="v-icone" href="{{ path('app_login') }}" title="Se connecter"><i class="bi bi-person-circle" aria-hidden="true"></i><span class="visually-hidden">Se connecter</span></a>
+        {% endif %}
+        <button class="v-icone" type="button" data-bs-toggle="offcanvas" data-bs-target="#vitrineMenu" aria-controls="vitrineMenu" title="Menu">
+            <i class="bi bi-list" aria-hidden="true"></i><span class="visually-hidden">Ouvrir le menu</span>
+        </button>
+    </nav>
+</header>
+
+<div class="offcanvas offcanvas-end v-offcanvas" tabindex="-1" id="vitrineMenu" aria-labelledby="vitrineMenuTitre">
+    <div class="offcanvas-header">
+        <span class="v-logo v-logo-sm" id="vitrineMenuTitre">Smart Library<span class="v-point">.</span></span>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fermer le menu"></button>
+    </div>
+    <div class="offcanvas-body">
+        <nav class="v-offcanvas-liens">
+            {% for l in liens|filter(l => l.visible) %}
+                <a href="{{ path(l.route) }}"><i class="bi {{ l.icone }}" aria-hidden="true"></i>{{ l.label }}</a>
+            {% endfor %}
+        </nav>
+        <div class="v-offcanvas-pied">
+            {% if app.user %}
+                <a class="v-bouton v-bouton-ligne" href="{{ path('app_logout') }}"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Se déconnecter</a>
+            {% else %}
+                <a class="v-bouton" href="{{ path('app_login') }}">Se connecter</a>
+                <a class="v-bouton v-bouton-ligne" href="{{ path('app_register') }}">Créer un compte</a>
+            {% endif %}
+        </div>
+    </div>
+</div>

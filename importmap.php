@@ -32,4 +32,5 @@ return [
     'bootstrap-icons/font/bootstrap-icons.min.css' => ['version' => '1.13.2', 'type' => 'css'],
     '@popperjs/core' => ['version' => '2.11.8'],
     '@fontsource-variable/inter/index.css' => ['version' => '5.3.0', 'type' => 'css'],
+    '@fontsource-variable/playfair-display/index.css' => ['version' => '5.3.0', 'type' => 'css'],
 ];

@@ -1,0 +1,28 @@
+{#
+  La mascotte de l'assistant, en bas à droite de chaque page (sauf sur /assistant lui-même).
+  Un clic ouvre une petite fenêtre avec l'assistant (/assistant?w=1, dans un cadre).
+  La fenêtre et la discussion ouvertes sont retenues d'une page à l'autre (sessionStorage).
+  Le comportement est dans assets/js/mascotte.js.
+#}
+{% set non_lues = reponses_non_lues() %}
+<div class="mascotte" id="mascotte" data-src="{{ path('app_assistant', {w: 1}) }}" data-pleine-page="{{ path('app_assistant') }}">
+    <section class="mascotte-fenetre" id="mascotte-fenetre" role="dialog" aria-label="Assistant de la bibliothèque" hidden>
+        <header class="mascotte-fenetre-head">
+            <span class="mascotte-mini" aria-hidden="true">{{ include('components/_mascotte_svg.html.twig') }}</span>
+            <div class="flex-grow-1 lh-sm">
+                <div class="fw-semibold">Minou, l'assistant</div>
+                <div class="mascotte-fenetre-sous">{{ is_granted('ROLE_ADMIN') ? 'Assistant du personnel' : 'Vos emprunts et le catalogue' }}</div>
+            </div>
+            <a class="mascotte-icone" href="{{ path('app_assistant') }}" data-mascotte-agrandir title="Ouvrir en grand"><i class="bi bi-arrows-angle-expand" aria-hidden="true"></i><span class="visually-hidden">Ouvrir en grand</span></a>
+            <button type="button" class="mascotte-icone" data-mascotte-fermer title="Réduire"><i class="bi bi-dash-lg" aria-hidden="true"></i><span class="visually-hidden">Réduire</span></button>
+        </header>
+        <iframe class="mascotte-cadre" title="Assistant de la bibliothèque"></iframe>
+    </section>
+
+    <button type="button" class="mascotte-bouton" aria-controls="mascotte-fenetre" aria-expanded="false" title="Une question ? Demandez à Minou">
+        <span class="mascotte-bulle" aria-hidden="true">Une question ?</span>
+        <span class="mascotte-avatar">{{ include('components/_mascotte_svg.html.twig') }}</span>
+        <span class="visually-hidden">Ouvrir l'assistant</span>
+        {% if non_lues %}<span class="mascotte-badge">{{ non_lues }}<span class="visually-hidden"> réponse(s) du bibliothécaire non lue(s)</span></span>{% endif %}
+    </button>
+</div>

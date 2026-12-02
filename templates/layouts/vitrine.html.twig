@@ -1,0 +1,46 @@
+{#
+  Gabarit « vitrine » (page d'accueil) : le site posé comme une grande page arrondie sur un fond vert tendre,
+  avec l'en-tête horizontal. Le reste de l'application garde layouts/app.html.twig (barre latérale).
+#}
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}Smart Library{% endblock %}</title>
+        <meta name="description" content="{% block description %}Smart Library, la bibliothèque universitaire : catalogue, emprunts et un assistant IA pour trouver le bon livre.{% endblock %}">
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 22 22%22><rect width=%2222%22 height=%2222%22 rx=%226%22 fill=%22%23294C55%22/><rect x=%225%22 y=%225%22 width=%223%22 height=%2211%22 rx=%22.8%22 fill=%22%238CB8C8%22/><rect x=%229.5%22 y=%226.5%22 width=%223%22 height=%229.5%22 rx=%22.8%22 fill=%22%23D9E5DD%22/><rect x=%2214%22 y=%225.5%22 width=%223%22 height=%2210.5%22 rx=%22.8%22 fill=%22%23A6B8A5%22/></svg>">
+        {% block stylesheets %}{% endblock %}
+        {% block javascripts %}
+            {% block importmap %}{{ importmap('app') }}{% endblock %}
+        {% endblock %}
+    </head>
+    <body class="vitrine-body">
+        <a class="visually-hidden-focusable v-saut" href="#contenu">Aller au contenu</a>
+        <div class="v-page">
+            {{ include('components/vitrine/_header.html.twig') }}
+
+            <main id="contenu">
+                {% for type, messages in app.flashes %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ type == 'error' ? 'danger' : type }} m-3" role="status">{{ message }}</div>
+                    {% endfor %}
+                {% endfor %}
+
+                {% block body %}{% endblock %}
+            </main>
+
+            {% block footer %}
+                <footer class="v-footer">
+                    <span class="v-logo v-logo-sm">Smart Library<span class="v-point">.</span></span>
+                    <span>Bibliothèque universitaire · IA</span>
+                    <span class="v-footer-credit">Photo du livre ouvert : « Free old open book isolated », CC0, via rawpixel.</span>
+                </footer>
+            {% endblock %}
+        </div>
+
+        {# L'assistant reste disponible, comme sur toutes les pages. #}
+        {% if app.user %}{{ include('components/_mascotte.html.twig') }}{% endif %}
+        {% block page_scripts %}{% endblock %}
+    </body>
+</html>

@@ -1,0 +1,267 @@
+{% extends 'base.html.twig' %}
+
+{#
+  L'espace IA : tous les outils IA « à la demande » sur une seule page.
+  Les questions libres, elles, se posent à l'assistant : la mascotte en bas à droite de chaque page.
+#}
+{% set staff = is_granted('ROLE_ADMIN') %}
+{% set onglets = [
+    ['livre', 'Trouver un livre', 'bi-magic'],
+    ['analyse', 'Analyse du catalogue', 'bi-bar-chart'],
+    ['achats', 'Conseils d\'achat', 'bi-cart-plus'],
+    ['controle', 'Contrôle des fiches', 'bi-clipboard-check']
+] %}
+{% set exemples = [
+    'Un livre pour débuter en cybersécurité',
+    'Je prépare un examen de bases de données',
+    'Un roman qui se passe en Tunisie',
+    'Comprendre l\'intelligence artificielle sans être expert',
+    'Un documentaire sur l\'histoire du Maghreb'
+] %}
+
+{% block title %}Espace IA{% endblock %}
+
+{% block page_subtitle %}
+    <p class="page-subtitle">
+        {{ staff ? 'Les outils IA de la bibliothèque, réunis ici. Les chiffres viennent de la base ; l\'IA les lit et propose.' : 'Décrivez ce que vous voulez lire : l\'IA choisit pour vous dans le vrai catalogue.' }}
+        <strong>Rien n'est modifié automatiquement.</strong> Une question libre ? Posez-la à l'assistant, en bas à droite.
+    </p>
+{% endblock %}
+
+{# Un bouton qui lance l'IA (POST) sur l'onglet courant. #}
+{% macro lancer(onglet, libelle) %}
+    <form method="post" action="{{ path('app_ia', {onglet: onglet}) }}" class="outil-form" data-turbo="false">
+        <input type="hidden" name="_token" value="{{ csrf_token('espace-ia') }}">
+        <button class="btn btn-ai" type="submit"><i class="bi bi-stars" aria-hidden="true"></i>{{ libelle }}</button>
+    </form>
+{% endmacro %}
+
+{# Une liste simple « libellé : valeur » en tableau. #}
+{% macro tableau(titre, lignes, colonnes) %}
+    <section class="card h-100">
+        <div class="card-header"><h3 class="section-title">{{ titre }}</h3></div>
+        {% if lignes is not empty %}
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead><tr>{% for c in colonnes %}<th class="{{ loop.index > 1 ? 'num' }}">{{ c[1] }}</th>{% endfor %}</tr></thead>
+                    <tbody>
+                    {% for l in lignes %}
+                        <tr>{% for c in colonnes %}<td class="{{ loop.index > 1 ? 'num' }}">{{ attribute(l, c[0]) }}</td>{% endfor %}</tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state small">Aucune donnée pour l'instant.</div>
+        {% endif %}
+    </section>
+{% endmacro %}
+
+{% block body %}
+    {% import _self as m %}
+
+    {% if staff %}
+        <nav class="app-tabs" aria-label="Outils de l'espace IA">
+            {% for o in onglets %}
+                <a class="app-tab{{ onglet == o[0] ? ' is-active' }}" href="{{ path('app_ia', {onglet: o[0]}) }}"{% if onglet == o[0] %} aria-current="page"{% endif %}>
+                    <i class="bi {{ o[2] }}" aria-hidden="true"></i>{{ o[1] }}
+                </a>
+            {% endfor %}
+        </nav>
+    {% endif %}
+
+    {# ---------- Trouver un livre ---------- #}
+    {% if onglet == 'livre' %}
+        <div class="row app-grid">
+            <div class="col-xl-8">
+                <section class="card trouver-card mb-4">
+                    <div class="card-body">
+                        <form method="post" action="{{ path('app_ia') }}" class="outil-form trouver-form" id="trouver-form" data-turbo="false">
+                            <input type="hidden" name="_token" value="{{ csrf_token('espace-ia') }}">
+                            <label class="form-label fw-semibold" for="demande">Que voulez-vous lire ?</label>
+                            <textarea class="form-control mb-3" id="demande" name="demande" rows="3" maxlength="500" required
+                                      placeholder="Ex. : un livre clair pour apprendre les réseaux, j'ai un examen dans deux semaines">{{ demande }}</textarea>
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <button class="btn btn-ai" type="submit"><i class="bi bi-stars" aria-hidden="true"></i>Trouver mes livres</button>
+                                <span class="text-meta small">Quelques secondes : l'IA lit tout le catalogue.</span>
+                            </div>
+                            <div class="chat-suggestions mt-3" aria-label="Exemples">
+                                {% for e in exemples %}
+                                    <button type="button" class="chat-chip" data-exemple="{{ e }}">{{ e }}</button>
+                                {% endfor %}
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                {% if resultat %}
+                    <section aria-labelledby="titre-resultats">
+                        <h2 class="section-title mb-2" id="titre-resultats">Nos suggestions</h2>
+                        {% if resultat.intro %}
+                            <div class="ai-panel mb-3{{ resultat.secours ? ' is-fallback' }}">
+                                <div class="d-flex gap-2"><i class="bi {{ resultat.secours ? 'bi-life-preserver' : 'bi-stars' }}" aria-hidden="true"></i><div>{{ resultat.intro|chat_format }}</div></div>
+                            </div>
+                        {% endif %}
+
+                        <div class="d-grid gap-3">
+                            {% for item in resultat.items %}
+                                <article class="card reco-card">
+                                    <div class="reco-rang" aria-hidden="true">{{ loop.index }}</div>
+                                    <div class="reco-body">
+                                        <div class="d-flex flex-wrap align-items-center gap-2">
+                                            <a class="reco-titre" href="{{ path('app_livre_crud_show', {id: item.id}) }}">{{ item.titre }}</a>
+                                            {% if item.pertinence %}
+                                                <span class="pill pill-ai reco-pertinence">{{ item.pertinence >= 5 ? 'Exactement le sujet' : 'Très proche du sujet' }}</span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="text-meta">{{ item.auteurs ?: 'Auteur non renseigné' }}{% if item.categorie %} · {{ item.categorie }}{% endif %}{% if item.annee %} · {{ item.annee }}{% endif %}</div>
+                                        <p class="reco-raison mb-2"><i class="bi bi-chat-quote me-1" aria-hidden="true"></i>{{ item.raison }}</p>
+                                        <div class="d-flex flex-wrap align-items-center gap-2">
+                                            <span class="pill {{ item.disponibilite starts with 'tous' ? 'pill-danger' : 'pill-success' }}">
+                                                <i class="bi {{ item.disponibilite starts with 'tous' ? 'bi-x-circle' : 'bi-check2' }}" aria-hidden="true"></i>{{ item.disponibilite|capitalize }}
+                                            </span>
+                                            {% set etat = etatsDemande[item.id] ?? null %}
+                                            {% if etat and etat.possible %}
+                                                <form method="post" action="{{ path('app_demande_creer', {id: item.id}) }}">
+                                                    <input type="hidden" name="_token" value="{{ csrf_token('demander' ~ item.id) }}">
+                                                    <button class="btn btn-primary btn-sm" type="submit"><i class="bi bi-send" aria-hidden="true"></i>Demander ce livre</button>
+                                                </form>
+                                            {% elseif etat %}
+                                                <span class="pill">{{ etat.libelle }}</span>
+                                            {% endif %}
+                                            <a class="btn btn-secondary btn-sm" href="{{ path('app_livre_crud_show', {id: item.id}) }}">Voir la fiche</a>
+                                        </div>
+                                    </div>
+                                </article>
+                            {% else %}
+                                <div class="card"><div class="empty-state"><i class="bi bi-search" aria-hidden="true"></i>Aucun livre du catalogue ne correspond vraiment. Essayez d'autres mots, ou parcourez le <a href="{{ path('app_livre_crud_index') }}">catalogue</a>.</div></div>
+                            {% endfor %}
+                        </div>
+                    </section>
+                {% endif %}
+            </div>
+
+            <div class="col-xl-4">
+                <aside class="ai-panel">
+                    <div class="ai-panel-head mb-3"><span class="ai-mark"><i class="bi bi-shield-check" aria-hidden="true"></i></span>Comment ça marche</div>
+                    <ul class="list-unstyled small mb-0 d-grid gap-2">
+                        <li><i class="bi bi-book me-2" aria-hidden="true"></i>L'IA ne propose <strong>que des livres de notre catalogue</strong> : chaque suggestion est vérifiée.</li>
+                        <li><i class="bi bi-bullseye me-2" aria-hidden="true"></i>Seulement les livres <strong>vraiment sur votre sujet</strong> (jusqu'à 4) : un livre hors sujet n'est jamais proposé, même s'il en reste de la place.</li>
+                        <li><i class="bi bi-check2-circle me-2" aria-hidden="true"></i>La disponibilité est celle d'aujourd'hui.</li>
+                        <li><i class="bi bi-life-preserver me-2" aria-hidden="true"></i>Si l'IA est indisponible, une recherche par mots-clés prend le relais.</li>
+                        <li><i class="bi bi-chat-dots me-2" aria-hidden="true"></i>Pour vos emprunts ou une autre question, ouvrez l'<strong>assistant</strong> en bas à droite.</li>
+                    </ul>
+                </aside>
+            </div>
+        </div>
+
+    {# ---------- Analyse du catalogue ---------- #}
+    {% elseif onglet == 'analyse' %}
+        {% set s = resultat.stats %}
+        <div class="stat-strip mb-4" style="--stat-count: 4">
+            <div class="stat"><div class="stat-label">Livres (titres)</div><div class="stat-value num">{{ s.total_livres }}</div></div>
+            <div class="stat"><div class="stat-label">Exemplaires</div><div class="stat-value num">{{ s.total_exemplaires }}</div></div>
+            <div class="stat"><div class="stat-label">Empruntés</div><div class="stat-value num">{{ s.exemplaires_empruntes }}</div></div>
+            <div class="stat"><div class="stat-label">Disponibles</div><div class="stat-value num">{{ s.exemplaires_disponibles }}</div></div>
+        </div>
+
+        <section class="card mb-4">
+            <div class="card-header"><h2 class="section-title"><i class="bi bi-stars me-2" aria-hidden="true"></i>Le commentaire de l'IA</h2></div>
+            <div class="card-body">
+                <p class="text-secondary-ink">L'IA lit les chiffres ci-dessous et résume : répartition par catégorie, éditeurs les mieux représentés, catégories à renforcer. Pour une question précise (« combien de livres de tel auteur ? »), demandez à l'assistant.</p>
+                {{ m.lancer('analyse', 'Analyser le catalogue') }}
+                {% if lance %}{{ include('espace_ia/_reponse.html.twig', {r: resultat}) }}{% endif %}
+            </div>
+        </section>
+
+        <div class="row app-grid">
+            <div class="col-lg-6">{{ m.tableau('Livres par catégorie', s.livres_par_categorie, [['categorie', 'Catégorie'], ['livres', 'Livres']]) }}</div>
+            <div class="col-lg-6">{{ m.tableau('Catégories sous-représentées (moins de 60 % de la moyenne)', s.categories_sous_representees, [['categorie', 'Catégorie'], ['livres', 'Livres'], ['moyenne', 'Moyenne']]) }}</div>
+            <div class="col-lg-6">{{ m.tableau('Éditeurs les mieux représentés', s.top_editeurs, [['editeur', 'Éditeur'], ['livres', 'Livres']]) }}</div>
+            <div class="col-lg-6">{{ m.tableau('Auteurs les mieux représentés', s.top_auteurs, [['auteur', 'Auteur'], ['livres', 'Livres']]) }}</div>
+        </div>
+
+    {# ---------- Conseils d'achat ---------- #}
+    {% elseif onglet == 'achats' %}
+        {% set s = resultat.stats %}
+        <section class="card mb-4">
+            <div class="card-header"><h2 class="section-title"><i class="bi bi-stars me-2" aria-hidden="true"></i>Que faut-il acheter ?</h2></div>
+            <div class="card-body">
+                <p class="text-secondary-ink">L'IA compare la demande (emprunts) à l'offre (livres) par catégorie, repère les auteurs très empruntés et les catégories sous-représentées, puis propose 4 à 6 priorités d'achat.</p>
+                {{ m.lancer('achats', 'Proposer des priorités d\'achat') }}
+                {% if lance %}{{ include('espace_ia/_reponse.html.twig', {r: resultat}) }}{% endif %}
+            </div>
+        </section>
+
+        <div class="row app-grid">
+            <div class="col-lg-7">{{ m.tableau('Demande par catégorie', s.par_categorie, [['categorie', 'Catégorie'], ['livres', 'Livres'], ['emprunts', 'Emprunts'], ['emprunts_par_livre', 'Emprunts / livre']]) }}</div>
+            <div class="col-lg-5 d-grid gap-4">
+                {{ m.tableau('Titres les plus empruntés', s.titres_les_plus_empruntes, [['titre', 'Titre'], ['emprunts', 'Emprunts']]) }}
+                {{ m.tableau('Auteurs les plus empruntés', s.auteurs_les_plus_empruntes, [['auteur', 'Auteur'], ['emprunts', 'Emprunts']]) }}
+            </div>
+        </div>
+        <p class="text-meta mt-3">Demandes d'emprunt : {{ s.demandes_d_emprunt.total }} au total, dont {{ s.demandes_d_emprunt.en_attente }} en attente.</p>
+
+    {# ---------- Contrôle des fiches ---------- #}
+    {% else %}
+        <section class="card mb-4">
+            <div class="card-header"><h2 class="section-title"><i class="bi bi-clipboard-check me-2" aria-hidden="true"></i>Contrôler les fiches des livres</h2></div>
+            <div class="card-body">
+                <p class="text-secondary-ink mb-2">Des règles vérifient chaque fiche ; l'IA propose ensuite une correction pour les 12 premières. <strong>Aucune fiche n'est modifiée</strong> : vous corrigez vous-même avec « Modifier ».</p>
+                <ul class="small text-secondary-ink">
+                    <li>ISBN manquant ou invalide (la clé de contrôle ISBN-10 / ISBN-13 est vérifiée)</li>
+                    <li>Aucun auteur, résumé manquant ou trop court (moins de 40 caractères)</li>
+                    <li>Année d'édition manquante ou impossible (avant 1450 ou dans le futur), titre en double</li>
+                </ul>
+                {{ m.lancer('controle', 'Lancer le contrôle') }}
+            </div>
+        </section>
+
+        {% if resultat %}
+            {% if resultat.secours %}
+                <div class="alert alert-warning"><i class="bi bi-life-preserver" aria-hidden="true"></i><span>L'IA est indisponible : voici les problèmes trouvés par les règles, sans proposition de correction.</span></div>
+            {% endif %}
+            <section class="card">
+                <div class="card-header">
+                    <h2 class="section-title">{{ resultat.nombre }} fiche{{ resultat.nombre > 1 ? 's' }} à revoir</h2>
+                    <span class="card-meta">sur {{ resultat.total }} livres</span>
+                </div>
+                {% if resultat.items is not empty %}
+                    <div class="table-responsive">
+                        <table class="table table-stack mb-0 controle-table">
+                            <thead><tr><th>Livre</th><th>Problèmes</th><th>Proposition de l'IA</th><th></th></tr></thead>
+                            <tbody>
+                            {% for i in resultat.items %}
+                                <tr>
+                                    <td><a class="cell-title" href="{{ path('app_livre_crud_show', {id: i.id}) }}">{{ i.titre }}</a><span class="cell-sub">{{ i.auteurs ?: 'aucun auteur' }}{% if i.categorie %} · {{ i.categorie }}{% endif %}</span></td>
+                                    <td data-label="Problèmes"><ul class="list-unstyled mb-0 d-grid gap-1">{% for p in i.problemes %}<li><span class="pill pill-warning">{{ p }}</span></li>{% endfor %}</ul></td>
+                                    <td data-label="Proposition" class="small">{{ i.suggestion ?: '—' }}</td>
+                                    <td class="row-actions"><a class="btn btn-secondary btn-sm" href="{{ path('app_livre_crud_edit', {id: i.id}) }}"><i class="bi bi-pencil" aria-hidden="true"></i>Modifier</a></td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state"><i class="bi bi-check2-all" aria-hidden="true"></i>Toutes les fiches sont complètes et cohérentes.</div>
+                {% endif %}
+            </section>
+        {% endif %}
+    {% endif %}
+{% endblock %}
+
+{% block page_scripts %}
+    <script>
+        // Un exemple remplit la demande et lance la recherche.
+        document.querySelectorAll('[data-exemple]').forEach((b) => b.addEventListener('click', () => {
+            document.getElementById('demande').value = b.dataset.exemple;
+            document.getElementById('trouver-form').requestSubmit();
+        }));
+        // Pendant que l'IA travaille : bouton désactivé et message d'attente.
+        document.querySelectorAll('.outil-form').forEach((f) => f.addEventListener('submit', () => {
+            const b = f.querySelector('button[type=submit]');
+            b.disabled = true;
+            b.innerHTML = '<span class="ai-thinking" aria-hidden="true"><span></span><span></span><span></span></span>L\'IA travaille…';
+        }));
+    </script>
+{% endblock %}

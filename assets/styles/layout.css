@@ -1,5 +1,5 @@
 /*
- * Layout de l'application : sidebar Deep Library Teal, barre du haut en verre, contenu sur l'ivoire.
+ * Layout de l'application : sidebar sauge (comme l'en-tête de la vitrine), barre du haut crème, contenu sur le crème.
  *
  * Arithmétique (≥ 992 px) : sidebar fixe de 256 px, contenu = 100vw − 256, marges de 32 px,
  * largeur utile plafonnée à 1360 px. Une seule gouttière : 24 px, horizontale comme verticale.
@@ -13,13 +13,13 @@
 /* ---------- Sidebar ---------- */
 
 .app-sidebar {
-    --sb-ink: var(--text-on-dark);
-    --sb-muted: var(--text-on-dark-muted);
-    --sb-hover: rgba(243, 241, 233, 0.07);
-    --sb-active: rgba(243, 241, 233, 0.12);
-    --bs-offcanvas-bg: var(--color-library-teal);
+    --sb-ink: var(--v-ink);
+    --sb-muted: var(--v-ink);          /* sur la sauge, une encre adoucie passerait sous 4,5:1 */
+    --sb-hover: rgba(255, 255, 255, 0.22);
+    --sb-active: var(--v-cream);
+    --bs-offcanvas-bg: var(--v-sage);
     --bs-offcanvas-color: var(--sb-ink);
-    background: var(--color-library-teal);
+    background: var(--v-sage);
     color: var(--sb-ink);
     width: var(--sidebar-width);
 }
@@ -33,7 +33,8 @@
         flex-direction: column;
         z-index: 1030;
         /* Bootstrap force « transparent !important » sur .offcanvas-lg à partir de lg. */
-        background-color: var(--color-library-teal) !important;
+        background-color: var(--v-sage) !important;
+        box-shadow: 8px 0 18px -14px rgba(44, 58, 53, 0.55);
     }
     .app-main {
         margin-left: var(--sidebar-width);
@@ -66,19 +67,22 @@
     width: 36px;
     height: 36px;
     border-radius: 11px;
-    background: rgba(243, 241, 233, 0.1);
+    background: var(--v-cream);
+    color: var(--v-ink);
     display: grid;
     place-items: center;
 }
 
 .app-brand-name {
+    font-family: var(--font-serif);
     font-weight: 600;
-    font-size: 16px;
+    font-size: 20px;
     line-height: 1.15;
 }
 
 .app-brand-scope {
     display: block;
+    font-family: var(--font-ui);
     font-size: var(--fs-meta);
     font-weight: 400;
     color: var(--sb-muted);
@@ -92,6 +96,9 @@
 
 .app-nav-label {
     font-size: var(--fs-meta);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     color: var(--sb-muted);
     padding: var(--space-3) 12px 6px;
 }
@@ -102,9 +109,9 @@
     gap: 12px;
     min-height: 40px;
     padding: 0 12px;
-    border-radius: var(--radius-inner);
+    border-radius: var(--radius-chip);
     color: var(--sb-muted);
-    font-size: 14px;
+    font-size: 14.5px;
     text-decoration: none;
     transition: background-color var(--transition-ui), color var(--transition-ui);
 }
@@ -126,10 +133,11 @@
 .app-nav-link.active {
     background: var(--sb-active);
     color: var(--sb-ink);
-    font-weight: 500;
+    font-weight: 600;
+    box-shadow: var(--v-shadow-soft);
 }
 
-.app-nav-link.active .bi { color: var(--color-knowledge-blue); }
+.app-nav-link.active .bi { color: var(--v-stroke); }
 
 /* L'entrée IA garde sa couleur, même au repos. */
 .app-nav-link.is-ai .bi { color: var(--ai-on-dark); }
@@ -139,8 +147,8 @@
     margin-left: auto;
     font-size: var(--fs-meta);
     font-variant-numeric: tabular-nums;
-    color: var(--sb-ink);
-    background: rgba(198, 107, 101, 0.85);
+    color: var(--text-on-dark);
+    background: var(--pill-danger-ink);
     border-radius: var(--radius-chip);
     padding: 1px 8px;
 }
@@ -148,7 +156,7 @@
 .app-sidebar-foot {
     margin-top: auto;
     padding: var(--space-3) 12px 0;
-    border-top: 1px solid rgba(243, 241, 233, 0.1);
+    border-top: 1px solid rgba(44, 58, 53, 0.15);
     font-size: var(--fs-meta);
     color: var(--sb-muted);
 }
@@ -166,7 +174,7 @@
     align-items: center;
     gap: var(--space-3);
     padding: 0 var(--space-5);
-    background: rgba(243, 241, 233, 0.72);
+    background: rgba(239, 231, 215, 0.86);
     -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
     backdrop-filter: blur(var(--glass-blur)) saturate(140%);
     border-bottom: 1px solid var(--border-soft);
@@ -204,7 +212,8 @@
 .app-search .form-control {
     height: 40px;
     padding-left: 40px;
-    background: rgba(255, 255, 255, 0.7);
+    border-radius: var(--radius-chip);
+    background: var(--surface-card);
 }
 
 .app-user-btn {
@@ -221,7 +230,7 @@
     transition: background-color var(--transition-ui);
 }
 
-.app-user-btn:hover, .app-user-btn[aria-expanded="true"] { background: rgba(255, 255, 255, 0.7); }
+.app-user-btn:hover, .app-user-btn[aria-expanded="true"] { background: var(--surface-card); }
 
 .app-avatar {
     flex: none;
@@ -246,7 +255,7 @@
     font-size: 22px;
 }
 
-.app-menu-btn:hover { background: rgba(255, 255, 255, 0.7); }
+.app-menu-btn:hover { background: var(--surface-card); }
 
 /* ---------- Contenu ---------- */
 
@@ -400,8 +409,8 @@
 
 .notif-item + .notif-item { border-top: 1px solid var(--border-soft); }
 .notif-item:hover { background: var(--kb-50); color: var(--text-primary); }
-.notif-item.is-unread { background: rgba(198, 107, 101, 0.07); }
-.notif-item.is-unread:hover { background: rgba(198, 107, 101, 0.13); }
+.notif-item.is-unread { background: rgba(185, 97, 90, 0.07); }
+.notif-item.is-unread:hover { background: rgba(185, 97, 90, 0.13); }
 
 .notif-icon {
     flex: none;

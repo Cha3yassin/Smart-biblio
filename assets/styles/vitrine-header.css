@@ -1,0 +1,199 @@
+/*
+ * Vitrine (page d'accueil) : le cadre de la page et l'en-tête.
+ * Toutes les règles sont préfixées .v- ou .vitrine- : elles ne touchent pas le reste de l'application.
+ */
+
+/* ---------- Le cadre : la page posée sur un fond vert tendre ---------- */
+
+.vitrine-body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--v-outer);
+    color: var(--v-ink);
+    font-family: var(--font-ui);
+}
+
+.v-page {
+    max-width: 1440px;
+    margin: clamp(0px, 2.4vw, 36px) auto;
+    border-radius: 36px;
+    background: var(--v-sage-deep);
+    box-shadow: 0 40px 80px -40px rgba(44, 58, 53, 0.55), 0 12px 30px -18px rgba(44, 58, 53, 0.35);
+}
+
+.v-page main { overflow: clip; }   /* les formes du hero ne débordent pas, sans couper les menus de l'en-tête */
+
+.v-saut { position: absolute; top: 8px; left: 8px; z-index: 50; padding: 8px 14px; border-radius: 999px; background: var(--v-cream); }
+
+/* ---------- La marque ---------- */
+
+.v-logo {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: clamp(25px, 2.5vw, 38px);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    color: var(--v-ink);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.v-logo:hover { color: var(--v-ink); }
+.v-logo-sm { font-size: 24px; }
+.v-point { color: var(--color-library-teal); }
+
+/* ---------- L'en-tête ---------- */
+
+.v-header {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 2vw, 28px);
+    padding: 18px clamp(20px, 4vw, 56px);
+    background: var(--v-sage);
+    border-radius: 36px 36px 0 0;
+    box-shadow: 0 8px 14px -10px rgba(44, 58, 53, 0.6);   /* l'ombre douce sur le crème, comme dans la maquette */
+}
+
+.v-search {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+    width: min(400px, 34vw);
+    border-radius: 999px;
+    background: var(--v-cream);
+    box-shadow: inset 0 1px 3px rgba(44, 58, 53, 0.18), 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.v-search input {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 4px 9px 20px;
+    border: 0;
+    background: transparent;
+    color: var(--v-ink);
+    font-size: 16px;
+}
+
+.v-search input::placeholder { color: var(--v-placeholder); }
+.v-search input:focus { outline: none; }
+.v-search:focus-within { box-shadow: 0 0 0 3px rgba(44, 58, 53, 0.25); }
+
+.v-search button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 40px;
+    border: 0;
+    background: none;
+    color: var(--v-ink);
+    font-size: 19px;
+}
+
+.v-icones { display: flex; align-items: center; gap: clamp(2px, 1vw, 12px); }
+
+.v-icone {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--v-ink);
+    font-size: 25px;
+    text-decoration: none;
+    transition: background-color var(--transition-ui);
+}
+
+.v-icone:hover,
+.v-icone:focus-visible { background: rgba(255, 255, 255, 0.22); color: var(--v-ink); outline: none; }
+
+.v-icone-pastille {
+    position: absolute;
+    top: 3px;
+    right: 1px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--color-danger);
+    color: var(--surface-solid);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+}
+
+.v-menu-compte { border-radius: 16px; border: 0; box-shadow: var(--v-shadow); background: var(--v-card); }
+
+/* ---------- Le menu complet (offcanvas) ---------- */
+
+.v-offcanvas { background: var(--v-cream); color: var(--v-ink); }
+.v-offcanvas .offcanvas-header { border-bottom: 1px solid rgba(44, 58, 53, 0.12); }
+.v-offcanvas-liens { display: grid; gap: 4px; }
+
+.v-offcanvas-liens a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    color: var(--v-ink);
+    font-size: 17px;
+    text-decoration: none;
+}
+
+.v-offcanvas-liens a:hover { background: var(--v-cream-deep); }
+.v-offcanvas-liens i { font-size: 20px; color: var(--v-stroke); }
+.v-offcanvas-pied { display: grid; gap: 10px; margin-top: 28px; }
+
+/* ---------- Boutons de la vitrine ---------- */
+
+.v-bouton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 26px;
+    border: 1.5px solid var(--v-ink);
+    border-radius: 999px;
+    background: var(--v-ink);
+    color: var(--v-cream);
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform var(--transition-ui), box-shadow var(--transition-ui);
+}
+
+.v-bouton:hover { color: var(--v-cream); transform: translateY(-2px); box-shadow: var(--v-shadow-soft); }
+.v-bouton-ligne { background: transparent; color: var(--v-ink); }
+.v-bouton-ligne:hover { color: var(--v-ink); background: rgba(255, 255, 255, 0.18); }
+
+/* ---------- Pied de page ---------- */
+
+.v-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px 24px;
+    padding: 28px clamp(20px, 4vw, 56px) 32px;
+    border-radius: 0 0 36px 36px;
+    background: var(--v-sage-darker);
+    color: var(--v-ink);
+    font-size: 14px;
+}
+
+.v-footer-credit { margin-left: auto; opacity: 0.8; font-size: 12px; }
+
+/* ---------- Téléphone ---------- */
+
+@media (max-width: 767.98px) {
+    .v-page { margin: 0; border-radius: 0; }
+    .v-header { flex-wrap: wrap; border-radius: 0; padding: 14px 16px; }
+    .v-search { order: 3; width: 100%; margin-left: 0; }
+    .v-icones { margin-left: auto; }
+    .v-icone { width: 40px; height: 40px; font-size: 22px; }
+    .v-footer { border-radius: 0; }
+    .v-footer-credit { margin-left: 0; }
+}

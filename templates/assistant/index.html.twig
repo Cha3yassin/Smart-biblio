@@ -1,15 +1,29 @@
-{% extends 'base.html.twig' %}
+{#
+  L'assistant, sous deux formes :
+   - widget = true : dans la fenêtre de la mascotte (en bas à droite de chaque page), sans menu ;
+   - widget = false : en pleine page (/assistant), avec l'historique à droite.
+#}
+{% extends widget ? 'layouts/widget.html.twig' : 'base.html.twig' %}
 
-{% set suggestions = [
+{# Le bibliothécaire a son propre assistant : il voit toute l'activité de la bibliothèque. #}
+{% set staff = is_granted('ROLE_ADMIN') %}
+{% set suggestions = staff ? [
+    'Quels emprunts sont en retard ?',
+    'Qu\'est-ce qui est à rendre dans les 2 jours ?',
+    'Combien de demandes d\'emprunt sont en attente ?',
+    'Quels livres sont les plus empruntés ?'
+] : [
     'Qu\'est-ce que je dois rendre ?',
     'Ai-je des retards ?',
     'Combien de livres compte la bibliothèque ?',
-    'Le livre « PHP 8 avancé » est-il disponible ?'
+    'Quels livres sur les réseaux sont disponibles ?'
 ] %}
 {% set aujourdhui = 'now'|date('Y-m-d') %}
 {% set hier = 'yesterday'|date('Y-m-d') %}
 {# Mode « Parler au bibliothécaire » : un humain répond, l'IA se tait. #}
 {% set humain = conversation and conversation.avecBibliothecaire %}
+{# Le mode « fenêtre de la mascotte » suit chaque lien et chaque formulaire. #}
+{% set q = widget ? {w: 1} : {} %}
 
 {% block title %}Assistant de la bibliothèque{% endblock %}
 
@@ -18,127 +32,165 @@
 {% endblock %}
 
 {% block body %}
-    <div class="row app-grid align-items-start">
-        <div class="col-xl-8">
-            <section class="card chat-card{{ humain ? ' is-human' }}" aria-label="Conversation">
-                <header class="chat-head">
-                    {% if humain %}
-                        <span class="msg-avatar-human chat-head-mark" aria-hidden="true"><i class="bi bi-person-badge"></i></span>
-                    {% else %}
-                        <span class="ai-mark"><i class="bi bi-stars" aria-hidden="true"></i></span>
-                    {% endif %}
-                    <div class="flex-grow-1 chat-head-title">
-                        <div class="fw-semibold text-truncate">{{ conversation ? conversation.titre : 'Nouvelle discussion' }}</div>
-                        {% if humain %}
-                            <div class="text-meta"><span class="chat-status-dot is-human" aria-hidden="true"></span>Avec le bibliothécaire · il vous répond ici</div>
-                        {% else %}
-                            <div class="text-meta"><span class="chat-status-dot" aria-hidden="true"></span>IA · ne voit que vos données</div>
-                        {% endif %}
-                    </div>
+    {% set historique %}
+        <nav class="chat-history" aria-label="Discussions précédentes">
+            {% set semaine = '-7 days'|date('Y-m-d') %}
+            {% set groupePrecedent = null %}
+            {% for d in discussions %}
+                {% set jour = d.majLe|date('Y-m-d') %}
+                {% set groupe = jour == aujourdhui ? 'Aujourd\'hui' : (jour == hier ? 'Hier' : (jour >= semaine ? '7 derniers jours' : 'Plus ancien')) %}
+                {% if groupe != groupePrecedent %}
+                    <div class="chat-history-day">{{ groupe }}</div>
+                    {% set groupePrecedent = groupe %}
+                {% endif %}
+                {% set active = conversation and conversation.id == d.id %}
+                <a class="chat-history-item{{ active ? ' is-active' }}" href="{{ path('app_assistant_conversation', {id: d.id}|merge(q)) }}#fin"{% if active %} aria-current="page"{% endif %}>
+                    <i class="bi {{ d.avecBibliothecaire ? 'bi-person-badge' : 'bi-chat-left-text' }}" aria-hidden="true"></i>
+                    <span class="text-truncate">{{ d.titre }}</span>
+                    {% if d.reponseNonLue %}<span class="chat-history-new" title="Nouvelle réponse du bibliothécaire">Nouveau</span>{% endif %}
+                    <time class="num" datetime="{{ d.majLe|date('c') }}">{{ jour >= semaine ? d.majLe|date(jour == aujourdhui ? 'H:i' : 'd/m') : d.majLe|date('d/m/y') }}</time>
+                </a>
+            {% else %}
+                <div class="empty-state"><i class="bi bi-clock-history" aria-hidden="true"></i>Vos discussions apparaîtront ici.</div>
+            {% endfor %}
+        </nav>
+    {% endset %}
 
+    {% set carte %}
+        <section class="card chat-card{{ humain ? ' is-human' }}{{ widget ? ' is-widget' }}" aria-label="Conversation">
+            <header class="chat-head">
+                {% if widget %}
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="ouvrir-historique" aria-expanded="false" aria-controls="widget-historique" title="Discussions précédentes">
+                        <i class="bi bi-clock-history" aria-hidden="true"></i><span class="visually-hidden">Discussions précédentes</span>
+                    </button>
+                {% elseif humain %}
+                    <span class="msg-avatar-human chat-head-mark" aria-hidden="true"><i class="bi bi-person-badge"></i></span>
+                {% else %}
+                    <span class="ai-mark"><i class="bi bi-stars" aria-hidden="true"></i></span>
+                {% endif %}
+                <div class="flex-grow-1 chat-head-title">
+                    <div class="fw-semibold text-truncate">{{ conversation ? conversation.titre : 'Nouvelle discussion' }}</div>
                     {% if humain %}
-                        <form method="post" action="{{ path('app_assistant_retour_ia', {id: conversation.id}) }}" data-turbo="false">
-                            <input type="hidden" name="_token" value="{{ csrf_token('retour-ia' ~ conversation.id) }}">
-                            <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="bi bi-stars" aria-hidden="true"></i><span class="d-none d-sm-inline ms-1">Revenir à l'assistant IA</span></button>
-                        </form>
+                        <div class="text-meta"><span class="chat-status-dot is-human" aria-hidden="true"></span>Avec le bibliothécaire · il vous répond ici</div>
                     {% else %}
-                        <form method="post" action="{{ conversation ? path('app_assistant_bibliothecaire', {id: conversation.id}) : path('app_assistant_bibliothecaire_nouvelle') }}" data-turbo="false">
-                            <input type="hidden" name="_token" value="{{ csrf_token('parler-bibliothecaire') }}">
-                            <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="bi bi-person-badge" aria-hidden="true"></i><span class="d-none d-sm-inline ms-1">Parler au bibliothécaire</span></button>
-                        </form>
+                        <div class="text-meta"><span class="chat-status-dot" aria-hidden="true"></span>{{ staff ? 'IA · assistant du personnel' : 'IA · ne voit que vos données' }}</div>
                     {% endif %}
+                </div>
 
-                    {% if conversation %}
-                        <a class="btn btn-sm btn-outline-secondary" href="{{ path('app_assistant') }}" title="Nouvelle discussion"><i class="bi bi-plus-lg" aria-hidden="true"></i><span class="visually-hidden">Nouvelle discussion</span></a>
-                        <form method="post" action="{{ path('app_assistant_supprimer', {id: conversation.id}) }}" data-turbo="false" onsubmit="return confirm('Supprimer cette discussion ?')">
+                {% if humain %}
+                    <form method="post" action="{{ path('app_assistant_retour_ia', {id: conversation.id}|merge(q)) }}" data-turbo="false">
+                        <input type="hidden" name="_token" value="{{ csrf_token('retour-ia' ~ conversation.id) }}">
+                        <button class="btn btn-sm btn-outline-secondary" type="submit" title="Revenir à l'assistant IA"><i class="bi bi-stars" aria-hidden="true"></i><span class="{{ widget ? 'visually-hidden' : 'd-none d-sm-inline ms-1' }}">Revenir à l'assistant IA</span></button>
+                    </form>
+                {% elseif not staff %}
+                    <form method="post" action="{{ conversation ? path('app_assistant_bibliothecaire', {id: conversation.id}|merge(q)) : path('app_assistant_bibliothecaire_nouvelle', q) }}" data-turbo="false">
+                        <input type="hidden" name="_token" value="{{ csrf_token('parler-bibliothecaire') }}">
+                        <button class="btn btn-sm btn-outline-secondary" type="submit" title="Parler au bibliothécaire"><i class="bi bi-person-badge" aria-hidden="true"></i><span class="{{ widget ? 'visually-hidden' : 'd-none d-sm-inline ms-1' }}">Parler au bibliothécaire</span></button>
+                    </form>
+                {% endif %}
+
+                {% if conversation %}
+                    <a class="btn btn-sm btn-outline-secondary" href="{{ path('app_assistant', q) }}" title="Nouvelle discussion"><i class="bi bi-plus-lg" aria-hidden="true"></i><span class="visually-hidden">Nouvelle discussion</span></a>
+                    {% if not widget %}
+                        <form method="post" action="{{ path('app_assistant_supprimer', {id: conversation.id}|merge(q)) }}" data-turbo="false" onsubmit="return confirm('Supprimer cette discussion ?')">
                             <input type="hidden" name="_token" value="{{ csrf_token('supprimer-discussion' ~ conversation.id) }}">
                             <button class="btn btn-sm btn-outline-secondary" type="submit" title="Supprimer la discussion"><i class="bi bi-trash3" aria-hidden="true"></i><span class="visually-hidden">Supprimer la discussion</span></button>
                         </form>
                     {% endif %}
-                </header>
+                {% endif %}
+            </header>
 
-                <div class="chat" id="chat" aria-live="polite">
-                    {% if messages is empty %}
-                        <div class="chat-welcome">
+            {% if widget %}
+                {# Dans la fenêtre de la mascotte, l'historique glisse par-dessus le fil. #}
+                <div class="widget-historique" id="widget-historique" hidden>
+                    <div class="widget-historique-head">
+                        <span class="fw-semibold">Discussions</span>
+                        <a class="btn btn-sm btn-primary" href="{{ path('app_assistant', q) }}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Nouvelle</a>
+                    </div>
+                    {{ historique }}
+                </div>
+            {% endif %}
+
+            <div class="chat" id="chat" aria-live="polite">
+                {% if messages is empty %}
+                    <div class="chat-welcome">
+                        {% if widget %}
+                            <span class="chat-welcome-mascotte" aria-hidden="true">{{ include('components/_mascotte_svg.html.twig') }}</span>
+                        {% else %}
                             <span class="ai-mark ai-mark-lg"><i class="bi bi-stars" aria-hidden="true"></i></span>
-                            <h2 class="section-title">Bonjour {{ app.user.prenom }}, comment puis-je vous aider ?</h2>
-                            <p class="text-secondary-ink mb-0">Je consulte vos emprunts et le catalogue en direct. Essayez une question ci-dessous, ou parlez au bibliothécaire.</p>
-                        </div>
-                    {% else %}
-                        {% include 'assistant/_fil.html.twig' with {messages: messages, cote: 'adherent'} only %}
-                    {% endif %}
-                    {% if humain and conversation.attenteBibliothecaire %}
-                        <div class="chat-note chat-note-wait"><span class="ai-thinking"><span></span><span></span><span></span></span>Le bibliothécaire a été prévenu. Sa réponse s'affichera ici, sans recharger la page.</div>
-                    {% endif %}
-                </div>
-
-                <footer class="chat-composer">
-                    {% if not humain %}
-                        <div class="chat-suggestions" aria-label="Suggestions">
-                            {% for s in suggestions %}
-                                <button type="button" class="chat-chip" data-suggestion="{{ s }}">{{ s }}</button>
-                            {% endfor %}
-                        </div>
-                    {% endif %}
-                    {{ form_start(form, {attr: {class: 'chat-form', id: 'chat-form', 'data-turbo': 'false', novalidate: 'novalidate'}}) }}
-                        <div class="chat-input">
-                            {{ form_widget(form.question, {attr: {class: 'chat-textarea', rows: 1, placeholder: humain ? 'Écrivez au bibliothécaire…' : 'Écrivez votre question…', 'aria-label': humain ? 'Votre message au bibliothécaire' : 'Votre question'}}) }}
-                            <button class="btn btn-primary chat-send" type="submit">
-                                <i class="bi bi-send-fill" aria-hidden="true"></i><span>Envoyer</span>
-                            </button>
-                        </div>
-                        {{ form_errors(form.question) }}
-                        <div class="chat-hint"><kbd>Entrée</kbd> pour envoyer · <kbd>Maj</kbd> + <kbd>Entrée</kbd> pour aller à la ligne</div>
-                    {{ form_end(form) }}
-                </footer>
-            </section>
-        </div>
-
-        <div class="col-xl-4 d-grid gap-4">
-            {# Historique : une ligne par discussion, la plus récente en premier ; un clic la rouvre. #}
-            <section class="card">
-                <div class="card-header">
-                    <h2 class="section-title">Discussions</h2>
-                    <a class="btn btn-sm btn-primary" href="{{ path('app_assistant') }}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Nouvelle</a>
-                </div>
-                <nav class="chat-history" aria-label="Discussions précédentes">
-                    {% set semaine = '-7 days'|date('Y-m-d') %}
-                    {% set groupePrecedent = null %}
-                    {% for d in discussions %}
-                        {% set jour = d.majLe|date('Y-m-d') %}
-                        {% set groupe = jour == aujourdhui ? 'Aujourd\'hui' : (jour == hier ? 'Hier' : (jour >= semaine ? '7 derniers jours' : 'Plus ancien')) %}
-                        {% if groupe != groupePrecedent %}
-                            <div class="chat-history-day">{{ groupe }}</div>
-                            {% set groupePrecedent = groupe %}
                         {% endif %}
-                        {% set active = conversation and conversation.id == d.id %}
-                        <a class="chat-history-item{{ active ? ' is-active' }}" href="{{ path('app_assistant_conversation', {id: d.id}) }}#fin"{% if active %} aria-current="page"{% endif %}>
-                            <i class="bi {{ d.avecBibliothecaire ? 'bi-person-badge' : 'bi-chat-left-text' }}" aria-hidden="true"></i>
-                            <span class="text-truncate">{{ d.titre }}</span>
-                            {% if d.reponseNonLue %}<span class="chat-history-new" title="Nouvelle réponse du bibliothécaire">Nouveau</span>{% endif %}
-                            <time class="num" datetime="{{ d.majLe|date('c') }}">{{ jour >= semaine ? d.majLe|date(jour == aujourdhui ? 'H:i' : 'd/m') : d.majLe|date('d/m/y') }}</time>
-                        </a>
-                    {% else %}
-                        <div class="empty-state"><i class="bi bi-clock-history" aria-hidden="true"></i>Vos discussions apparaîtront ici.</div>
-                    {% endfor %}
-                </nav>
-            </section>
+                        <h2 class="section-title">Bonjour {{ app.user.prenom }}, comment puis-je vous aider ?</h2>
+                        <p class="text-secondary-ink mb-0">{{ staff ? 'Je consulte en direct les emprunts, les retards, les adhérents, les demandes et le catalogue.' : 'Je consulte vos emprunts et le catalogue en direct. Besoin d\'un humain ? Parlez au bibliothécaire.' }}</p>
+                    </div>
+                {% else %}
+                    {% include 'assistant/_fil.html.twig' with {messages: messages, cote: 'adherent'} only %}
+                {% endif %}
+                {% if humain and conversation.attenteBibliothecaire %}
+                    <div class="chat-note chat-note-wait"><span class="ai-thinking"><span></span><span></span><span></span></span>Le bibliothécaire a été prévenu. Sa réponse s'affichera ici, sans recharger la page.</div>
+                {% endif %}
+            </div>
 
-            <aside class="ai-panel">
-                <div class="ai-panel-head mb-3"><span class="ai-mark"><i class="bi bi-shield-check" aria-hidden="true"></i></span>Confidentialité</div>
-                <ul class="list-unstyled small mb-0 d-grid gap-2">
-                    <li><i class="bi bi-cloud me-2" aria-hidden="true"></i>Réponses générées par un <strong>service d'IA en ligne</strong> : votre question et les données utiles à la réponse lui sont envoyées.</li>
-                    <li><i class="bi bi-person-lock me-2" aria-hidden="true"></i>Il ne voit que <strong>vos</strong> données et le catalogue.</li>
-                    <li><i class="bi bi-person-badge me-2" aria-hidden="true"></i>Avec « Parler au bibliothécaire », un membre de l'équipe lit cette discussion et vous répond.</li>
-                    <li><i class="bi bi-eye me-2" aria-hidden="true"></i>Lecture seule : pour emprunter ou rendre un livre, passez au comptoir.</li>
-                </ul>
-            </aside>
+            <footer class="chat-composer">
+                {% if not humain and messages is empty %}
+                    <div class="chat-suggestions" aria-label="Suggestions">
+                        {% for s in suggestions %}
+                            <button type="button" class="chat-chip" data-suggestion="{{ s }}">{{ s }}</button>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                {{ form_start(form, {attr: {class: 'chat-form', id: 'chat-form', 'data-turbo': 'false', novalidate: 'novalidate'}}) }}
+                    <div class="chat-input">
+                        {{ form_widget(form.question, {attr: {class: 'chat-textarea', rows: 1, placeholder: humain ? 'Écrivez au bibliothécaire…' : 'Écrivez votre question…', 'aria-label': humain ? 'Votre message au bibliothécaire' : 'Votre question'}}) }}
+                        <button class="btn btn-primary chat-send" type="submit">
+                            <i class="bi bi-send-fill" aria-hidden="true"></i><span>Envoyer</span>
+                        </button>
+                    </div>
+                    {{ form_errors(form.question) }}
+                    {% if not widget %}
+                        <div class="chat-hint"><kbd>Entrée</kbd> pour envoyer · <kbd>Maj</kbd> + <kbd>Entrée</kbd> pour aller à la ligne</div>
+                    {% endif %}
+                {{ form_end(form) }}
+            </footer>
+        </section>
+    {% endset %}
+
+    {% if widget %}
+        {{ carte }}
+    {% else %}
+        <div class="row app-grid align-items-start">
+            <div class="col-xl-8">{{ carte }}</div>
+
+            <div class="col-xl-4 d-grid gap-4">
+                {# Historique : une ligne par discussion, la plus récente en premier ; un clic la rouvre. #}
+                <section class="card">
+                    <div class="card-header">
+                        <h2 class="section-title">Discussions</h2>
+                        <a class="btn btn-sm btn-primary" href="{{ path('app_assistant') }}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Nouvelle</a>
+                    </div>
+                    {{ historique }}
+                </section>
+
+                <aside class="ai-panel">
+                    <div class="ai-panel-head mb-3"><span class="ai-mark"><i class="bi bi-shield-check" aria-hidden="true"></i></span>Confidentialité</div>
+                    <ul class="list-unstyled small mb-0 d-grid gap-2">
+                        <li><i class="bi bi-cloud me-2" aria-hidden="true"></i>Réponses générées par un <strong>service d'IA en ligne</strong> : votre question et les données utiles à la réponse lui sont envoyées.</li>
+                        {% if staff %}
+                            <li><i class="bi bi-person-lock me-2" aria-hidden="true"></i>Assistant du <strong>personnel</strong> : il voit les emprunts, les adhérents et les demandes. Les adhérents, eux, ne voient que leurs propres données.</li>
+                            <li><i class="bi bi-eye me-2" aria-hidden="true"></i>Lecture seule : il explique, et vous agissez dans les pages Emprunts, Demandes ou Adhérents.</li>
+                        {% else %}
+                            <li><i class="bi bi-person-lock me-2" aria-hidden="true"></i>Il ne voit que <strong>vos</strong> données et le catalogue.</li>
+                            <li><i class="bi bi-person-badge me-2" aria-hidden="true"></i>Avec « Parler au bibliothécaire », un membre de l'équipe lit cette discussion et vous répond.</li>
+                            <li><i class="bi bi-eye me-2" aria-hidden="true"></i>Lecture seule : pour emprunter un livre, utilisez « Demander » dans le catalogue.</li>
+                        {% endif %}
+                    </ul>
+                </aside>
+            </div>
         </div>
-    </div>
+    {% endif %}
 {% endblock %}
 
 {% block page_scripts %}
-    {% if conversation %}
+    {% if conversation and not widget %}
         <script>
             // Rafraîchir (F5) une discussion ouverte démarre une nouvelle discussion ;
             // l'ancienne reste dans l'historique, d'où un clic la rouvre.

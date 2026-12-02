@@ -1,0 +1,6 @@
+{# La réponse de l'IA (texte mis en forme et échappé par chat_format), ou le message de secours. #}
+<div class="ai-panel mt-3{{ r.secours ? ' is-fallback' }}">
+    <div class="ai-panel-head mb-2"><span class="ai-mark"><i class="bi {{ r.secours ? 'bi-life-preserver' : 'bi-stars' }}" aria-hidden="true"></i></span>{{ r.secours ? 'IA indisponible' : 'Réponse de l\'IA' }}</div>
+    <div class="ia-texte">{{ r.reponse|chat_format }}</div>
+    {% if not r.secours %}<p class="text-meta small mt-2 mb-0">Calculé à partir des chiffres ci-dessous, tirés de la base. Les exemples de titres marqués « à vérifier » doivent être confirmés.</p>{% endif %}
+</div>

@@ -29,12 +29,12 @@ class SecurityTest extends WebTestCase
         self::assertSelectorExists('a[href="/login"]');
     }
 
-    public function testAccueilRedirigeLesVisiteursVersLeCatalogue(): void
+    public function testAccueilRedirigeLesVisiteursVersLaVitrine(): void
     {
         $client = static::createClient();
         $client->request('GET', '/');
 
-        self::assertResponseRedirects('/livre');
+        self::assertResponseRedirects('/accueil');
     }
 
     #[DataProvider('pagesAdmin')]

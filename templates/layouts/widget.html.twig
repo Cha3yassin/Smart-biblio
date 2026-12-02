@@ -1,0 +1,48 @@
+{#
+  Layout de la fenêtre de la mascotte : l'assistant seul, sans menu ni en-tête,
+  chargé dans un cadre (iframe) par components/_mascotte.html.twig.
+#}
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="turbo-visit-control" content="reload">
+        <title>{% block title %}Assistant{% endblock %} · Smart Library</title>
+        {% block stylesheets %}{% endblock %}
+        {% block javascripts %}
+            {% block importmap %}{{ importmap('app') }}{% endblock %}
+        {% endblock %}
+    </head>
+    <body class="widget-body">
+        {% for type, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ type == 'error' ? 'danger' : type }} widget-alert" role="status">{{ message }}</div>
+            {% endfor %}
+        {% endfor %}
+
+        {% block body %}{% endblock %}
+
+        <script>
+            // Un lien vers une autre page (une fiche de livre, Mes emprunts…) s'ouvre dans la page,
+            // pas dans la petite fenêtre ; l'historique (à gauche) glisse par-dessus le fil.
+            (() => {
+                document.addEventListener('click', (e) => {
+                    const a = e.target.closest('a[href]');
+                    if (a && !new URL(a.href, location.href).pathname.startsWith('{{ path('app_assistant') }}')) {
+                        a.target = '_top';
+                    }
+                });
+                const bouton = document.getElementById('ouvrir-historique');
+                const panneau = document.getElementById('widget-historique');
+                bouton?.addEventListener('click', () => {
+                    panneau.hidden = !panneau.hidden;
+                    bouton.setAttribute('aria-expanded', String(!panneau.hidden));
+                });
+                // La page qui contient la mascotte retient la discussion ouverte.
+                try { window.parent.postMessage({mascotte: location.pathname + location.search}, location.origin); } catch (e) {}
+            })();
+        </script>
+        {% block page_scripts %}{% endblock %}
+    </body>
+</html>

@@ -79,7 +79,10 @@
             try {
                 const etat = await (await fetch('{{ etatUrl }}', {headers: {Accept: 'application/json'}})).json();
                 if (etat.dernier > dernierAffiche || (etat.bibliothecaire !== undefined && etat.bibliothecaire !== modeHumain)) {
-                    location.replace(location.pathname + '?maj=' + Date.now() + '#fin');
+                    const url = new URL(location.href);   // garde « ?w=1 » dans la fenêtre de la mascotte
+                    url.searchParams.set('maj', Date.now());
+                    url.hash = 'fin';
+                    location.replace(url);
                 }
             } catch (e) { /* hors ligne : on réessaiera au prochain tour */ }
         }, 6000);

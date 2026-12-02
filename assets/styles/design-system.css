@@ -1,5 +1,5 @@
 /*
- * Modern Library Glass — design system (tokens, typographie, intégration Bootstrap 5.3)
+ * Smart Library « librairie » (crème et sauge) — design system (tokens, typographie, intégration Bootstrap 5.3)
  *
  * Style d'application « accent ladder » : la teinte de la marque (Knowledge Blue) en pleine force
  * uniquement sur de petites marques (action principale, données, icône active), ses teintes pâles
@@ -8,71 +8,71 @@
  */
 
 :root {
-    /* ---- Palette officielle ---- */
-    --color-paper-mist: #D9E5DD;
-    --color-knowledge-blue: #8CB8C8;
-    --color-library-teal: #294C55;
-    --color-ivory-paper: #F3F1E9;
-    --color-ink-blue: #243746;
-    --color-sage: #A6B8A5;
+    /* ---- Palette « librairie » : crème, sauge et encre verte (identité de la vitrine) ---- */
+    --color-paper-mist: #E3E2CC;
+    --color-knowledge-blue: #A4AE8A;   /* nom historique : c est désormais la sauge de la marque */
+    --color-library-teal: #3E5346;     /* vert d encre profond : onglet actif, pagination, liens forts */
+    --color-ivory-paper: #EFE7D7;      /* le fond crème de toutes les pages */
+    --color-ink-blue: #2C3A35;         /* l encre des textes et des titres */
+    --color-sage: #A4AE8A;
 
-    --color-success: #54856B;
-    --color-info: #668FA8;
-    --color-warning: #D5A34F;
-    --color-danger: #C66B65;
-    --color-ai: #806FA8;
+    --color-success: #5C8462;
+    --color-info: #6A8A93;
+    --color-warning: #C9954A;
+    --color-danger: #B9615A;
+    --color-ai: #8E6F45;               /* l IA en brun cuivré, discret, pas de violet */
 
-    /* ---- Échelle de la teinte de marque (accent ladder) ---- */
-    --kb-50: #EEF5F7;       /* fond de la ligne active, puits de données */
-    --kb-100: #DDEBF0;      /* survol, pistes de progression */
-    --kb-200: #C5DCE4;      /* bordures actives */
+    /* ---- Échelle de la teinte de marque (sauge) ---- */
+    --kb-50: #F3EDE1;       /* fond de la ligne active, puits de données */
+    --kb-100: #E6E3CF;      /* survol, pistes de progression */
+    --kb-200: #CDD2B8;      /* bordures actives */
     --kb-500: var(--color-knowledge-blue);  /* données, action principale */
-    --kb-600: #79A7B8;      /* survol de l'action principale */
-    --kb-ink: #2F5E6E;      /* texte sur teinte pâle, liens (5,9:1 sur l'ivoire) */
+    --kb-600: #929D78;      /* survol de l action principale */
+    --kb-ink: #475A41;      /* texte sur teinte pâle, liens (6:1 sur le crème) */
 
     /* ---- Rôles de surface ---- */
     --surface-main: var(--color-ivory-paper);
-    --surface-card: rgba(255, 255, 255, 0.72);
-    --surface-glass: rgba(255, 255, 255, 0.58);
-    --surface-solid: #FFFFFF;
-    --surface-sunken: rgba(217, 229, 221, 0.45);   /* puits Paper Mist dans une carte */
-    --border-glass: rgba(255, 255, 255, 0.85);
-    --border-soft: rgba(36, 55, 70, 0.08);          /* séparation de lignes */
-    --border-control: rgba(36, 55, 70, 0.18);       /* champs et contrôles */
+    --surface-card: #F8F3EA;                         /* le papier des cartes, posé sur le crème */
+    --surface-glass: rgba(248, 243, 234, 0.78);
+    --surface-solid: #FFFDF8;
+    --surface-sunken: rgba(164, 174, 138, 0.14);     /* puits sauge dans une carte */
+    --border-glass: rgba(44, 58, 53, 0.07);
+    --border-soft: rgba(44, 58, 53, 0.09);           /* séparation de lignes */
+    --border-control: rgba(44, 58, 53, 0.22);        /* champs et contrôles */
 
-    /* ---- Texte (chaque niveau ≥ 4,5:1 sur l'ivoire) ---- */
+    /* ---- Texte (chaque niveau ≥ 4,5:1 sur le crème) ---- */
     --text-primary: var(--color-ink-blue);
-    --text-secondary: #56666F;   /* #61717A du brief, assombri d'un cran pour passer 4,5:1 */
-    --text-on-dark: #F3F1E9;
-    --text-on-dark-muted: rgba(243, 241, 233, 0.72);
+    --text-secondary: #5A5D4F;
+    --text-on-dark: #F8F3EA;
+    --text-on-dark-muted: rgba(248, 243, 234, 0.76);
 
     /* ---- Paires de statut (fond pâle + encre de la même teinte) ---- */
-    --pill-success-bg: #E3EEE7;  --pill-success-ink: #2F5A42;
-    --pill-info-bg: #E2ECF2;     --pill-info-ink: #33566B;
-    --pill-warning-bg: #F7ECD8;  --pill-warning-ink: #74511A;
-    --pill-danger-bg: #F6E2E0;   --pill-danger-ink: #8A3A35;
-    --pill-ai-bg: #ECE8F4;       --pill-ai-ink: #4E3F78;
-    --ai-tint: rgba(128, 111, 168, 0.08);   /* fond léger des éléments IA */
-    --ai-glass: rgba(245, 243, 250, 0.66);  /* verre teinté lavande des panneaux IA */
-    --ai-edge: rgba(128, 111, 168, 0.28);   /* bordure des panneaux IA */
-    --ai-on-dark: #B9AED6;                  /* icône IA sur la sidebar */
-    --ai-on-dark-strong: #CFC6E6;
-    --pill-neutral-bg: rgba(36, 55, 70, 0.06);  --pill-neutral-ink: var(--text-secondary);
+    --pill-success-bg: #E2EAD9;  --pill-success-ink: #35573A;
+    --pill-info-bg: #E1E9E8;     --pill-info-ink: #375760;
+    --pill-warning-bg: #F4E6CC;  --pill-warning-ink: #6E4C18;
+    --pill-danger-bg: #F3DFD9;   --pill-danger-ink: #843A33;
+    --pill-ai-bg: #F0E5D2;       --pill-ai-ink: #5E4423;
+    --ai-tint: rgba(142, 111, 69, 0.08);    /* fond léger des éléments IA */
+    --ai-glass: rgba(246, 238, 225, 0.82);  /* papier cuivré des panneaux IA */
+    --ai-edge: rgba(142, 111, 69, 0.28);    /* bordure des panneaux IA */
+    --ai-on-dark: #5E4423;                  /* icône IA sur la sidebar (sauge claire) */
+    --ai-on-dark-strong: #4A3519;
+    --pill-neutral-bg: rgba(44, 58, 53, 0.07);  --pill-neutral-ink: var(--text-secondary);
 
-    /* ---- Verre (réservé à ce qui flotte et aux panneaux IA) ---- */
-    --glass-blur: 16px;
+    /* ---- Verre (réservé à ce qui flotte) ---- */
+    --glass-blur: 12px;
 
-    /* ---- Formes ---- */
-    --radius-card: 20px;
-    --radius-modal: 20px;
-    --radius-button: 13px;
-    --radius-input: 12px;
-    --radius-inner: 12px;   /* éléments imbriqués dans une carte */
+    /* ---- Formes : cartes très arrondies, boutons en capsule, comme la vitrine ---- */
+    --radius-card: 24px;
+    --radius-modal: 24px;
+    --radius-button: 999px;
+    --radius-input: 14px;
+    --radius-inner: 14px;   /* éléments imbriqués dans une carte */
     --radius-chip: 999px;
 
-    /* ---- Ombres : douces, et seulement là où un élément se détache ---- */
-    --shadow-card: 0 8px 28px rgba(36, 55, 70, 0.07);
-    --shadow-float: 0 18px 48px rgba(36, 55, 70, 0.14);
+    /* ---- Ombres : douces et chaudes ---- */
+    --shadow-card: 0 14px 32px -22px rgba(44, 58, 53, 0.5), 0 1px 0 rgba(255, 255, 255, 0.6) inset;
+    --shadow-float: 0 22px 48px -20px rgba(44, 58, 53, 0.45);
 
     /* ---- Espacement : base 8 px ---- */
     --space-1: 4px;
@@ -84,14 +84,43 @@
 
     /* ---- Typographie : une seule famille ---- */
     --font-ui: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --fs-title: 26px;     /* h1 de l'écran */
-    --fs-section: 17px;   /* titre de carte */
+    --fs-title: 34px;     /* h1 de l'écran */
+    --fs-section: 19px;   /* titre de carte */
     --fs-stat: 30px;      /* chiffre principal */
     --fs-body: 15px;
     --fs-small: 13px;
     --fs-meta: 12px;
 
     --transition-ui: 250ms ease;
+
+    /* ---- Vitrine (page d'accueil) : crème et sauge, comme une librairie indépendante ----
+       Fondées sur Ivory Paper et Sage, décalées vers l'olive et le beige pour l'ambiance « papier ».
+       La police serif ne sert qu'aux titres et à la marque ; Inter reste la police de lecture. */
+    --font-serif: "Playfair Display Variable", "Playfair Display", Georgia, "Times New Roman", serif;
+    --v-outer: #D6DDBA;        /* le fond autour de la page : vert tendre */
+    --v-cream: #EFE7D7;        /* le haut du hero : crème chaud */
+    --v-cream-deep: #E4D8C3;   /* le crème plus profond (dégradé, cartes) */
+    --v-card: #EDE4D2;         /* surface des cartes */
+    --v-sage: #A4AE8A;         /* sauge de l'en-tête et du bas du hero */
+    --v-sage-deep: #929D78;    /* sauge profonde (bas de page, boutons) */
+    --v-sage-soft: #B9C1A2;    /* sauge claire (survols, pastilles) */
+    --v-sage-darker: #87926D;  /* le bas de page */
+    --v-placeholder: #6E6A5E;  /* texte d'exemple dans la recherche (4,5:1 sur le crème) */
+    --v-ink: #2C3A35;          /* encre des titres : Ink Blue tirée vers le vert */
+    --v-stroke: #5D6B50;       /* traits des dessins à la main */
+    --v-shadow: 0 18px 40px -22px rgba(44, 58, 53, 0.55);
+    /* ---- La mascotte « Minou » : le chat vert d'eau qui lit ---- */
+    --mascotte-fond: #93C8B5;
+    --mascotte-pelage: #C6E3D5;
+    --mascotte-ombre: #8F9A98;
+    --mascotte-creme: #FCF4EA;
+    --mascotte-rose: #F2B0A9;
+    --mascotte-trait: #2E2A3A;
+    --mascotte-livre: #6F8890;
+    --mascotte-livre-fonce: #5C747C;
+    --mascotte-page: #EEEEEE;
+    --mascotte-sol: #6E9F89;
+    --v-shadow-soft: 0 10px 24px -16px rgba(44, 58, 53, 0.5);
 
     /* ---- Dimensions du shell ---- */
     --sidebar-width: 256px;
@@ -103,10 +132,10 @@
     --chart-2: var(--color-library-teal);
     --chart-3: var(--color-sage);
     --chart-4: var(--color-warning);
-    --chart-muted: rgba(36, 55, 70, 0.22);
+    --chart-muted: rgba(44, 58, 53, 0.22);
     --chart-mark: var(--color-ink-blue);
     --chart-span: 0.06;
-    --grid: rgba(36, 55, 70, 0.08);
+    --grid: rgba(44, 58, 53, 0.08);
     --axis-ink: var(--text-secondary);
     --ink: var(--text-primary);
     --surface: var(--surface-solid);
@@ -119,30 +148,30 @@
     --bs-body-font-size: var(--fs-body);
     --bs-body-line-height: 1.55;
     --bs-body-color: var(--text-primary);
-    --bs-body-color-rgb: 36, 55, 70;
+    --bs-body-color-rgb: 44, 58, 53;
     --bs-body-bg: var(--surface-main);
     --bs-emphasis-color: var(--text-primary);
     --bs-secondary-color: var(--text-secondary);
     --bs-heading-color: var(--text-primary);
     --bs-link-color: var(--kb-ink);
-    --bs-link-color-rgb: 47, 94, 110;
+    --bs-link-color-rgb: 71, 90, 65;
     --bs-link-hover-color: var(--color-library-teal);
-    --bs-link-hover-color-rgb: 41, 76, 85;
+    --bs-link-hover-color-rgb: 62, 83, 70;
     --bs-border-color: var(--border-soft);
     --bs-border-radius: var(--radius-input);
     --bs-border-radius-lg: var(--radius-card);
     --bs-border-radius-sm: 10px;
     --bs-primary: var(--color-knowledge-blue);
-    --bs-primary-rgb: 140, 184, 200;
+    --bs-primary-rgb: 164, 174, 138;
     --bs-success: var(--color-success);
-    --bs-success-rgb: 84, 133, 107;
+    --bs-success-rgb: 92, 132, 98;
     --bs-info: var(--color-info);
-    --bs-info-rgb: 102, 143, 168;
+    --bs-info-rgb: 106, 138, 147;
     --bs-warning: var(--color-warning);
-    --bs-warning-rgb: 213, 163, 79;
+    --bs-warning-rgb: 201, 149, 74;
     --bs-danger: var(--color-danger);
-    --bs-danger-rgb: 198, 107, 101;
-    --bs-focus-ring-color: rgba(140, 184, 200, 0.45);
+    --bs-danger-rgb: 185, 97, 90;
+    --bs-focus-ring-color: rgba(93, 107, 80, 0.4);
     --bs-focus-ring-width: 3px;
 }
 
@@ -167,10 +196,15 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
     color: var(--text-primary);
 }
 
+/* Les titres des écrans et des cartes : le serif de la vitrine. */
+h1, h2, h3, .h1, .h2, .h3, .page-title, .section-title {
+    font-family: var(--font-serif);
+    letter-spacing: -0.005em;
+}
+
 .page-title {
     font-size: var(--fs-title);
-    line-height: 1.2;
-    letter-spacing: -0.02em;
+    line-height: 1.15;
     margin: 0;
 }
 

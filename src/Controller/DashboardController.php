@@ -29,9 +29,9 @@ final class DashboardController extends AbstractController
         Schedule $schedule,
         ClockInterface $clock,
     ): Response {
-        // Le tableau de bord est réservé au bibliothécaire ; les autres arrivent sur le catalogue.
+        // Le tableau de bord est réservé au bibliothécaire ; les autres arrivent sur l'accueil.
         if (!$this->isGranted('ROLE_ADMIN')) {
-            return $this->redirectToRoute('app_livre_crud_index');
+            return $this->redirectToRoute('app_accueil');
         }
 
         $enRetard = $empruntService->enRetard();

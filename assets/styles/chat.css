@@ -163,6 +163,7 @@
 }
 
 .chat-suggestions {
+    min-width: 0;          /* dans une grille, la rangée défile au lieu d'élargir la page */
     display: flex;
     gap: 8px;
     overflow-x: auto;

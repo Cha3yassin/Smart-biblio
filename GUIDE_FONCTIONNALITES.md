@@ -28,6 +28,9 @@ Pour l'installation et le démarrage, voir le [README](README.md).
 18. [Les tests automatiques](#18-les-tests-automatiques)
 19. [Scénario de démonstration complet](#19-scénario-de-démonstration-complet)
 20. [Glossaire](#20-glossaire)
+21. [Trouver un livre (recommandation par l'IA)](#21-trouver-un-livre-recommandation-par-lia)
+22. [Outils IA du catalogue : analyse, achats, contrôle des fiches](#22-outils-ia-du-catalogue--analyse-achats-contrôle-des-fiches)
+23. [L'assistant du bibliothécaire](#23-lassistant-du-bibliothécaire)
 
 ---
 
@@ -45,7 +48,7 @@ Et **deux fonctions d'intelligence artificielle** :
 | Fonction IA | Rôle |
 |---|---|
 | **Agent de relance** | Travaille seul, chaque jour : repère les livres en retard, décide qui relancer, écrit et envoie les rappels par e-mail, signale les cas graves au bibliothécaire |
-| **Assistant** | Répond aux questions des adhérents (« Qu'est-ce que je dois rendre ? ») en consultant leurs vraies données |
+| **Assistant (la mascotte « Minou »)** | En bas à droite de chaque page ; répond aux questions des adhérents (« Qu'est-ce que je dois rendre ? ») en consultant leurs vraies données |
 
 Le cycle de vie d'un emprunt, de bout en bout :
 
@@ -71,7 +74,7 @@ Chaque personne a un compte. Le rôle du compte décide de ce qu'elle voit et pe
 ### Les deux rôles
 | Rôle | Nom technique | Accès |
 |---|---|---|
-| Adhérent | `ROLE_USER` | Catalogue, Mes emprunts, Assistant |
+| Adhérent | `ROLE_USER` | Catalogue, Mes emprunts, Espace IA (Trouver un livre), l'assistant (mascotte) |
 | Bibliothécaire | `ROLE_ADMIN` | Tout (et aussi ce que voit un adhérent) |
 
 Le menu de gauche n'affiche que les pages autorisées pour le rôle connecté.
@@ -418,7 +421,7 @@ En haut à droite, une **cloche** avec un compteur rouge des notifications non l
 | **Demandes** | Bibliothécaire | Demandes d'emprunt en attente |
 | **Messages** | Bibliothécaire | Adhérents qui attendent une réponse (« Parler au bibliothécaire ») |
 | **Mes emprunts** | Adhérent | Réponse nouvelle à une demande d'emprunt |
-| **Assistant** | Adhérent | Le bibliothécaire a répondu dans le chat |
+| **Mascotte de l'assistant** | Adhérent | Le bibliothécaire a répondu dans le chat |
 
 ### Dans le code
 `src/Entity/Notification.php`, `src/Controller/NotificationController.php`, `src/Twig/NotificationsExtension.php`
@@ -432,16 +435,28 @@ En haut à droite, une **cloche** avec un compteur rouge des notifications non l
 Permettre à l'adhérent de poser ses questions en langage naturel, à toute heure.
 
 ### Utilisation – pas à pas
-1. Ouvrir **Assistant** (`/assistant`) : une nouvelle discussion démarre.
+1. Cliquer la **mascotte « Minou »** (le petit chat qui lit, en bas à droite de chaque page) : une fenêtre de chat s'ouvre.
 2. Taper une question et appuyer sur **Entrée** (Maj + Entrée pour aller à la ligne), ou cliquer une suggestion :
    « Qu'est-ce que je dois rendre ? », « Ai-je des retards ? », « Ce livre est-il disponible ? »…
 3. La question s'affiche tout de suite, puis l'assistant répond en quelques secondes.
 4. Sous la réponse : l'heure, la durée et les **sources** consultées (Mes emprunts, Catalogue, Retards…).
 
+### La mascotte et sa fenêtre
+- La mascotte est sur **toutes les pages** (sauf la page de l'assistant en grand). Une bulle « Une question ? »
+  l'accompagne ; une **pastille rouge** signale une réponse du bibliothécaire non lue.
+- La fenêtre **reste ouverte, sur la même discussion, quand on change de page** (retenu pour l'onglet du navigateur).
+- En haut de la fenêtre : **Ouvrir en grand** (la même discussion en pleine page, `/assistant`) et **Réduire**.
+  Touche **Échap** pour réduire. Sur téléphone, la fenêtre prend tout l'écran.
+- Dans la fenêtre : bouton **horloge** pour l'historique des discussions, **+** pour une nouvelle discussion,
+  et « Parler au bibliothécaire ».
+- Un lien dans une réponse (une fiche de livre…) s'ouvre dans la page, pas dans la petite fenêtre.
+- Technique : la fenêtre affiche `/assistant?w=1` dans un cadre (iframe), avec un gabarit sans menu
+  (`templates/layouts/widget.html.twig`) ; le paramètre `w=1` suit chaque redirection.
+
 ### Les discussions
-- Chaque ouverture (ou rafraîchissement) de la page démarre une **nouvelle discussion**.
-- Les précédentes sont rangées dans la colonne **Discussions** (Aujourd'hui, Hier, 7 derniers jours, Plus ancien)
-  et se rouvrent d'un clic. Une discussion peut être supprimée (corbeille).
+- En pleine page (`/assistant`), chaque ouverture (ou rafraîchissement) démarre une **nouvelle discussion**.
+- Les précédentes sont rangées dans **Discussions** (Aujourd'hui, Hier, 7 derniers jours, Plus ancien)
+  et se rouvrent d'un clic. Une discussion peut être supprimée (corbeille, en pleine page).
 
 ### Ce que l'assistant peut et ne peut pas faire
 - Il **consulte** : les emprunts de l'adhérent, ses retards, la recherche de livres, les chiffres du catalogue.
@@ -459,7 +474,8 @@ Permettre à l'adhérent de poser ses questions en langage naturel, à toute heu
 ### Dans le code
 `src/AI/Agent/AssistantConversationnel.php`, `src/Controller/AssistantController.php`,
 `src/Entity/Conversation.php` et `ConversationMessage.php`, `src/Twig/ChatFormatter.php`,
-`templates/assistant/`, `assets/styles/chat.css`.
+`templates/assistant/`, `assets/styles/chat.css` ; la mascotte : `templates/components/_mascotte.html.twig`,
+`_mascotte_svg.html.twig`, `templates/layouts/widget.html.twig`, `assets/js/mascotte.js`, `assets/styles/mascotte.css`.
 
 ---
 
@@ -582,7 +598,7 @@ Un parcours de 10 minutes qui montre tout (base remplie avec quelques livres et 
    montrer l'onglet **Décisions** (« E-mail envoyé ») puis **ouvrir l'e-mail reçu**.
 8. **Cas grave** : `app:demo:retard … --jours=9` pour un autre adhérent, relancer l'agent → notification rouge
    dans la cloche et onglet **À traiter**.
-9. **Assistant** : en adhérent, demander « Qu'est-ce que je dois rendre ? » (réponse avec la vraie date),
+9. **Assistant** (la mascotte en bas à droite) : en adhérent, demander « Qu'est-ce que je dois rendre ? » (réponse avec la vraie date),
    puis « Parler au bibliothécaire » ; répondre depuis **Messages**.
 10. **Emprunts** : montrer les onglets, le filtre « Décision de l'IA », puis cliquer **Retour** sur un emprunt.
 
@@ -608,3 +624,117 @@ Un parcours de 10 minutes qui montre tout (base remplie avec quelques livres et 
 | **OpenRouter** | Service en ligne qui donne accès aux modèles d'IA |
 | **CSRF** | Protection des formulaires contre les requêtes falsifiées |
 | **`.env.local`** | Fichier des réglages et secrets de votre machine, jamais envoyé dans Git |
+
+---
+
+## 21. Trouver un livre (recommandation par l'IA)
+
+### À quoi ça sert
+Aider un lecteur qui ne sait pas quel livre prendre : il décrit son besoin avec ses mots, l'IA choisit dans le
+**vrai catalogue**.
+
+### Utilisation – pas à pas
+1. Menu **Intelligence artificielle → Espace IA** (`/ia`), pour tout utilisateur connecté : c'est le premier onglet
+   (le seul pour un adhérent).
+2. Écrire la demande (« un livre clair pour débuter en cybersécurité, j'ai un examen dans deux semaines »),
+   ou cliquer un exemple.
+3. **Trouver mes livres** : en quelques secondes, l'IA propose **jusqu'à 4 livres vraiment sur le sujet**, du plus
+   adapté au moins adapté, chacun avec **la raison du choix**, une étiquette de pertinence (« Exactement le sujet »,
+   « Très proche du sujet ») et sa **disponibilité** du jour. S'il n'y a qu'un bon livre, il n'y en a qu'un.
+4. Un adhérent peut cliquer **« Demander ce livre »** directement depuis les résultats.
+
+### Comment ça marche
+1. PHP prépare les candidats : **tout le catalogue** s'il a 150 livres ou moins, sinon les **40 plus proches**
+   par mots-clés.
+2. Chaque livre est envoyé sous forme de **fiche compacte** : id, titre, auteurs, catégorie, éditeur, année,
+   disponibilité, résumé (400 caractères).
+3. L'IA repère d'abord le **sujet** de la demande (« je prépare un examen de bases de données » : le sujet est
+   « bases de données », « examen » n'est que le contexte), puis répond en **JSON imposé** : une introduction et la
+   liste `{id, pertinence, raison}`, la pertinence allant de 1 (lien indirect) à 5 (exactement le sujet).
+4. **Validation PHP** : seuls les ids qui existent parmi les candidats **et notés 4 ou 5** sont gardés, sans doublon,
+   4 au maximum. **L'IA ne peut ni inventer un livre, ni remplir la liste avec des livres hors sujet.** Si tout est
+   retiré, la page dit franchement qu'aucun livre ne traite du sujet.
+5. Si rien ne convient, l'IA le dit gentiment et propose le sujet le plus proche.
+
+### Si l'IA est indisponible
+Une **recherche par mots-clés** prend le relais : la demande est mise en minuscules, sans accents, les mots de
+2 lettres ou moins et les mots vides (« livre », « cherche », « pour »…) sont retirés, puis chaque livre reçoit
+un score : **titre ×3, catégorie ×2, auteurs ×2, éditeur ×1, résumé ×1**. Les mots de contexte (« examen »,
+« prépare », « débuter », « cours »…) sont ignorés, et seuls les livres à au moins 40 % du meilleur score sont gardés :
+mieux vaut peu de résultats que des résultats hors sujet.
+
+### Dans le code
+`src/AI/Catalogue/FichesLivres.php` (mots-clés, fiches), `src/AI/Catalogue/RecommandationLivres.php`,
+`src/Controller/EspaceIAController.php`, `templates/espace_ia/index.html.twig`.
+
+---
+
+## 22. Outils IA du catalogue : analyse, achats, contrôle des fiches
+
+Page **Intelligence artificielle → Espace IA** (`/ia`) : pour le bibliothécaire, trois onglets de plus après
+« Trouver un livre » (un adhérent qui tente d'y aller reçoit un refus 403). Principe : **PHP rassemble les faits depuis la base, l'IA raisonne uniquement sur ces faits,
+et rien ne modifie la base automatiquement.**
+
+### Onglet « Analyse du catalogue »
+- Les **chiffres s'affichent tout de suite**, sans IA : livres, exemplaires, empruntés, disponibles ; livres par
+  catégorie ; **catégories sous-représentées** (moins de 60 % de la moyenne) ; éditeurs et auteurs les mieux
+  représentés ; livres par décennie.
+- **Analyser le catalogue** : l'IA donne une **vue d'ensemble** en citant les chiffres, avec des listes et du gras.
+  Pour une question précise (« Quelle catégorie faut-il renforcer ? »), demandez à l'assistant (la mascotte) :
+  il a les mêmes chiffres grâce à ses outils.
+
+### Onglet « Conseils d'achat »
+- Chiffres : pour chaque catégorie, **livres, emprunts et emprunts par livre** (la demande face à l'offre) ;
+  les 6 titres et les 6 auteurs les plus empruntés ; les catégories sous-représentées ; le nombre de demandes d'emprunt.
+- **Proposer des priorités d'achat** : l'IA repère les domaines très demandés avec peu de livres, les catégories
+  sous-représentées et les auteurs très empruntés, puis propose **4 à 6 priorités** (**Haute**, **Moyenne**,
+  **Basse**) avec une preuve chiffrée. Un exemple de titre n'est donné que si l'IA est sûre qu'il existe,
+  et il est marqué **« à vérifier »**.
+
+### Onglet « Contrôle des fiches »
+Des **règles PHP** vérifient chaque livre :
+
+| Problème | Règle |
+|---|---|
+| ISBN manquant | champ vide |
+| ISBN invalide | la **clé de contrôle** ISBN-13 (ou ISBN-10) ne correspond pas |
+| Aucun auteur | aucun auteur lié au livre |
+| Résumé manquant ou trop court | vide, ou moins de 40 caractères |
+| Année impossible | manquante, avant 1450 (imprimerie) ou dans le futur |
+| Titre en double | deux livres avec le même titre |
+
+L'IA propose ensuite une **correction** pour les 12 premières fiches (un meilleur résumé quand elle a assez
+d'éléments ; pour un ISBN ou une année : « à vérifier sur le livre ou auprès de l'éditeur »). Un bouton
+**Modifier** ouvre chaque fiche : c'est vous qui corrigez. Sans IA, les problèmes restent affichés.
+
+### Dans le code
+`src/AI/Catalogue/AnalyseCatalogue.php`, `src/AI/Catalogue/ControleFiches.php`,
+`src/Controller/EspaceIAController.php`, `templates/espace_ia/`.
+
+---
+
+## 23. L'assistant du bibliothécaire
+
+### À quoi ça sert
+Donner au bibliothécaire les réponses du jour en une question : « Qui est en retard ? », « Que doit rendre Amir ? »,
+« Qui a emprunté *Symfony* ? », « Combien de demandes en attente ? ».
+
+### Comment ça marche
+C'est la **même page Assistant**, mais l'application choisit l'assistant selon le **rôle connecté** :
+
+| Rôle | Ce que voit l'IA | Outils |
+|---|---|---|
+| Adhérent | Seulement **ses** emprunts et le catalogue | `mes_emprunts`, `emprunts_en_retard`, `rechercher_livre`, `statistiques_catalogue` |
+| Bibliothécaire | Toute l'activité de la bibliothèque | `emprunts_bibliotheque` (en retard, échéance proche, en cours), `recherche_adherent`, `activite_bibliotheque` (chiffres, demandes, plus empruntés, détenteurs d'un livre), `rechercher_livre`, `statistiques_catalogue` |
+
+**Sécurité par minimisation des données** : les outils du personnel ne sont **jamais** proposés à un adhérent
+(c'est vérifié par un test) ; un adhérent ne peut donc pas obtenir les données d'un autre, même en insistant.
+
+Pour le bibliothécaire, la page montre des suggestions adaptées, et le bouton « Parler au bibliothécaire »
+n'apparaît pas. L'assistant reste **en lecture seule** : il explique, et vous agissez dans les pages
+**Emprunts**, **Demandes** ou **Adhérents**.
+
+### Dans le code
+`src/AI/Agent/AssistantConversationnel.php` (choix du rôle et consignes), `src/AI/Agent/AgentContext.php`
+(tâche `BIBLIOTHECAIRE`), `src/AI/Tools/EmpruntsBibliothequeTool.php`, `RechercheAdherentTool.php`,
+`ActiviteBibliothequeTool.php`.

@@ -1,0 +1,82 @@
+{# « Minou », la mascotte de l'assistant : un petit chat vert d'eau qui lit un livre ouvert.
+   Les couleurs sont les variables --mascotte-* de design-system.css. #}
+<svg class="mascotte-svg" viewBox="228 196 610 640" width="100%" height="100%" aria-hidden="true" focusable="false"
+     stroke="var(--mascotte-trait)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <defs>
+        <clipPath id="mascotte-tete-clip"><ellipse cx="532" cy="418" rx="216" ry="162"/></clipPath>
+    </defs>
+
+    {# L'ombre au sol #}
+    <ellipse cx="538" cy="800" rx="222" ry="32" fill="var(--mascotte-sol)" stroke="none"/>
+
+    {# Les oreilles #}
+    <path d="M340 352 L348 213 Q352 208 358 211 L462 272 Z" fill="var(--mascotte-pelage)"/>
+    <path d="M724 352 L716 213 Q712 208 706 211 L602 272 Z" fill="var(--mascotte-ombre)"/>
+    <path d="M366 322 L366 246 L420 283 Z" fill="var(--mascotte-rose)" stroke="none"/>
+    <path d="M698 322 L698 246 L644 283 Z" fill="var(--mascotte-rose)" stroke="none"/>
+
+    {# La tête : l'ombre grise à droite, le pelage, le museau crème #}
+    <g clip-path="url(#mascotte-tete-clip)" stroke="none">
+        <ellipse cx="532" cy="418" rx="216" ry="162" fill="var(--mascotte-ombre)"/>
+        <ellipse cx="512" cy="418" rx="214" ry="168" fill="var(--mascotte-pelage)"/>
+        <ellipse cx="532" cy="560" rx="186" ry="128" fill="var(--mascotte-creme)"/>
+        <path d="M360 330 Q380 290 420 276" fill="none" stroke="var(--mascotte-creme)" stroke-width="8" opacity=".8"/>
+    </g>
+    <ellipse cx="532" cy="418" rx="216" ry="162" fill="none"/>
+
+    {# Les moustaches #}
+    <g fill="none" stroke-width="4">
+        <path d="M342 404 L382 428"/><path d="M286 436 L388 446"/><path d="M285 468 L388 466"/><path d="M314 493 L384 484"/>
+        <path d="M722 404 L682 428"/><path d="M778 436 L676 446"/><path d="M779 468 L676 466"/><path d="M750 493 L680 484"/>
+    </g>
+
+    {# Les yeux (ils clignent) #}
+    <g class="mascotte-yeux" stroke="none">
+        <circle cx="436" cy="437" r="40" fill="var(--mascotte-trait)"/>
+        <circle cx="627" cy="437" r="40" fill="var(--mascotte-trait)"/>
+        <circle cx="451" cy="424" r="13" fill="var(--mascotte-creme)"/>
+        <circle cx="642" cy="424" r="13" fill="var(--mascotte-creme)"/>
+        <circle cx="440" cy="452" r="5" fill="var(--mascotte-creme)"/>
+        <circle cx="631" cy="452" r="5" fill="var(--mascotte-creme)"/>
+    </g>
+
+    {# Le nez, la bouche, les taches de rousseur #}
+    <ellipse cx="532" cy="462" rx="26" ry="15" fill="var(--mascotte-rose)" stroke-width="4"/>
+    <path d="M532 478 L532 492 M506 497 Q519 512 532 496 Q545 512 558 497" fill="none" stroke-width="4"/>
+    <path d="M522 527 Q532 535 542 527" fill="none" stroke-width="3.5"/>
+    <g fill="var(--mascotte-ombre)" stroke="none">
+        <circle cx="434" cy="494" r="3"/><circle cx="447" cy="491" r="3"/><circle cx="441" cy="503" r="3"/>
+        <circle cx="630" cy="494" r="3"/><circle cx="617" cy="491" r="3"/><circle cx="623" cy="503" r="3"/>
+    </g>
+
+    {# Le livre ouvert : les pages, puis les couvertures et le dos #}
+    <path d="M295 543 Q430 572 530 632 L506 646 Q380 598 262 566 Z" fill="var(--mascotte-page)"/>
+    <path d="M769 543 Q634 572 534 632 L558 646 Q684 598 802 566 Z" fill="var(--mascotte-page)"/>
+    <g fill="none" stroke-width="3" opacity=".5">
+        <path d="M330 568 Q410 585 470 612"/><path d="M734 568 Q654 585 594 612"/>
+    </g>
+    <path d="M257 562 L503 640 L503 820 L301 762 Z" fill="var(--mascotte-livre)"/>
+    <path d="M807 562 L561 640 L561 820 L763 762 Z" fill="var(--mascotte-livre)"/>
+    <path d="M266 568 L503 642" fill="none" stroke="var(--mascotte-pelage)" stroke-width="6"/>
+    <path d="M798 568 L561 642" fill="none" stroke="var(--mascotte-pelage)" stroke-width="6"/>
+    <rect x="503" y="632" width="58" height="190" rx="12" fill="var(--mascotte-livre-fonce)"/>
+    <ellipse cx="532" cy="638" rx="29" ry="10" fill="var(--mascotte-page)"/>
+
+    {# Les pattes qui tiennent le livre #}
+    <ellipse cx="285" cy="650" rx="42" ry="46" fill="var(--mascotte-pelage)"/>
+    <ellipse cx="779" cy="650" rx="42" ry="46" fill="var(--mascotte-pelage)"/>
+    <g fill="none" stroke-width="3.5">
+        <path d="M304 632 L318 640 M306 650 L322 652 M304 668 L318 664"/>
+        <path d="M760 632 L746 640 M758 650 L742 652 M760 668 L746 664"/>
+    </g>
+
+    {# Les pieds, coussinets roses #}
+    <ellipse cx="440" cy="762" rx="42" ry="54" fill="var(--mascotte-pelage)"/>
+    <ellipse cx="624" cy="762" rx="42" ry="54" fill="var(--mascotte-pelage)"/>
+    <ellipse cx="444" cy="784" rx="22" ry="21" fill="var(--mascotte-rose)" stroke="none"/>
+    <ellipse cx="620" cy="784" rx="22" ry="21" fill="var(--mascotte-rose)" stroke="none"/>
+    <g fill="none" stroke-width="3.5">
+        <path d="M428 718 L430 738 M444 714 L444 736 M460 718 L458 738"/>
+        <path d="M608 718 L610 738 M624 714 L624 736 M640 718 L638 738"/>
+    </g>
+</svg>

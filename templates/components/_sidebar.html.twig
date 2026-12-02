@@ -2,9 +2,12 @@
   Sidebar de l'application. Seules les routes qui existent sont listées,
   et chaque entrée n'apparaît que pour le rôle qui y a accès (comme avant la refonte).
 #}
+{# Intelligence artificielle : les outils IA à la demande sont réunis dans « Espace IA » ;
+   l'assistant, lui, est la mascotte en bas à droite de chaque page (components/_mascotte.html.twig). #}
 {% set route = app.request.attributes.get('_route') ?? '' %}
 {% set groupes = [
     {label: null, items: [
+        {route: 'app_accueil', prefix: 'app_accueil', icon: 'bi-house', label: 'Accueil', role: null},
         {route: 'app_dashboard', prefix: 'app_dashboard', icon: 'bi-grid-1x2', label: 'Tableau de bord', role: 'ROLE_ADMIN'},
         {route: 'app_livre_crud_index', prefix: 'app_livre_crud', icon: 'bi-book', label: 'Livres', role: null},
         {route: 'app_mes_emprunts', prefix: 'app_mes_emprunts', icon: 'bi-bookmark', label: 'Mes emprunts', role: 'ROLE_USER', hors_admin: true, badge: demandes_reponses_non_vues(), badge_label: 'réponse(s) à vos demandes'},
@@ -22,24 +25,24 @@
     ]},
     {label: 'Intelligence artificielle', items: [
         {route: 'app_agent_index', prefix: 'app_agent', icon: 'bi-stars', label: 'Agent de relance', role: 'ROLE_ADMIN', ai: true},
-        {route: 'app_assistant', prefix: 'app_assistant', icon: 'bi-chat-square-text', label: 'Assistant', role: 'ROLE_USER', ai: true, badge: reponses_non_lues(), badge_label: 'réponse(s) du bibliothécaire non lue(s)'},
+        {route: 'app_ia', prefix: 'app_ia', icon: 'bi-magic', label: 'Espace IA', role: 'ROLE_USER', ai: true},
     ]},
 ] %}
 
 <aside class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="appSidebar" aria-label="Navigation principale">
     <div class="offcanvas-header d-lg-none pb-0">
         <span class="visually-hidden">Menu</span>
-        <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="offcanvas" data-bs-target="#appSidebar" aria-label="Fermer le menu"></button>
+        <button type="button" class="btn-close ms-auto" data-bs-dismiss="offcanvas" data-bs-target="#appSidebar" aria-label="Fermer le menu"></button>
     </div>
     <div class="offcanvas-body">
-        <a class="app-brand" href="{{ path(is_granted('ROLE_ADMIN') ? 'app_dashboard' : 'app_livre_crud_index') }}">
+        <a class="app-brand" href="{{ path(is_granted('ROLE_ADMIN') ? 'app_dashboard' : 'app_accueil') }}">
             <span class="app-brand-mark" aria-hidden="true">
-                {# Le monogramme : trois dos de livres sur une étagère, en Knowledge Blue et Paper Mist. #}
+                {# Le monogramme : trois dos de livres sur une étagère, à l'encre, sur le crème. #}
                 <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
-                    <rect x="3" y="4" width="4" height="14" rx="1" fill="#8CB8C8"/>
-                    <rect x="8.5" y="6" width="4" height="12" rx="1" fill="#D9E5DD"/>
-                    <rect x="14" y="5" width="4" height="13" rx="1" transform="rotate(8 16 11.5)" fill="#A6B8A5"/>
-                    <rect x="2" y="18.5" width="18" height="1.5" rx=".75" fill="#D9E5DD"/>
+                    <rect x="3" y="4" width="4" height="14" rx="1" fill="currentColor"/>
+                    <rect x="8.5" y="6" width="4" height="12" rx="1" fill="currentColor" opacity=".55"/>
+                    <rect x="14" y="5" width="4" height="13" rx="1" transform="rotate(8 16 11.5)" fill="currentColor" opacity=".8"/>
+                    <rect x="2" y="18.5" width="18" height="1.5" rx=".75" fill="currentColor" opacity=".4"/>
                 </svg>
             </span>
             <span class="app-brand-name">

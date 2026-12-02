@@ -34,7 +34,7 @@ final class StatistiquesCatalogueTool implements AgentToolInterface
 
     public function taches(): array
     {
-        return [AgentContext::ASSISTANT];
+        return [AgentContext::ASSISTANT, AgentContext::BIBLIOTHECAIRE];
     }
 
     public function executer(AgentContext $contexte, array $arguments): array

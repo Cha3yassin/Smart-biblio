@@ -83,10 +83,11 @@ class MessagerieBibliothecaireTest extends WebTestCase
         self::assertFalse($conversation->isAttenteBibliothecaire());
         self::assertTrue($conversation->isReponseNonLue());
 
-        // 4. L'adhérent est notifié, puis lit la réponse dans le même chat.
+        // 4. L'adhérent est notifié (pastille sur la mascotte), puis lit la réponse dans le même chat.
         $this->client->loginUser($this->adherent);
+        $this->client->request('GET', '/mes-emprunts');
+        self::assertSelectorTextContains('#mascotte .mascotte-badge', '1');
         $this->client->request('GET', '/assistant');
-        self::assertSelectorExists('.app-nav-badge');
         self::assertSelectorTextContains('.chat-history', 'Nouveau');
 
         $this->client->request('GET', $url);

@@ -1,0 +1,136 @@
+/*
+ * Vitrine : le hero. Crème en haut, sauge en bas, une grande vague entre les deux ;
+ * le grand titre serif, et le livre ouvert posé dessus, à cheval sur la vague.
+ */
+
+.v-hero {
+    position: relative;
+    padding: clamp(56px, 8vw, 112px) 0 clamp(56px, 6vw, 88px);
+    background: linear-gradient(165deg, var(--v-cream) 0%, var(--v-cream-deep) 100%);
+}
+
+.v-hero-vague {
+    position: absolute;
+    inset: 0 0 -2px;            /* 2 px de plus en bas : pas de liseré clair entre le hero et la suite */
+    width: 100%;
+    height: calc(100% + 2px);
+}
+
+/* La scène : le titre sur toute la largeur, puis texte · livre · texte. */
+.v-hero-scene {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 1.7fr) 1fr;
+    grid-template-areas:
+        "titre  titre titre"
+        "gauche livre droite";
+    align-items: end;
+    padding: 0 clamp(20px, 7vw, 120px);
+}
+
+.v-hero-titre {
+    grid-area: titre;
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: clamp(54px, 9.4vw, 146px);
+    line-height: 0.95;
+    letter-spacing: -0.025em;
+    text-align: center;
+    color: var(--v-ink);
+    text-wrap: balance;
+}
+
+/* Le livre déborde des deux côtés de sa colonne, et ses pages remontent sur le bas du titre. */
+.v-hero-livre {
+    grid-area: livre;
+    position: relative;
+    z-index: 2;
+    width: 114%;
+    max-width: none;
+    height: auto;
+    margin-left: -7%;
+    margin-top: calc(-1 * clamp(6px, 1.2vw, 18px));   /* les pages touchent le bas des lettres sans cacher le titre */
+    filter:
+        drop-shadow(0 34px 24px rgba(44, 58, 53, 0.34))
+        drop-shadow(0 8px 6px rgba(44, 58, 53, 0.28))
+        sepia(0.12) saturate(0.85);
+}
+
+.v-hero-texte {
+    position: relative;
+    z-index: 3;
+    margin: 0 0 -1.2em;
+    max-width: 19em;
+    font-size: clamp(16px, 1.42vw, 21px);
+    line-height: 1.62;
+    color: var(--v-ink);
+}
+
+.v-hero-texte strong { font-weight: 700; }
+/* Les textes s'arrêtent avant le livre, qui déborde un peu sur leurs colonnes. */
+.v-hero-gauche { grid-area: gauche; padding-right: 2.2em; }
+.v-hero-droite { grid-area: droite; justify-self: end; text-align: right; padding-left: 2.2em; }
+
+.v-hero-lien {
+    display: inline-block;
+    margin-top: 10px;
+    color: var(--v-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+}
+
+.v-hero-lien::after { content: " →"; }
+
+/* ---------- Les dessins au trait ---------- */
+
+.v-deco { display: block; color: var(--v-stroke); pointer-events: none; }
+
+.v-hero-etoiles {
+    position: absolute;
+    top: clamp(40px, 7vw, 90px);
+    left: clamp(16px, 6vw, 92px);
+    width: clamp(84px, 14vw, 210px);
+    height: auto;
+}
+
+.v-hero-eclat {
+    position: absolute;
+    top: clamp(70px, 11vw, 160px);
+    left: 66%;
+    width: clamp(30px, 3.4vw, 50px);
+    height: auto;
+}
+
+.v-hero-fleche {
+    position: absolute;
+    right: clamp(8px, 2vw, 32px);
+    bottom: -64px;
+    width: clamp(34px, 3.6vw, 52px);
+    height: auto;
+    color: var(--v-ink);
+}
+
+/* ---------- Tablette ---------- */
+
+@media (max-width: 1199.98px) {
+    .v-hero-scene { grid-template-columns: 1fr 1fr; grid-template-areas: "titre titre" "livre livre" "gauche droite"; row-gap: 28px; }
+    .v-hero-livre { width: min(100%, 760px); margin-left: 0; justify-self: center; }
+    .v-hero-texte { margin: 0; padding: 0; }
+    .v-hero-fleche { display: none; }
+}
+
+/* ---------- Téléphone : tout s'empile, le livre reste grand ---------- */
+
+@media (max-width: 575.98px) {
+    .v-hero { padding-top: 72px; }
+    .v-hero-scene { grid-template-columns: 1fr; grid-template-areas: "titre" "livre" "gauche" "droite"; row-gap: 20px; padding: 0 16px; }
+    .v-hero-titre { font-size: clamp(46px, 14vw, 64px); }
+    .v-hero-livre { width: 112%; margin-left: -6%; margin-top: -14px; }
+    .v-hero-texte, .v-hero-droite { max-width: none; justify-self: stretch; text-align: left; }
+    .v-hero-etoiles { top: 14px; left: 12px; width: 64px; }
+    .v-hero-eclat { top: 40px; left: auto; right: 18px; width: 28px; }
+}

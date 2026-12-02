@@ -51,6 +51,10 @@
                 </main>
             </div>
         </div>
+        {# La mascotte de l'assistant, partout sauf sur la page de l'assistant lui-même. #}
+        {% if app.user and not ((app.request.attributes.get('_route') ?? '') starts with 'app_assistant') %}
+            {{ include('components/_mascotte.html.twig') }}
+        {% endif %}
         {% block page_scripts %}{% endblock %}
     </body>
 </html>

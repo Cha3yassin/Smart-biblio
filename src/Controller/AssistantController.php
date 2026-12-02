@@ -25,6 +25,8 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  *  - la première question crée la discussion, puis on continue sur /assistant/{id} ;
  *  - les discussions précédentes restent dans l'historique et se rouvrent d'un clic.
  *
+ * L'assistant s'ouvre surtout depuis la mascotte flottante, présente sur chaque page (mode « ?w=1 »).
+ *
  * L'adhérent peut aussi « Parler au bibliothécaire » : ses messages vont alors à un humain,
  * qui répond dans la même discussion (voir MessagerieBibliothecaire).
  */
@@ -58,10 +60,10 @@ final class AssistantController extends AbstractController
     public function demanderNouvelle(Request $request, #[CurrentUser] User $user): Response
     {
         if (!$this->isCsrfTokenValid('parler-bibliothecaire', $request->getPayload()->getString('_token'))) {
-            return $this->redirectToRoute('app_assistant', [], Response::HTTP_SEE_OTHER);
+            return $this->redirectToRoute('app_assistant', $this->mode($request), Response::HTTP_SEE_OTHER);
         }
 
-        return $this->versLaDiscussion($this->messagerie->demander($user));
+        return $this->versLaDiscussion($this->messagerie->demander($user), $request);
     }
 
     /** « Parler au bibliothécaire » dans une discussion en cours (le bibliothécaire voit aussi ce qui précède). */
@@ -73,7 +75,7 @@ final class AssistantController extends AbstractController
             $this->messagerie->demander($user, $conversation);
         }
 
-        return $this->versLaDiscussion($conversation);
+        return $this->versLaDiscussion($conversation, $request);
     }
 
     #[Route('/assistant/{id}/assistant-ia', name: 'app_assistant_retour_ia', requirements: ['id' => '\d+'], methods: ['POST'])]
@@ -84,7 +86,7 @@ final class AssistantController extends AbstractController
             $this->messagerie->revenirALAssistant($conversation);
         }
 
-        return $this->versLaDiscussion($conversation);
+        return $this->versLaDiscussion($conversation, $request);
     }
 
     /** Petite requête de la page toutes les quelques secondes : y a-t-il un nouveau message ? */
@@ -106,7 +108,7 @@ final class AssistantController extends AbstractController
             $this->addFlash('success', 'Discussion supprimée.');
         }
 
-        return $this->redirectToRoute('app_assistant', [], Response::HTTP_SEE_OTHER);
+        return $this->redirectToRoute('app_assistant', $this->mode($request), Response::HTTP_SEE_OTHER);
     }
 
     private function discussion(Request $request, User $user, ?Conversation $conversation): Response
@@ -128,7 +130,9 @@ final class AssistantController extends AbstractController
                 }
             }
 
-            return $conversation ? $this->versLaDiscussion($conversation) : $this->redirect($this->generateUrl('app_assistant').'#fin', Response::HTTP_SEE_OTHER);
+            return $conversation
+                ? $this->versLaDiscussion($conversation, $request)
+                : $this->redirect($this->generateUrl('app_assistant', $this->mode($request)).'#fin', Response::HTTP_SEE_OTHER);
         }
 
         if ($conversation) {
@@ -140,12 +144,24 @@ final class AssistantController extends AbstractController
             'messages' => $conversation ? $this->messages->findDeLaConversation($conversation) : [],
             'discussions' => $this->discussions->findPourAdherent($user),
             'form' => $form,
+            'widget' => [] !== $this->mode($request),
         ]);
     }
 
-    private function versLaDiscussion(Conversation $conversation): Response
+    private function versLaDiscussion(Conversation $conversation, Request $request): Response
     {
-        return $this->redirect($this->generateUrl('app_assistant_conversation', ['id' => $conversation->getId()]).'#fin', Response::HTTP_SEE_OTHER);
+        $url = $this->generateUrl('app_assistant_conversation', ['id' => $conversation->getId()] + $this->mode($request));
+
+        return $this->redirect($url.'#fin', Response::HTTP_SEE_OTHER);
+    }
+
+    /**
+     * « ?w=1 » : l'assistant est affiché dans la fenêtre de la mascotte (sans menu ni en-tête).
+     * Le paramètre suit toutes les redirections pour rester dans ce mode.
+     */
+    private function mode(Request $request): array
+    {
+        return $request->query->getBoolean('w') ? ['w' => 1] : [];
     }
 
     /** Une discussion d'un autre adhérent n'existe pas pour vous (404, pas 403 : on ne révèle rien). */
