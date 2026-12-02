@@ -15,10 +15,6 @@ const CIBLES = [
     '.v-etagere > *',
     '.v-rayons > *',
     '.v-assortiment-pied',
-    '.catalog-grid > *',
-    '.stat-strip',
-    '.app-grid > [class*="col"]',
-    '.reco-card',
 ].join(', ');
 
 const mouvementsReduits = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;

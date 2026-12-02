@@ -13,6 +13,8 @@ import './styles/pages.css';
 import './styles/catalog.css';
 import './styles/chat.css';
 import './styles/mascotte.css';
+// L'application en « cadre et feuille » : après les composants, avant la vitrine.
+import './styles/app-sheet.css';
 // La vitrine (page d'accueil) : en-tête horizontal, hero crème et sauge, sections.
 import './styles/vitrine-header.css';
 import './styles/vitrine-hero.css';

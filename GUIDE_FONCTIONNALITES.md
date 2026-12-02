@@ -534,12 +534,14 @@ Dans le code : `src/AI/Llm/OpenRouterClient.php`, `src/AI/Llm/LlmClientInterface
 
 ## 16. L'interface
 
-- Design **« librairie »** sur **Bootstrap 5.3**, le même que la page d'accueil : fond crème, menu sauge,
-  encre vert sombre, titres en serif (Playfair Display), texte en Inter, boutons et onglets en capsule ;
-  l'IA en brun cuivré discret ; icônes Bootstrap Icons. Toutes les couleurs sont des variables de `design-system.css`.
-- **Animations** discrètes : sur l'accueil, le livre ouvert tourne ses pages toutes les quelques secondes,
-  les étoiles scintillent, les chiffres défilent et les sections apparaissent au défilement ; dans
-  l'application, chaque page arrive en fondu et les cartes se soulèvent au survol. Désactivées si
+- Design sur **Bootstrap 5.3**. L'accueil est une vitrine crème et sauge ; l'application est en
+  **« cadre et feuille »** : menu et barre du haut sur un même fond gris-sauge, le contenu sur une feuille claire
+  (filet fin, sans ombre). Titre de l'écran en serif (Playfair Display), le reste en Inter ; une seule action
+  principale par écran, à l'encre ; onglets soulignés ; l'IA en brun cuivré discret ; icônes Bootstrap Icons.
+  Toutes les couleurs sont des variables de `design-system.css`.
+- **Animations** discrètes : sur l'accueil, le livre ouvert flotte doucement, les étoiles scintillent,
+  les chiffres défilent et les sections apparaissent au défilement ; dans l'application, pas d'entrée animée
+  (ce sont des écrans de travail), seulement des réponses au survol et au clic. Désactivées si
   l'ordinateur ou le téléphone est réglé sur « réduire les animations ».
 - Menu de gauche selon le rôle, barre du haut avec recherche rapide de livres, cloche et compte.
 - Composants réutilisables : **onglets**, **pagination** (« 11–20 sur 34 »), statuts colorés, étagère, chiffres clés.

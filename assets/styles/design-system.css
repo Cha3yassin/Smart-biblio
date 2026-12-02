@@ -12,7 +12,7 @@
     --color-paper-mist: #E3E2CC;
     --color-knowledge-blue: #A4AE8A;   /* nom historique : c est désormais la sauge de la marque */
     --color-library-teal: #3E5346;     /* vert d encre profond : onglet actif, pagination, liens forts */
-    --color-ivory-paper: #EFE7D7;      /* le fond crème de toutes les pages */
+    --color-ivory-paper: #ECEADF;      /* le cadre de l'application : un gris-sauge pierre, peu saturé */
     --color-ink-blue: #2C3A35;         /* l encre des textes et des titres */
     --color-sage: #A4AE8A;
 
@@ -32,12 +32,14 @@
 
     /* ---- Rôles de surface ---- */
     --surface-main: var(--color-ivory-paper);
-    --surface-card: #F8F3EA;                         /* le papier des cartes, posé sur le crème */
-    --surface-glass: rgba(248, 243, 234, 0.78);
+    --surface-sheet: #FBFAF5;                        /* la feuille de travail posée dans le cadre */
+    --surface-card: #FBFAF5;                         /* les cartes ont la couleur de la feuille : un filet les sépare */
+    --surface-glass: #FBFAF5;                        /* plus de verre : les menus sont opaques */
     --surface-solid: #FFFDF8;
-    --surface-sunken: rgba(164, 174, 138, 0.14);     /* puits sauge dans une carte */
-    --border-glass: rgba(44, 58, 53, 0.07);
-    --border-soft: rgba(44, 58, 53, 0.09);           /* séparation de lignes */
+    --surface-sunken: #F2F0E8;                       /* un cran sous la feuille : puits, survols */
+    --surface-active: #E0DED2;                       /* la ligne active du menu, un gris neutre */
+    --border-glass: #E3E0D4;                         /* le bord des cartes et de la feuille (1,2:1) */
+    --border-soft: #ECE9DF;                          /* séparation de lignes */
     --border-control: rgba(44, 58, 53, 0.22);        /* champs et contrôles */
 
     /* ---- Texte (chaque niveau ≥ 4,5:1 sur le crème) ---- */
@@ -63,16 +65,17 @@
     --glass-blur: 12px;
 
     /* ---- Formes : cartes très arrondies, boutons en capsule, comme la vitrine ---- */
-    --radius-card: 24px;
-    --radius-modal: 24px;
+    --radius-card: 12px;
+    --radius-modal: 16px;
+    --radius-sheet: 16px;
     --radius-button: 999px;
-    --radius-input: 14px;
-    --radius-inner: 14px;   /* éléments imbriqués dans une carte */
+    --radius-input: 8px;
+    --radius-inner: 8px;   /* éléments imbriqués dans une carte */
     --radius-chip: 999px;
 
     /* ---- Ombres : douces et chaudes ---- */
-    --shadow-card: 0 14px 32px -22px rgba(44, 58, 53, 0.5), 0 1px 0 rgba(255, 255, 255, 0.6) inset;
-    --shadow-float: 0 22px 48px -20px rgba(44, 58, 53, 0.45);
+    --shadow-card: none;                             /* les cartes posées ne flottent pas */
+    --shadow-float: 0 12px 32px -12px rgba(44, 58, 53, 0.22);   /* menus, fenêtres, mascotte */
 
     /* ---- Espacement : base 8 px ---- */
     --space-1: 4px;
@@ -84,8 +87,8 @@
 
     /* ---- Typographie : une seule famille ---- */
     --font-ui: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --fs-title: 34px;     /* h1 de l'écran */
-    --fs-section: 19px;   /* titre de carte */
+    --fs-title: 28px;     /* h1 de l'écran */
+    --fs-section: 16px;   /* titre de carte */
     --fs-stat: 30px;      /* chiffre principal */
     --fs-body: 15px;
     --fs-small: 13px;
@@ -196,8 +199,8 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
     color: var(--text-primary);
 }
 
-/* Les titres des écrans et des cartes : le serif de la vitrine. */
-h1, h2, h3, .h1, .h2, .h3, .page-title, .section-title {
+/* Le serif de la vitrine a un seul rôle dans l'application : le titre de l'écran. */
+h1, .h1, .page-title {
     font-family: var(--font-serif);
     letter-spacing: -0.005em;
 }

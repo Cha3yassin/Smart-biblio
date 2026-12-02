@@ -480,9 +480,11 @@ L'adhérent concerné est **fixé par l'application**, jamais par l'IA.
 
 ## 14. Interface
 
-Design « **librairie** » sur **Bootstrap 5.3**, servi en local par AssetMapper : la même identité que la page d'accueil
-(fond crème, menu et en-tête sauge, encre vert sombre, titres en serif Playfair Display, texte en Inter,
-cartes papier très arrondies, boutons et onglets en capsule).
+Design sur **Bootstrap 5.3**, servi en local par AssetMapper. La page d'accueil est une vitrine crème et sauge
+(titres en serif Playfair Display). L'application est en « **cadre et feuille** » : le menu et la barre du haut
+forment un cadre gris-sauge, le travail est posé sur une feuille claire (filet de 1 px, coins de 16 px, sans ombre) ;
+titre de l'écran en Playfair, tout le reste en Inter ; action principale à l'encre, onglets soulignés,
+cartes séparées par un filet, chiffres tabulaires.
 
 **Animations** (`assets/styles/animations.css`, `assets/js/animations.js`) : entrée du hero, livre qui respire et
 **pages qui tournent** comme sous la main d'un lecteur, dessins au trait qui se tracent, chiffres qui défilent,
@@ -497,6 +499,8 @@ de réduire les animations (`prefers-reduced-motion`) ; sans JavaScript, tout re
 | `assets/styles/catalog.css` | Cartes du catalogue : couvertures de livres, rayons des catégories, fiches auteurs et éditeurs |
 | `assets/styles/chat.css` | Assistant et messagerie : fil de discussion, saisie, historique |
 | `assets/styles/mascotte.css` | La mascotte « Minou » et sa petite fenêtre (assistant en mode fenêtre) |
+| `assets/styles/app-sheet.css` | L'application en « cadre et feuille » : menu, barre du haut, feuille, boutons, onglets, tableaux |
+| `assets/styles/animations.css`, `assets/js/animations.js` | Animations de la vitrine et réponses au survol (désactivées si l'on réduit les animations) |
 | `assets/styles/pages.css` | Réglages propres à une page (agent, demandes…) |
 | `assets/js/charts.js` | Graphiques SVG sans dépendance |
 | `assets/js/mascotte.js` | Ouvrir / réduire la fenêtre de la mascotte, garder la discussion d'une page à l'autre |

@@ -80,21 +80,10 @@
     .v-rayon:hover .v-rayon-pile .book-cover:nth-child(2) { transform: translateY(-8px); }
     .v-rayon-pile .book-cover { transition: transform 0.4s var(--anim-ease-ressort); }
 
-    /* ---------- Application : chaque page arrive en fondu ---------- */
+    /* ---------- Application : pas d'entrée animée sur un écran de travail, seulement des réponses au geste ---------- */
 
-    .app-content > * { animation: anim-apparait 0.5s var(--anim-ease) both; }
-    .app-content > *:nth-child(2) { animation-delay: 0.06s; }
-    .app-content > *:nth-child(3) { animation-delay: 0.12s; }
-    .app-content > *:nth-child(n + 4) { animation-delay: 0.18s; }
-
-    /* Les cartes se soulèvent au survol quand elles mènent quelque part. */
-    .book-card,
-    .collection-card,
-    .reco-card {
-        transition: transform 0.3s var(--anim-ease), box-shadow 0.3s var(--anim-ease);
-    }
-    .book-card:hover,
-    .collection-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-float); }
+    /* Les cartes cliquables : leur bord se renforce au survol (app-sheet.css). */
+    .book-card, .collection-card, .reco-card { transition: border-color 0.2s ease; }
 
     /* Les dos de livres d'un rayon se dressent un à un au survol. */
     .collection-spine { transition: transform 0.35s var(--anim-ease-ressort); transform-origin: bottom; }

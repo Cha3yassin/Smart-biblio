@@ -1,0 +1,234 @@
+/*
+ * L'application en « cadre et feuille » (framed sheet).
+ *
+ * Le menu de gauche et la barre du haut forment un seul cadre gris-sauge, sans filet entre eux ;
+ * le travail est posé sur une feuille claire, décalée de 8 px des bords droit et bas, coins de 16 px,
+ * un filet de 1 px et aucune ombre. La couleur de la marque ne reste que sur le logo, le soulignement
+ * de l'onglet actif et les données (étagère des exemplaires, statuts) ; l'action principale est à l'encre.
+ *
+ * Arithmétique (≥ 992 px) : menu 248 px + feuille (100vw − 248 − 8) ; dans la feuille, 32 px de marge
+ * intérieure de chaque côté, contenu plafonné à 1296 px, une seule gouttière de 24 px.
+ * La page d'accueil (vitrine) n'est pas concernée : toutes ses règles sont en .v-.
+ */
+
+:root {
+    --sidebar-width: 248px;
+    --topbar-height: 56px;
+    --sheet-inset: 8px;
+    --sheet-padding: 32px;
+}
+
+/* ---------- Le cadre : menu et barre du haut sur le même fond ---------- */
+
+body:has(.app-shell) { background: var(--surface-main); }
+
+.app-sidebar {
+    --sb-ink: var(--text-primary);
+    --sb-muted: var(--text-secondary);
+    --sb-hover: var(--surface-sunken);
+    --sb-active: var(--surface-active);
+    --bs-offcanvas-bg: var(--surface-main);
+    background: var(--surface-main);
+}
+
+@media (min-width: 992px) {
+    .app-sidebar.offcanvas-lg {
+        background-color: var(--surface-main) !important;
+        box-shadow: none;
+    }
+}
+
+.app-brand-mark { background: var(--surface-sheet); border: 1px solid var(--border-glass); }
+.app-brand-name { font-size: 19px; }
+
+/* Groupes du menu : un libellé gris en casse normale, pas de capitales espacées. */
+.app-nav-label {
+    padding-top: 20px;
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text-secondary);
+}
+
+.app-nav-link {
+    min-height: 36px;
+    border-radius: var(--radius-inner);
+    color: var(--text-primary);
+    font-size: 14px;
+}
+
+.app-nav-link .bi { color: var(--text-secondary); font-size: 16px; }
+.app-nav-link:hover { background: var(--sb-hover); color: var(--text-primary); }
+
+/* Actif : une pastille grise neutre ; le libellé ne change pas de couleur. */
+.app-nav-link.active { background: var(--sb-active); box-shadow: none; font-weight: 600; }
+.app-nav-link.active .bi { color: var(--text-primary); }
+.app-nav-link.is-ai .bi { color: var(--text-secondary); }
+.app-nav-link.is-ai.active .bi { color: var(--text-primary); }
+
+.app-sidebar-foot { border-top: 0; color: var(--text-secondary); }
+
+/* La barre du haut : sur le fond du cadre, sans filet ni flou. */
+.app-topbar {
+    height: var(--topbar-height);
+    padding: 0 calc(var(--sheet-padding) + var(--sheet-inset)) 0 var(--sheet-padding);
+    background: var(--surface-main);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-bottom: 0;
+}
+
+.app-search .form-control { height: 36px; background: var(--surface-sheet); }
+.app-user-btn:hover, .app-user-btn[aria-expanded="true"] { background: var(--surface-active); }
+.app-avatar { background: var(--surface-active); color: var(--text-primary); }
+
+/* ---------- La feuille ---------- */
+
+.app-content {
+    max-width: none;
+    min-height: calc(100vh - var(--topbar-height) - var(--sheet-inset));
+    margin: 0 var(--sheet-inset) var(--sheet-inset) 0;
+    padding: 28px var(--sheet-padding) 32px;
+    background: var(--surface-sheet);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-sheet);
+}
+
+/* Le contenu reste lisible sur un très grand écran ; la feuille, elle, va jusqu'au bord. */
+.app-content > * { max-width: 1296px; }
+
+.page-head { margin-bottom: 24px; align-items: flex-end; }
+.page-title { font-weight: 600; letter-spacing: -0.01em; }
+.page-subtitle { margin-top: 4px; font-size: 14px; }
+.app-footer { margin-top: 48px; }
+
+/* ---------- Titres des cartes : le texte de l'interface, pas le serif ---------- */
+
+.app-content h2, .app-content h3, .app-content .h2, .app-content .h3,
+.section-title {
+    font-family: var(--font-ui);
+    letter-spacing: -0.005em;
+}
+
+.card-header { padding-top: 16px; padding-bottom: 14px; }
+
+/* ---------- Cartes : un filet, pas d'ombre ---------- */
+
+.card, .surface, .stat-strip { box-shadow: none; }
+
+.book-card, .collection-card, .reco-card { box-shadow: none; }
+
+.book-card:hover,
+.collection-card:hover {
+    transform: none;
+    box-shadow: none;
+    border-color: var(--border-control);
+}
+
+/* Les couvertures restent des objets posés : une ombre courte, sous 8 % de noir au repos. */
+.book-cover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06), 0 2px 6px rgba(44, 58, 53, 0.12); }
+
+/* ---------- Boutons : l'action principale à l'encre, une seule par écran ---------- */
+
+.btn { --bs-btn-font-weight: 500; box-shadow: none; }
+
+.btn-primary {
+    --bs-btn-color: var(--surface-sheet);
+    --bs-btn-bg: var(--color-ink-blue);
+    --bs-btn-border-color: var(--color-ink-blue);
+    --bs-btn-hover-color: var(--surface-sheet);
+    --bs-btn-hover-bg: var(--color-library-teal);
+    --bs-btn-hover-border-color: var(--color-library-teal);
+    --bs-btn-active-color: var(--surface-sheet);
+    --bs-btn-active-bg: var(--color-library-teal);
+    --bs-btn-active-border-color: var(--color-library-teal);
+    --bs-btn-disabled-color: var(--surface-sheet);
+    --bs-btn-disabled-bg: var(--text-secondary);
+    --bs-btn-disabled-border-color: var(--text-secondary);
+}
+
+.btn-secondary,
+.btn-outline-secondary,
+.btn-light {
+    --bs-btn-bg: transparent;
+    --bs-btn-hover-bg: var(--surface-sunken);
+    --bs-btn-hover-border-color: var(--border-control);
+    --bs-btn-active-bg: var(--surface-active);
+}
+
+/* ---------- Onglets : un soulignement de 2 px à l'encre, sur un filet ---------- */
+
+.app-tabs {
+    gap: 24px;
+    padding: 0;
+    border-bottom: 1px solid var(--border-glass);
+}
+
+.app-tab {
+    padding: 10px 0;
+    margin-bottom: -1px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.app-tab:hover { background: none; color: var(--text-primary); }
+
+.app-tab.is-active {
+    background: none;
+    border-color: transparent;
+    border-bottom-color: var(--color-ink-blue);
+    box-shadow: none;
+    color: var(--text-primary);
+}
+
+.table-pagination .page-item.active .page-link {
+    background: var(--color-ink-blue);
+    border-color: var(--color-ink-blue);
+    color: var(--surface-sheet);
+}
+
+/* ---------- Tableaux : en-têtes gris en casse normale, chiffres tabulaires ---------- */
+
+.table { --bs-table-bg: transparent; font-variant-numeric: tabular-nums; }
+.table > thead > tr > th { font-size: 12.5px; font-weight: 500; color: var(--text-secondary); background: transparent; }
+
+.shelf-count, .stat-value, .pill, .app-tab-count, .app-nav-count, .page-subtitle { font-variant-numeric: tabular-nums; }
+
+/* ---------- Menus, fenêtres et panneaux IA : opaques, sans flou ---------- */
+
+.glass,
+.dropdown-menu,
+.modal-content,
+.ai-panel {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+.dropdown-menu { --bs-dropdown-bg: var(--surface-sheet); }
+.modal-content { --bs-modal-bg: var(--surface-sheet); }
+.ai-panel { background: var(--ai-glass); box-shadow: none; }
+
+/* ---------- Tablette et téléphone : la feuille devient l'écran ---------- */
+
+@media (max-width: 991.98px) {
+    .app-topbar { padding: 0 16px; }
+    .app-content {
+        min-height: 0;
+        margin: 0;
+        padding: 20px 16px 28px;
+        border: 0;
+        border-top: 1px solid var(--border-glass);
+        border-radius: 0;
+    }
+}
+
+/* Le nom du compte tient sur une ligne ; le fil d’Ariane se raccourcit à sa place. */
+.app-user-btn { white-space: nowrap; flex: none; }
+.app-breadcrumb { flex: 1 1 auto; }
+
+/* Des chiffres de largeur fixe partout dans l’application : dates, ISBN, exemplaires et compteurs s’alignent. */
+.app-shell { font-variant-numeric: tabular-nums; }
