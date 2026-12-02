@@ -70,7 +70,7 @@
 
     /* Les cartes « À la une » : survol actif une fois apparues (animations.js retire alors data-reveal). */
     .v-carte:not([data-reveal]) { transition: transform 0.35s var(--anim-ease), box-shadow 0.35s var(--anim-ease); }
-    .v-carte:not([data-reveal]):hover { transform: translateY(-6px); box-shadow: 0 26px 46px -24px rgba(44, 58, 53, 0.6); }
+    .v-carte:not([data-reveal]):hover { transform: translateY(-6px); box-shadow: 0 16px 30px -22px rgba(44, 58, 53, 0.45); }
     .v-carte-image--livres .book-cover,
     .v-carte-image--livre .book-cover { transition: transform 0.45s var(--anim-ease-ressort); }
     .v-carte:hover .v-carte-image--livres .book-cover:nth-child(1) { transform: rotate(-14deg) translate(-6px, 6px); }

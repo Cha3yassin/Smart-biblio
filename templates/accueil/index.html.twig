@@ -17,13 +17,7 @@
     <section class="v-hero" aria-labelledby="v-titre">
         {# La vague : le crème en haut, la sauge en bas. #}
         <svg class="v-hero-vague" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            <defs>
-                <linearGradient id="v-sauge" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="var(--v-sage)"/>
-                    <stop offset="1" stop-color="var(--v-sage-deep)"/>
-                </linearGradient>
-            </defs>
-            <path d="M0 74 C18 76 34 74 48 64 C62 54 74 40 100 37 L100 100 L0 100 Z" fill="url(#v-sauge)"/>
+            <path d="M0 74 C18 76 34 74 48 64 C62 54 74 40 100 37 L100 100 L0 100 Z" fill="var(--v-sage)"/>
         </svg>
 
         {{ v.etoiles('v-hero-etoiles') }}
@@ -41,7 +35,7 @@
                 <strong><span data-compteur="{{ chiffres.livres }}">{{ chiffres.livres }}</span> livre{{ chiffres.livres > 1 ? 's' }}</strong>
                 et <span data-compteur="{{ chiffres.exemplaires }}">{{ chiffres.exemplaires }}</span> exemplaire{{ chiffres.exemplaires > 1 ? 's' }},
                 rangés en {{ chiffres.categories }} rayon{{ chiffres.categories > 1 ? 's' }}.
-                <strong>Empruntez pour 15 jours</strong> et suivez tout en ligne.
+                <strong>Empruntez pour {{ dureeEmprunt }} jours</strong> et suivez tout en ligne.
             </p>
             <p class="v-hero-texte v-hero-droite">
                 Vous ne savez pas quoi lire ?
@@ -50,6 +44,16 @@
                 <a class="v-hero-lien" href="{{ path(app.user ? 'app_ia' : 'app_login') }}">Trouver mon livre</a>
             </p>
             {{ v.fleche_boucle('v-hero-fleche') }}
+
+            {# Les deux actions de la page : parcourir, puis s'inscrire (ou retrouver ses emprunts). #}
+            <div class="v-hero-actions">
+                <a class="v-bouton" href="{{ path('app_livre_crud_index') }}">Parcourir le catalogue</a>
+                {% if not app.user %}
+                    <a class="v-bouton v-bouton-ligne" href="{{ path('app_register') }}">Créer mon compte</a>
+                {% elseif not is_granted('ROLE_ADMIN') %}
+                    <a class="v-bouton v-bouton-ligne" href="{{ path('app_mes_emprunts') }}">Mes emprunts</a>
+                {% endif %}
+            </div>
         </div>
     </section>
 
@@ -65,7 +69,7 @@
                             {% for l in nouveautes|slice(0, 3)|reverse %}{{ v.couverture(l, 'is-mini') }}{% endfor %}
                         </div>
                         <p class="v-carte-texte">Nouveau au catalogue : « {{ nouveau.titre }} »</p>
-                        <a class="v-carte-bouton" href="{{ path('app_livre_crud_show', {id: nouveau.id}) }}">Voir…<span class="visually-hidden"> {{ nouveau.titre }}</span></a>
+                        <a class="v-carte-bouton" href="{{ path('app_livre_crud_show', {id: nouveau.id}) }}">Voir le livre<span class="visually-hidden"> {{ nouveau.titre }}</span></a>
                     </article>
                 {% endif %}
 
@@ -73,7 +77,7 @@
                     <article class="v-carte">
                         <div class="v-carte-image v-carte-image--livre">{{ v.couverture(populaire.livre, 'is-mini') }}</div>
                         <p class="v-carte-texte">Le plus emprunté : « {{ populaire.livre.titre }} », {{ populaire.emprunts }} fois</p>
-                        <a class="v-carte-bouton" href="{{ path('app_livre_crud_show', {id: populaire.livre.id}) }}">Voir…<span class="visually-hidden"> {{ populaire.livre.titre }}</span></a>
+                        <a class="v-carte-bouton" href="{{ path('app_livre_crud_show', {id: populaire.livre.id}) }}">Voir le livre<span class="visually-hidden"> {{ populaire.livre.titre }}</span></a>
                     </article>
                 {% endif %}
 
@@ -83,14 +87,14 @@
                             {% for l in rayon.apercu|reverse %}{{ v.couverture(l, 'is-mini') }}{% endfor %}
                         </div>
                         <p class="v-carte-texte">Le rayon {{ rayon.nom }} : {{ rayon.livres }} livre{{ rayon.livres > 1 ? 's' }} à découvrir</p>
-                        <a class="v-carte-bouton" href="{{ path('app_livre_crud_index', {categorie: rayon.id}) }}">Voir…<span class="visually-hidden"> le rayon {{ rayon.nom }}</span></a>
+                        <a class="v-carte-bouton" href="{{ path('app_livre_crud_index', {categorie: rayon.id}) }}">Voir le rayon<span class="visually-hidden"> le rayon {{ rayon.nom }}</span></a>
                     </article>
                 {% endif %}
 
                 <article class="v-carte">
                     <div class="v-carte-image v-carte-image--mascotte">{{ include('components/_mascotte_svg.html.twig') }}</div>
                     <p class="v-carte-texte">Décrivez votre envie : l'IA trouve le livre qu'il vous faut</p>
-                    <a class="v-carte-bouton" href="{{ path(app.user ? 'app_ia' : 'app_login') }}">Essayer…</a>
+                    <a class="v-carte-bouton" href="{{ path(app.user ? 'app_ia' : 'app_login') }}">Essayer</a>
                 </article>
 
                 {% if auteur %}
@@ -99,18 +103,48 @@
                             <span>{{ auteur.nom|split(' ')|map(m => m|first)|join('')|slice(0, 2)|upper }}</span>
                         </div>
                         <p class="v-carte-texte">Auteur à l'honneur : {{ auteur.nom }}, {{ auteur.livres }} livre{{ auteur.livres > 1 ? 's' }} chez nous</p>
-                        <a class="v-carte-bouton" href="{{ path('app_livre_crud_index', {auteur: auteur.nom|split(' ')|last}) }}">Voir…<span class="visually-hidden"> les livres de {{ auteur.nom }}</span></a>
+                        <a class="v-carte-bouton" href="{{ path('app_livre_crud_index', {auteur: auteur.nom|split(' ')|last}) }}">Ses livres<span class="visually-hidden"> les livres de {{ auteur.nom }}</span></a>
                     </article>
                 {% endif %}
 
                 <article class="v-carte">
                     <div class="v-carte-image v-carte-image--chiffre" aria-hidden="true"><span data-compteur="{{ chiffres.disponibles }}">{{ chiffres.disponibles }}</span></div>
                     <p class="v-carte-texte">exemplaire{{ chiffres.disponibles > 1 ? 's' }} disponible{{ chiffres.disponibles > 1 ? 's' }} aujourd'hui, prêts à emprunter</p>
-                    <a class="v-carte-bouton" href="{{ path('app_livre_crud_index') }}">Voir…<span class="visually-hidden"> le catalogue</span></a>
+                    <a class="v-carte-bouton" href="{{ path('app_livre_crud_index') }}">Voir tout<span class="visually-hidden"> le catalogue</span></a>
                 </article>
             </div>
 
             <button class="v-rond v-une-suiv" type="button" data-defiler="1" aria-label="Suivant"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </section>
+
+        {# ----------------------------------------------------- Comment emprunter #}
+        {# Le vrai parcours de l'application, dans l'ordre : chercher, demander (le bibliothécaire valide), emprunter. #}
+        <section class="v-emprunter" aria-labelledby="v-emprunter-titre">
+            <div class="v-emprunter-intro">
+                <h2 class="v-titre-moyen" id="v-emprunter-titre">Emprunter, sans passer au guichet</h2>
+                <p>Tout se fait en ligne, du choix du livre au retour. Chaque demande est validée par le bibliothécaire.</p>
+                <a class="v-bouton" href="{{ path(app.user ? 'app_livre_crud_index' : 'app_register') }}">{{ app.user ? 'Choisir un livre' : 'Créer mon compte' }}</a>
+            </div>
+
+            <ol class="v-etapes">
+                <li class="v-etape">
+                    <h3>Trouvez</h3>
+                    <p>Cherchez par titre, auteur ou rayon. Ou décrivez votre envie : l'IA choisit pour vous dans le vrai catalogue.</p>
+                </li>
+                <li class="v-etape">
+                    <h3>Demandez</h3>
+                    <p>Un clic sur « Demander » depuis la fiche du livre. Le bibliothécaire valide, et la réponse s'affiche dans vos emprunts.</p>
+                </li>
+                <li class="v-etape">
+                    <h3>Gardez-le {{ dureeEmprunt }} jours</h3>
+                    <p>Vos dates de retour sont dans « Mes emprunts ». Si un retour tarde, un rappel vous arrive par e-mail.</p>
+                </li>
+            </ol>
+
+            <p class="v-emprunter-minou">
+                <span class="v-emprunter-minou-image" aria-hidden="true">{{ include('components/_mascotte_svg.html.twig') }}</span>
+                <span>Une question en chemin ? <strong>Minou, l'assistant,</strong> répond en bas à droite de chaque page une fois connecté.</span>
+            </p>
         </section>
 
         {# ---------------------------------------------------------- Assortiment #}

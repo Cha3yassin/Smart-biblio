@@ -534,7 +534,7 @@ Dans le code : `src/AI/Llm/OpenRouterClient.php`, `src/AI/Llm/LlmClientInterface
 
 ## 16. L'interface
 
-- Design sur **Bootstrap 5.3**. L'accueil est une vitrine crème et sauge ; l'application est en
+- Design sur **Bootstrap 5.3**. L'accueil est une vitrine crème et sauge (aplats, deux boutons dans le hero, la section « Emprunter » qui décrit le vrai parcours chercher → demander → garder N jours, et un pied de page avec les liens) ; l'application est en
   **« cadre et feuille »** : menu et barre du haut sur un même fond gris-sauge, le contenu sur une feuille claire
   (filet fin, sans ombre). Titre de l'écran en serif (Playfair Display), le reste en Inter ; une seule action
   principale par écran, à l'encre ; onglets soulignés ; l'IA en brun cuivré discret ; icônes Bootstrap Icons.

@@ -32,9 +32,22 @@
 
             {% block footer %}
                 <footer class="v-footer">
-                    <span class="v-logo v-logo-sm">Smart Library<span class="v-point">.</span></span>
-                    <span>Bibliothèque universitaire · IA</span>
-                    <span class="v-footer-credit">Photo du livre ouvert : « Free old open book isolated », CC0, via rawpixel.</span>
+                    <div class="v-footer-marque">
+                        <a class="v-logo" href="{{ path('app_accueil') }}">Smart Library<span class="v-point">.</span></a>
+                        <p>La bibliothèque universitaire en ligne : le catalogue, vos emprunts et un assistant IA.</p>
+                    </div>
+                    <nav class="v-footer-liens" aria-label="Liens du pied de page">
+                        <a href="{{ path('app_livre_crud_index') }}">Catalogue</a>
+                        {% if app.user %}
+                            <a href="{{ path('app_categorie_index') }}">Catégories</a>
+                            <a href="{{ path('app_ia') }}">Espace IA</a>
+                            {% if not is_granted('ROLE_ADMIN') %}<a href="{{ path('app_mes_emprunts') }}">Mes emprunts</a>{% endif %}
+                        {% else %}
+                            <a href="{{ path('app_login') }}">Connexion</a>
+                            <a href="{{ path('app_register') }}">Créer un compte</a>
+                        {% endif %}
+                    </nav>
+                    <p class="v-footer-credit">Photo du livre ouvert : « Free old open book isolated », CC0, via rawpixel.</p>
                 </footer>
             {% endblock %}
         </div>

@@ -7,8 +7,8 @@
 /* Couleurs de couverture, choisies par catégorie (id % 7). Toutes gardent un texte blanc lisible. */
 .cover-0 { --cover: #294C55; }   /* Deep Library Teal */
 .cover-1 { --cover: #54856B; }   /* vert */
-.cover-2 { --cover: #4F7891; }   /* bleu info foncé */
-.cover-3 { --cover: #6E5F96; }   /* violet */
+.cover-2 { --cover: #46707A; }   /* bleu-vert, proche du teal de la marque */
+.cover-3 { --cover: #6F6A4A; }   /* olive (le violet sortait de la palette sauge) */
 .cover-4 { --cover: #A2752D; }   /* ocre */
 .cover-5 { --cover: #A3554F; }   /* brique */
 .cover-6 { --cover: #243746; }   /* Ink Blue */

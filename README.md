@@ -197,7 +197,7 @@ Ces comptes ne servent qu'en local.
 | Catalogue des livres (cartes, recherche, fiche, bouton « Demander ») | `/livre` | Tous (ajout et modification : bibliothécaire) |
 | Catégories (consultation) | `/categorie`, `/categorie/{id}` | Adhérent connecté |
 | Auteurs, éditeurs ; créer, modifier, supprimer une catégorie | `/auteur`, `/editeur`, `/categorie/new`, `/categorie/{id}/edit` | Bibliothécaire |
-| **Accueil « vitrine »** (hero crème et sauge, livre ouvert, à la une, assortiment) | `/accueil` | Tout le monde, visiteurs compris |
+| **Accueil « vitrine »** (hero crème et sauge, livre ouvert, deux actions, à la une, « Emprunter » en trois étapes, assortiment, pied de page à liens) | `/accueil` | Tout le monde, visiteurs compris |
 | Adhérents et leur historique | `/adherent` | Bibliothécaire |
 | Emprunts (onglets, filtres, décision de l'IA, retour) | `/emprunt` | Bibliothécaire |
 | **Demandes d'emprunt** (accepter, refuser) | `/demandes` | Bibliothécaire |
@@ -507,7 +507,7 @@ de réduire les animations (`prefers-reduced-motion`) ; sans JavaScript, tout re
 | `templates/layouts/app.html.twig` | Le gabarit commun (inclut la mascotte) |
 | `templates/layouts/vitrine.html.twig` | Le gabarit de la page d'accueil : en-tête horizontal, page arrondie sur fond vert tendre |
 | `templates/accueil/`, `templates/components/vitrine/` | La page d'accueil, son en-tête, la couverture et les dessins au trait (macros) |
-| `assets/styles/vitrine-*.css` | Accueil : en-tête, hero (vague, grand titre serif Playfair Display, livre ouvert), cartes « À la une », assortiment |
+| `assets/styles/vitrine-*.css` | Accueil : en-tête, hero (vague, grand titre serif Playfair Display, livre ouvert), cartes « À la une », section « Emprunter », assortiment, pied de page. Aplats sans dégradé, ombres légères |
 | `assets/images/livre-ouvert.webp` | Photo du livre ouvert (« Free old open book isolated », CC0, via rawpixel), détourée ; source dans `credits.json` |
 | `templates/layouts/widget.html.twig` | Le gabarit de la fenêtre de la mascotte (l'assistant seul, sans menu) |
 | `templates/components/` | Barre latérale, barre du haut, mascotte, macros (`statut`, `etagere`, `stat`, `avatar`, `pagination`) |

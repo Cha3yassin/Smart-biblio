@@ -6,7 +6,7 @@
 .v-hero {
     position: relative;
     padding: clamp(56px, 8vw, 112px) 0 clamp(56px, 6vw, 88px);
-    background: linear-gradient(165deg, var(--v-cream) 0%, var(--v-cream-deep) 100%);
+    background: var(--v-cream);
 }
 
 .v-hero-vague {
@@ -139,4 +139,13 @@
     .v-hero-texte, .v-hero-droite { max-width: none; justify-self: stretch; text-align: left; }
     .v-hero-etoiles { top: 14px; left: 12px; width: 64px; }
     .v-hero-eclat { top: 40px; left: auto; right: 18px; width: 28px; }
+}
+
+/* ---------- Les deux actions du hero ---------- */
+
+.v-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+
+@media (max-width: 575.98px) {
+    .v-hero-actions { justify-content: flex-start; }
+    .v-hero-actions .v-bouton { flex: 1 1 auto; }
 }

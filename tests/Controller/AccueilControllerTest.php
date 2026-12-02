@@ -55,4 +55,34 @@ class AccueilControllerTest extends WebTestCase
         self::assertSelectorExists('.v-header a[href="/mes-emprunts"]');
         self::assertSelectorExists('#mascotte');
     }
+
+    public function testLaVitrineExpliqueCommentEmprunterEtDonneDeuxActions(): void
+    {
+        $client = static::createClient();
+        $duree = static::getContainer()->getParameter('app.emprunt.duree_jours');
+
+        $client->request('GET', '/accueil');
+
+        self::assertResponseIsSuccessful();
+        // La durée affichée est le vrai paramètre de l'application, pas un chiffre écrit en dur.
+        self::assertSelectorTextContains('.v-hero-gauche', "Empruntez pour {$duree} jours");
+        self::assertSelectorTextContains('.v-emprunter', "Gardez-le {$duree} jours");
+        self::assertCount(3, $client->getCrawler()->filter('.v-etapes > li'));
+        // Un visiteur : parcourir le catalogue, ou créer son compte.
+        self::assertSelectorExists('.v-hero-actions a[href="/livre"]');
+        self::assertSelectorExists('.v-hero-actions a[href="/register"]');
+        self::assertSelectorExists('.v-footer a[href="/login"]');
+    }
+
+    public function testUnAdherentRetrouveSesEmpruntsDepuisLeHero(): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->creerUtilisateur());
+
+        $client->request('GET', '/accueil');
+
+        self::assertSelectorExists('.v-hero-actions a[href="/mes-emprunts"]');
+        self::assertSelectorNotExists('.v-hero-actions a[href="/register"]');
+        self::assertSelectorExists('.v-footer a[href="/categorie/"], .v-footer a[href="/categorie"]');
+    }
 }

@@ -9,6 +9,9 @@
 
 const CIBLES = [
     '.v-titre-section',
+    '.v-emprunter-intro',
+    '.v-etapes > *',
+    '.v-emprunter-minou',
     '.v-assortiment-trait',
     '.v-assortiment-griffe',
     '.v-onglets',

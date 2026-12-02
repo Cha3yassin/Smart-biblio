@@ -4,7 +4,7 @@
  */
 
 .v-sauge {
-    background: linear-gradient(180deg, var(--v-sage-deep) 0%, var(--v-sage-darker) 100%);
+    background: var(--v-sage);   /* la suite exacte de la vague du hero */
     padding-bottom: clamp(40px, 6vw, 80px);
 }
 
@@ -14,8 +14,9 @@
 .book-cover.is-mini::after { inset: 4px 4px 4px 8px; }
 .book-cover.is-mini .book-cover-cat,
 .book-cover.is-mini .book-cover-year { display: none; }
-.book-cover.is-mini .book-cover-title { margin-top: 0; font-size: 9.5px; line-height: 1.2; -webkit-line-clamp: 4; }
-.book-cover.is-mini .book-cover-author { font-size: 6.5px; }
+/* Trop petites pour être lues : la couverture reste un objet coloré, le titre est porté par la légende. */
+.book-cover.is-mini .book-cover-title,
+.book-cover.is-mini .book-cover-author { display: none; }
 
 /* ---------- À la une ---------- */
 
@@ -28,7 +29,7 @@
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: calc((100% - 3 * var(--v-gap)) / 4);
-    --v-gap: clamp(18px, 3.4vw, 60px);
+    --v-gap: clamp(16px, 2.4vw, 36px);
     gap: var(--v-gap);
     overflow-x: auto;
     padding: 6px 4px 30px;     /* place pour le bouton qui dépasse sous la carte */
@@ -60,8 +61,7 @@
     padding-top: 14px;
     overflow: hidden;
     border-radius: 18px 18px 8px 8px;
-    background: linear-gradient(160deg, var(--v-sage-soft), var(--v-sage));
-    box-shadow: inset 0 0 18px rgba(44, 58, 53, 0.25);
+    background: var(--v-sage-soft);
 }
 
 /* Les couvertures « en éventail », légèrement penchées et qui se chevauchent. */
@@ -75,7 +75,7 @@
 .v-carte-image--mascotte .mascotte-svg { width: 104px; height: 104px; }
 
 .v-carte-image--monogramme,
-.v-carte-image--chiffre { align-items: center; padding: 0; background: linear-gradient(160deg, var(--v-cream-deep), var(--v-sage-soft)); }
+.v-carte-image--chiffre { align-items: center; padding: 0; background: var(--v-cream-deep); }
 
 .v-carte-image--monogramme span {
     display: grid;
@@ -105,7 +105,7 @@
     line-height: 1.35;
     color: var(--v-ink);
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
@@ -192,18 +192,19 @@
     text-align: left;
 }
 
-.v-etagere .book-cover { padding: 14px 10px 10px 18px; }
-.v-etagere .book-cover-cat { font-size: 9px; padding-right: 26px; }
-.v-etagere .book-cover-year { top: 13px; right: 10px; font-size: 9px; }
-.v-etagere .book-cover-title { font-size: 15px; }
-.v-etagere .book-cover-author { font-size: 10px; }
+/* Titre et auteur sont répétés sous la couverture : la catégorie et l'année, trop petites pour être lues, sont retirées. */
+/* Le rayon et l'année sont déjà sous la couverture : on n'y garde que le titre, lisible. */
+.v-etagere .book-cover-cat,
+.v-etagere .book-cover-year { display: none; }
+.v-etagere .book-cover-title { margin-top: 14px; font-size: 15px; }
+.v-etagere .book-cover-author { font-size: 11px; }
 
 @media (max-width: 1199.98px) {
     .v-etagere { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 .v-livre { position: relative; display: flex; flex-direction: column; gap: 6px; color: var(--v-ink); text-decoration: none; }
-.v-livre .book-cover { box-shadow: 0 18px 22px -14px rgba(44, 58, 53, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.06); transition: transform var(--transition-ui); }
+.v-livre .book-cover { box-shadow: 0 8px 14px -10px rgba(44, 58, 53, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.06); transition: transform var(--transition-ui); }
 .v-livre:hover .book-cover { transform: translateY(-6px) rotate(-1.5deg); }
 .v-livre:focus-visible { outline: 3px solid var(--v-ink); outline-offset: 6px; border-radius: 8px; }
 
@@ -260,7 +261,7 @@
     height: 110px;
     margin-bottom: 10px;
     border-radius: 14px;
-    background: linear-gradient(160deg, var(--v-sage-soft), var(--v-sage));
+    background: var(--v-sage-soft);
     overflow: hidden;
 }
 
@@ -293,4 +294,69 @@
 @media (prefers-reduced-motion: reduce) {
     .v-une-piste { scroll-behavior: auto; }
     .v-livre .book-cover, .v-rayon, .v-bouton { transition: none; }
+}
+
+/* ---------- Emprunter : le parcours réel, en trois étapes ---------- */
+
+.v-emprunter {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr);
+    gap: 32px clamp(32px, 5vw, 80px);
+    margin: clamp(32px, 5vw, 64px) clamp(16px, 4vw, 56px) 0;
+    padding: clamp(32px, 4.5vw, 64px) clamp(24px, 5vw, 72px);
+    border-radius: 28px;
+    background: var(--v-cream);
+    color: var(--v-ink);
+}
+
+.v-titre-moyen {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: clamp(30px, 3.2vw, 44px);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    color: var(--v-ink);
+}
+
+.v-emprunter-intro p { margin: 14px 0 24px; font-size: 17px; line-height: 1.55; max-width: 34ch; }
+
+.v-etapes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.v-etape { padding-top: 18px; border-top: 2px solid var(--v-ink); }
+.v-etape h3 { margin: 0 0 10px; font-family: var(--font-serif); font-size: 22px; font-weight: 600; color: var(--v-ink); }
+.v-etape p { margin: 0; font-size: 16px; line-height: 1.55; }
+
+.v-emprunter-minou {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 0;
+    padding: 14px 18px;
+    border-radius: 18px;
+    background: var(--v-card);
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.v-emprunter-minou-image { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--mascotte-fond); }
+.v-emprunter-minou-image .mascotte-svg { width: 52px; height: 52px; }
+
+@media (max-width: 991.98px) {
+    .v-emprunter { grid-template-columns: 1fr; }
+    .v-emprunter-intro p { max-width: 56ch; }
+}
+
+@media (max-width: 767.98px) {
+    .v-emprunter { margin: 32px 16px 0; padding: 28px 20px; }
+    .v-etapes { grid-template-columns: 1fr; gap: 22px; }
+    .v-emprunter-minou { align-items: flex-start; }
 }
